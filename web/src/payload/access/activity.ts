@@ -30,7 +30,8 @@ const titleOf = (doc: Record<string, unknown>): string =>
 /** Hook à brancher sur `afterChange` d'une rubrique. */
 export const afterChangeLog =
   (resource: Resource): CollectionAfterChangeHook =>
-  async ({ req, doc, previousDoc, operation }) => {
+  async ({ req, doc, previousDoc, operation, context }) => {
+    if (context?.skipActivityLog) return doc
     let action = 'Modification'
     if (operation === 'create') action = 'Création'
     else if (previousDoc?._status !== 'published' && doc?._status === 'published') action = 'Publication'
@@ -41,6 +42,7 @@ export const afterChangeLog =
 /** Hook à brancher sur `afterDelete` d'une rubrique. */
 export const afterDeleteLog =
   (resource: Resource): CollectionAfterDeleteHook =>
-  async ({ req, doc }) => {
+  async ({ req, doc, context }) => {
+    if (context?.skipActivityLog) return
     await logActivity(req, { action: 'Suppression', resource, documentTitle: titleOf(doc) })
   }
