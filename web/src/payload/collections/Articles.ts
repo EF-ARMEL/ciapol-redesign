@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { can, guardContentWrite } from '../access/content'
 
 /**
  * Actualités du site.
@@ -14,6 +15,15 @@ export const Articles: CollectionConfig = {
   admin: {
     useAsTitle: 'title',
     defaultColumns: ['title', 'publishedDate', '_status'],
+  },
+  access: {
+    read: can('articles', 'read'),
+    create: can('articles', 'create'),
+    update: can('articles', 'update'),
+    delete: can('articles', 'delete'),
+  },
+  hooks: {
+    beforeChange: [guardContentWrite('articles')],
   },
   versions: {
     drafts: true,
