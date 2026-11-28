@@ -5,3 +5,11 @@ next-env.d.ts
 *.tsbuildinfo
 test-results/
 playwright-report/
+
+# CMS (base locale et tests)
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+cms-dev.db
+test-*.db
