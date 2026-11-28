@@ -1,5 +1,12 @@
 import type { CollectionConfig } from 'payload'
 import { permissionOptions } from '../access/permissions'
+import {
+  readUsers,
+  createUsers,
+  updateUsers,
+  deleteUsers,
+  protectLastSuperAdmin,
+} from '../access/users'
 
 /**
  * Collection des personnes qui gèrent le site (back-office).
@@ -18,6 +25,15 @@ export const Users: CollectionConfig = {
   admin: {
     useAsTitle: 'name',
     defaultColumns: ['name', 'email', 'isSuperAdmin'],
+  },
+  access: {
+    read: readUsers,
+    create: createUsers,
+    update: updateUsers,
+    delete: deleteUsers,
+  },
+  hooks: {
+    beforeDelete: [protectLastSuperAdmin],
   },
   fields: [
     {

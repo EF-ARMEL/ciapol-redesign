@@ -13,3 +13,4 @@ playwright-report/
 *.db-shm
 cms-dev.db
 test-*.db
+media-uploads/
