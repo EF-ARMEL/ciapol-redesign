@@ -34,6 +34,11 @@ const ACTION_LABELS: Record<Action, string> = {
   delete: 'Supprimer',
 }
 
+/** Libellé lisible d'une rubrique (pour le journal, les écrans…). */
+export function resourceLabel(resource: Resource): string {
+  return RESOURCE_LABELS[resource]
+}
+
 /** Actions permises pour une rubrique (pas de "publish" là où ça n'a pas de sens). */
 export function actionsFor(resource: Resource): readonly Action[] {
   return PUBLISHABLE.includes(resource) ? ACTIONS : ACTIONS.filter((a) => a !== 'publish')

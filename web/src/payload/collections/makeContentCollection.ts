@@ -1,5 +1,6 @@
 import type { CollectionConfig, Field } from 'payload'
 import { can, guardContentWrite } from '../access/content'
+import { afterChangeLog, afterDeleteLog } from '../access/activity'
 import type { Resource } from '../access/permissions'
 
 /**
@@ -32,6 +33,8 @@ export function makeContentCollection(opts: {
     },
     hooks: {
       beforeChange: [guardContentWrite(resource)],
+      afterChange: [afterChangeLog(resource)],
+      afterDelete: [afterDeleteLog(resource)],
     },
     versions: {
       drafts: true,
