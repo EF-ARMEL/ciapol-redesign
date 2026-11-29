@@ -1,3 +1,4 @@
+import { slugify } from '../utils/slugify'
 import type { CollectionConfig, Field } from 'payload'
 import { can, guardContentWrite } from '../access/content'
 import { afterChangeLog, afterDeleteLog } from '../access/activity'
@@ -50,6 +51,22 @@ export function makeContentCollection(opts: {
         required: true,
         unique: true,
         index: true,
+        // Vide accepté dans le formulaire : le hook ci-dessous le remplit depuis le titre.
+        validate: (value: unknown) =>
+          value === undefined || value === null || typeof value === 'string' || 'Identifiant invalide',
+        admin: {
+          description:
+            'Fin de l’adresse de la page sur le site, par exemple « visite-d-entreprise ». Laissez vide : il est créé à partir du titre.',
+        },
+        hooks: {
+          // Rempli depuis le titre si vide ; toujours nettoyé (minuscules, sans accents, tirets).
+          beforeValidate: [
+            ({ value, data }) => {
+              const source = typeof value === 'string' && value.trim() ? value : String(data?.title ?? '')
+              return slugify(source) || value
+            },
+          ],
+        },
       },
       ...extraFields,
     ],
