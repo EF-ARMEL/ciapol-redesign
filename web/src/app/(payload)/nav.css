@@ -23,6 +23,31 @@ body {
   overflow-x: clip;
 }
 
+/*
+ * Correctif Payload : la colonne de contenu est en « auto » et grandit avec son
+ * contenu (tableau, filtres), jusqu'à passer sous le bord droit de l'écran.
+ * minmax(0, 1fr) la limite toujours à la place restante.
+ */
+@media (min-width: 1441px) {
+  .template-default {
+    grid-template-columns: 0 minmax(0, 1fr);
+  }
+
+  .template-default--nav-open {
+    grid-template-columns: var(--nav-width) minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 1440px) {
+  .template-default--nav-hydrated {
+    grid-template-columns: 0 minmax(0, 1fr);
+  }
+
+  .template-default--nav-hydrated.template-default--nav-open {
+    grid-template-columns: var(--nav-width) minmax(0, 1fr);
+  }
+}
+
 /* Correctif Payload : 100vw compte la barre de défilement et fait déborder la page. */
 .nav,
 .nav__header {

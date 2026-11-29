@@ -54,6 +54,21 @@ html[data-theme='light'] {
   --font-body: 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
 }
 
+/* ---------- Taille du texte ---------- */
+/* Payload part de 13 px (12 px sur mobile) : trop petit pour un outil de travail quotidien.
+   Tout Payload est en rem : l'interface entière grandit d'environ 15 %. */
+html {
+  font-size: 15px;
+  line-height: 23px;
+}
+
+@media (max-width: 768px) {
+  html {
+    font-size: 14px;
+    line-height: 21px;
+  }
+}
+
 /* ---------- Boutons ---------- */
 
 .btn--style-primary {
