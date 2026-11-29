@@ -268,3 +268,11 @@
   line-height: 1.1;
   color: var(--theme-elevation-1000);
 }
+
+/* ---------- Sections d'une page ---------- */
+/* Le site lit chaque section par son nom : on modifie le texte, on n'en ajoute
+   ni n'en supprime (règle aussi appliquée côté serveur, collections/Pages.ts). */
+#field-sections .array-field__add-row,
+#field-sections .array-actions {
+  display: none;
+}

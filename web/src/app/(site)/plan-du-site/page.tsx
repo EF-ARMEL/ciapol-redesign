@@ -3,7 +3,7 @@ import PageHero from "@/components/ui/PageHero";
 import TransitionLink from "@/components/ui/TransitionLink";
 import { Reveal, SplitReveal } from "@/motion/primitives";
 import { NAV, CTA, type NavItem } from "@/lib/nav";
-import { formatDate, getArticleMetas, getPage, listPages } from "@/lib/content";
+import { formatDate, getArticleMetas, getPage, listPages, loadPages } from "@/lib/content";
 import "@/components/institution/institution.css";
 import "./plan-du-site.css";
 
@@ -25,6 +25,7 @@ function giamsucPages(): NavItem[] {
 }
 
 export default async function PlanDuSitePage() {
+  await loadPages();
   const giamsuc = giamsucPages();
   const groups: { title: string; items: NavItem[] }[] = NAV.filter((n) => n.href !== "/").map((n) => {
     const own = { label: n.children ? `${n.label} : vue d'ensemble` : n.label, href: n.href };

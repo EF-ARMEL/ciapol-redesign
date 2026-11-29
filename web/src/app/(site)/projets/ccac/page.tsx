@@ -5,7 +5,7 @@ import Blocks from "@/components/detail/Blocks";
 import { DetailSection } from "@/components/detail/Detail";
 import { Parallax, Reveal, SplitReveal } from "@/motion/primitives";
 import { imagesIn, loadDetail, splitTitle, withoutImages } from "@/components/detail/parse";
-import { getArticleMetas } from "@/lib/content";
+import { getArticleMetas, loadPages } from "@/lib/content";
 import { projectSiblings } from "../projects";
 import "@/components/detail/detail.css";
 import "../projets.css";
@@ -52,6 +52,7 @@ const coteDivoire: SectionRender = (s) => {
 };
 
 export default async function CcacPage() {
+  await loadPages();
   const doc = loadDetail("projets-ccac");
   const related = (await getArticleMetas()).filter((a) => a.tags.includes("CCAC"));
   const articles: SectionRender = (s, { title }) => (

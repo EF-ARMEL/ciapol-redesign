@@ -1,3 +1,4 @@
+import { loadPages } from "@/lib/content";
 import type { Metadata } from "next";
 import Blocks from "@/components/detail/Blocks";
 import { DetailBody, DetailSection } from "@/components/detail/Detail";
@@ -34,7 +35,8 @@ function fieldsFrom(blocks: Block[]): Field[] {
   });
 }
 
-export default function GiamsucContactPage() {
+export default async function GiamsucContactPage() {
+  await loadPages();
   const { page, blocks, bg } = giamsucPage("projets-giamsuc-contact");
   const h1 = page.markdown.match(/^#\s+(.+)$/m)?.[1] ?? page.title;
   const [r] = rubriques(blocks);

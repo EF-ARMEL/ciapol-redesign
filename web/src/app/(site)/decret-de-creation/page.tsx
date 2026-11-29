@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import PageHero from "@/components/ui/PageHero";
 import TransitionLink from "@/components/ui/TransitionLink";
-import { getPage } from "@/lib/content";
+import { getPage, loadPages } from "@/lib/content";
 import { block, links, stripComments } from "@/components/institution/md";
 import DecreeNav, { type DecreeToc } from "./DecreeNav";
 import PrintButton from "./PrintButton";
@@ -76,7 +76,8 @@ function fileSize(href: string) {
 
 const artLabel = (label: string) => label.replace(/^ARTICLE\s+/i, "Art. ").replace(/^Art\. PREMIER$/i, "Art. 1er");
 
-export default function DecretPage() {
+export default async function DecretPage() {
+  await loadPages();
   const page = getPage("decret-de-creation");
   if (!page) notFound();
   const main = page.sections.find((s) => s.name.startsWith("texte-du-decret"))?.markdown ?? "";

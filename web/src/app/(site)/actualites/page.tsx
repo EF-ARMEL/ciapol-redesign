@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import PageHero from "@/components/ui/PageHero";
 import NewsHub, { type HubFacet } from "@/components/news/NewsHub";
 import { categoryLabel } from "@/components/news/news-utils";
-import { getArticleMetas } from "@/lib/content";
+import { getArticleMetas, loadPages } from "@/lib/content";
 import "./actualites.css";
 
 export const metadata: Metadata = {
@@ -25,6 +25,7 @@ function categoryFacets(cats: string[][]): HubFacet[] {
 }
 
 export default async function ActualitesPage() {
+  await loadPages();
   const metas = await getArticleMetas();
   // Le client n'a besoin que des champs des cartes : on allège la charge utile.
   const items = metas.map((m) => ({ ...m, images: [], videos: [], documents: [], tags: [] }));

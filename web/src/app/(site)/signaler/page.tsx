@@ -1,3 +1,4 @@
+import { loadPages } from "@/lib/content";
 import type { Metadata } from "next";
 import { PhoneCall, ShieldCheck, Timer } from "lucide-react";
 import PageHero from "@/components/ui/PageHero";
@@ -13,7 +14,8 @@ export const metadata: Metadata = {
     "Déversement d'hydrocarbures, rejet industriel, nuisances olfactives, mortalité de poissons, dépôt sauvage : signalez une pollution au Centre Ivoirien Antipollution.",
 };
 
-export default function SignalerPage() {
+export default async function SignalerPage() {
+  await loadPages();
   const email = SITE.contact.emails[0];
   const phone = SITE.contact.phones[0];
   return (

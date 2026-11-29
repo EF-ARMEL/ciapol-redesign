@@ -5,7 +5,7 @@ import TransitionLink from "@/components/ui/TransitionLink";
 import VideoFacade from "@/components/news/VideoFacade";
 import { fmtDate, hostLabel, youtubeId } from "@/components/news/news-utils";
 import { Reveal } from "@/motion/primitives";
-import { getArticleMetas, getPage, getSite } from "@/lib/content";
+import { getArticleMetas, getPage, getSite, loadPages } from "@/lib/content";
 import "@/components/news/video-facade.css";
 import "./videos.css";
 
@@ -52,6 +52,7 @@ function institutionalClips(): Clip[] {
 }
 
 export default async function VideosPage() {
+  await loadPages();
   const inst = institutionalClips();
   const seen = new Set(inst.map((c) => c.id ?? c.url));
   const fromArticles: ArticleClip[] = [];

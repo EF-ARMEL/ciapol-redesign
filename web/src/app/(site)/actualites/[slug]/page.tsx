@@ -14,7 +14,7 @@ import ReadingProgress from "@/components/news/ReadingProgress";
 import { prepareBody } from "@/components/news/article-body";
 import { categoryLabel, displayCategories, fmtDate, hostLabel, youtubeId } from "@/components/news/news-utils";
 import { ImageReveal, Reveal } from "@/motion/primitives";
-import { getArticle, getArticleMetas, type ArticleMeta } from "@/lib/content";
+import { getArticle, getArticleMetas, type ArticleMeta, loadPages } from "@/lib/content";
 import { SITE } from "@/lib/site";
 import "@/components/news/video-facade.css";
 import "./article.css";
@@ -27,10 +27,12 @@ type Params = { params: Promise<{ slug: string }> };
 export const dynamicParams = true;
 
 export async function generateStaticParams() {
+  await loadPages();
   return (await getArticleMetas()).map((a) => ({ slug: a.slug }));
 }
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
+  await loadPages();
   const { slug } = await params;
   const a = await getArticle(slug);
   if (!a) return {};
@@ -58,6 +60,7 @@ const crumbLabel = (t: string) => (t.length > 56 ? `${t.slice(0, 54).trimEnd()}â
 const card = (a: ArticleMeta): ArticleMeta => ({ ...a, categories: displayCategories(a.categories).map(categoryLabel) });
 
 export default async function ArticlePage({ params }: Params) {
+  await loadPages();
   const { slug } = await params;
   const article = await getArticle(slug);
   if (!article) notFound();

@@ -1,3 +1,4 @@
+import { loadPages } from "@/lib/content";
 import type { ReactNode } from "react";
 import type { Metadata } from "next";
 import { Reveal } from "@/motion/primitives";
@@ -14,7 +15,8 @@ export const metadata: Metadata = {
 
 /* L'équipe : les noms publiés sur le sous-site (les fiches détaillées n'y sont
    pas exposées), présentés comme un registre. */
-export default function GiamsucOrganesPage() {
+export default async function GiamsucOrganesPage() {
+  await loadPages();
   const { page, blocks, bg } = giamsucPage("projets-giamsuc-organes");
   const h1 = page.markdown.match(/^#\s+(.+)$/m)?.[1] ?? page.title;
   const items = rubriques(blocks).map((r) => {

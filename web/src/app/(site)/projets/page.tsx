@@ -1,3 +1,4 @@
+import { loadPages } from "@/lib/content";
 import type { Metadata } from "next";
 import PageHero from "@/components/ui/PageHero";
 import SectionHeading from "@/components/ui/SectionHeading";
@@ -15,6 +16,7 @@ export const metadata: Metadata = {
 };
 
 export default async function ProjetsPage() {
+  await loadPages();
   const projects = await getProjects();
   return (
     <>

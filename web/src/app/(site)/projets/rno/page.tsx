@@ -1,3 +1,4 @@
+import { loadPages } from "@/lib/content";
 import type { Metadata } from "next";
 import UnitDetail, { type SectionRender } from "@/components/detail/UnitDetail";
 import Blocks from "@/components/detail/Blocks";
@@ -39,6 +40,7 @@ const knowWithStations: SectionRender = (s) => {
 };
 
 export default async function RnoPage() {
+  await loadPages();
   const doc = loadDetail("projets-rno");
   return (
     <div className="detail detail--project">

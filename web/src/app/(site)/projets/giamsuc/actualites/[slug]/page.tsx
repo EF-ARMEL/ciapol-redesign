@@ -1,3 +1,4 @@
+import { loadPages } from "@/lib/content";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import TransitionLink from "@/components/ui/TransitionLink";
@@ -8,11 +9,13 @@ import GiamsucShell from "../../GiamsucShell";
 import { formatFr, getGiamsucPosts } from "../../giamsuc";
 
 export const dynamicParams = false;
-export function generateStaticParams() {
+export async function generateStaticParams() {
+  await loadPages();
   return getGiamsucPosts().map((p) => ({ slug: p.slug }));
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  await loadPages();
   const { slug } = await params;
   const p = getGiamsucPosts().find((x) => x.slug === slug);
   if (!p) return {};
@@ -26,6 +29,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 /* Article du sous-site GIAMSUC, repris intégralement (corps récupéré via
    l'API publique du sous-site, aujourd'hui hors service). */
 export default async function GiamsucPostPage({ params }: { params: Promise<{ slug: string }> }) {
+  await loadPages();
   const { slug } = await params;
   const posts = getGiamsucPosts();
   const i = posts.findIndex((x) => x.slug === slug);

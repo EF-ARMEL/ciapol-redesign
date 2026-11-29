@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import PageHero from "@/components/ui/PageHero";
 import { Reveal } from "@/motion/primitives";
-import { getPage } from "@/lib/content";
+import { getPage, loadPages } from "@/lib/content";
 import { stripComments } from "@/components/institution/md";
 import GalleryGrid, { type GalleryPhoto } from "./GalleryGrid";
 import "@/components/institution/institution.css";
@@ -34,7 +34,8 @@ const base = (src: string) => (src.split("/").pop() ?? "").replace(/\.[a-z]+$/i,
 const LABEL: Record<string, string> = { "COMITÉ DE GESTION": "Comité de gestion", "PLAN POLLUMAR": "Plan POLLUMAR" };
 const cap = (s: string) => LABEL[s] ?? s;
 
-export default function GaleriePage() {
+export default async function GaleriePage() {
+  await loadPages();
   const page = getPage("galerie");
   if (!page) notFound();
   const md = stripComments(page.markdown);

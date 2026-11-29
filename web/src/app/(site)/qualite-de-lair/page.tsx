@@ -4,7 +4,7 @@ import PageHero from "@/components/ui/PageHero";
 import TransitionLink from "@/components/ui/TransitionLink";
 import EmbedFacade from "@/components/institution/EmbedFacade";
 import { Reveal, SplitReveal } from "@/motion/primitives";
-import { getPage } from "@/lib/content";
+import { getPage, loadPages } from "@/lib/content";
 import { links, stripComments } from "@/components/institution/md";
 import "@/components/institution/institution.css";
 import "./qualite-de-lair.css";
@@ -17,7 +17,8 @@ export const metadata: Metadata = {
 
 /* La page officielle ne contient qu'un cadre vers la plateforme de
    surveillance : on la présente telle quelle, sans aucune mesure inventée. */
-export default function QualiteAirPage() {
+export default async function QualiteAirPage() {
+  await loadPages();
   const page = getPage("qualite-de-lair");
   if (!page) notFound();
   const md = stripComments(page.markdown);

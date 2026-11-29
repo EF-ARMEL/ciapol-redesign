@@ -21,8 +21,17 @@ export default defineConfig({
     trace: "retain-on-failure",
   },
   projects: [
-    { name: "ordinateur", use: { ...devices["Desktop Chrome"] } },
-    { name: "mobile", use: { ...devices["iPhone 13"] } },
+    { name: "ordinateur", use: { ...devices["Desktop Chrome"] }, testIgnore: /cms-.*\.spec\.ts/ },
+    { name: "mobile", use: { ...devices["iPhone 13"] }, testIgnore: /cms-.*\.spec\.ts/ },
+    // Écritures dans le CMS : elles régénèrent tout le site, donc jouées après les autres
+    // tests (sinon elles les ralentissent en parallèle) et une seule fois.
+    {
+      name: "cms",
+      use: { ...devices["Desktop Chrome"] },
+      testMatch: /cms-.*\.spec\.ts/,
+      dependencies: ["ordinateur", "mobile"],
+      timeout: 120_000,
+    },
   ],
   webServer: {
     command: "npx next start -p 3100",

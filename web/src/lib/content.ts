@@ -6,13 +6,14 @@ import { marked } from "marked";
 import { cache } from "react";
 import { getPayload } from "payload";
 import payloadConfig from "@payload-config";
+import { splitPage, joinPage } from "./page-sections";
 import { convertLexicalToHTML, type HTMLConvertersFunction } from "@payloadcms/richtext-lexical/html";
 import type { SerializedEditorState } from "@payloadcms/richtext-lexical/lexical";
 
 /* Contenu du site public.
    - Actualités : lues dans le CMS Payload (seules les publiées).
-   - Pages, réglages du site : encore lus dans web/content (Markdown/JSON),
-     car leurs gabarits dépendent de sections que le CMS ne structure pas encore. */
+   - Pages : lues dans le CMS, découpées en sections.
+   - Réglages du site (site.json) : encore lus dans web/content. */
 
 const ROOT = path.join(process.cwd(), "content");
 
@@ -254,6 +255,8 @@ export const getArticleMetas = cache(async (): Promise<ArticleMeta[]> => {
     pagination: false,
     depth: 1,
     select: { content: false },
+    // Des images liées, seuls les champs affichés (plus rapide à recalculer).
+    populate: { media: { url: true, alt: true, width: true, height: true } },
     // Lecture côté serveur uniquement, filtrée sur « publié » : jamais de brouillon.
     overrideAccess: true,
     draft: false,
@@ -269,6 +272,7 @@ export const getArticle = cache(async (slug: string): Promise<Article | undefine
     where: { and: [PUBLISHED, { slug: { equals: slug } }] },
     limit: 1,
     depth: 2,
+    populate: { media: { url: true, alt: true, width: true, height: true, mimeType: true, filename: true } },
     // Lecture côté serveur uniquement, filtrée sur « publié » : jamais de brouillon.
     overrideAccess: true,
     draft: false,
@@ -280,30 +284,27 @@ export const getArticle = cache(async (slug: string): Promise<Article | undefine
   return { ...toMeta(row), html, readingMinutes: Math.max(1, Math.round(words / 220)) };
 });
 
-/* ------------------------------------------------------------- PAGES */
-const _pages = new Map<string, { sig: string; page: Page }>();
+/* ------------------------------------------------------------- PAGES
+   Lues dans le CMS : en-tête + introduction + sections. Le texte complet est
+   recomposé à l'identique (page-sections.ts) puis traité comme avant, si bien
+   que les gabarits reçoivent exactement les mêmes données qu'avec les fichiers. */
 
-export function getPage(slug: string): Page | undefined {
-  const file = path.join(ROOT, "pages", `${slug}.md`);
-  if (!fs.existsSync(file)) return undefined;
-  const sig = `${PROD ? 0 : fs.statSync(file).mtimeMs}|${articlesSig()}`;
-  const hit = _pages.get(slug);
-  if (hit && hit.sig === sig) return hit.page;
-  const page = readPage(slug, file);
-  _pages.set(slug, { sig, page });
-  return page;
-}
+type PageRow = {
+  slug: string;
+  title?: string | null;
+  route?: string | null;
+  description?: string | null;
+  sourceUrl?: string | null;
+  images?: { path?: string | null }[] | null;
+  intro?: string | null;
+  sections?: { name: string; marker?: string | null; markdown?: string | null }[] | null;
+};
 
-function readPage(slug: string, file: string): Page {
-  const { data, content } = matter(readText(file));
-  const sections: Page["sections"] = [];
-  const re = /<!--\s*section:\s*([^>]+?)\s*-->/g;
-  const marks = [...content.matchAll(re)];
-  marks.forEach((m, i) => {
-    const start = (m.index ?? 0) + m[0].length;
-    const end = i + 1 < marks.length ? marks[i + 1].index ?? content.length : content.length;
-    const md = content.slice(start, end).trim();
-    sections.push({ name: m[1], markdown: md, html: renderMarkdown(md) });
+/** Transforme l'en-tête et le texte d'une page en données pour les gabarits. */
+export function buildPage(slug: string, data: Record<string, unknown>, content: string): Page {
+  const sections: Page["sections"] = splitPage(content).sections.map((s) => {
+    const md = s.markdown.trim();
+    return { name: s.name, markdown: md, html: renderMarkdown(md) };
   });
   return {
     slug,
@@ -319,10 +320,64 @@ function readPage(slug: string, file: string): Page {
   };
 }
 
+/** Champs du CMS → en-tête (mêmes clés que l'ancien en-tête des fichiers) et texte complet. */
+export function pageSource(row: PageRow): { data: Record<string, unknown>; content: string } {
+  const data: Record<string, unknown> = {
+    title: row.title ?? row.slug,
+    route: row.route ?? undefined,
+    sourceUrl: row.sourceUrl ?? undefined,
+    description: row.description ?? undefined,
+    images: (row.images ?? []).map((i) => i.path).filter(Boolean),
+  };
+  const content = joinPage({
+    intro: row.intro ?? "",
+    sections: (row.sections ?? []).map((x) => ({ name: x.name, marker: x.marker ?? "", markdown: x.markdown ?? "" })),
+  });
+  return { data, content };
+}
+
+const findPages = cache(async (): Promise<PageRow[]> => {
+  const payload = await cms();
+  const { docs } = await payload.find({
+    collection: "pages",
+    where: PUBLISHED,
+    pagination: false,
+    depth: 0,
+    select: { content: false, cover: false, excerpt: false },
+    // Lecture côté serveur uniquement, filtrée sur « publié » : jamais de brouillon.
+    overrideAccess: true,
+    draft: false,
+  });
+  return docs as unknown as PageRow[];
+});
+
+/* Les 26 pages sont chargées d'un coup au début du rendu de chaque page du site
+   (await loadPages()), puis lues de façon synchrone : les nombreux assistants
+   des gabarits (home.ts, parse.ts, giamsuc.ts…) restent inchangés.
+   Oublier loadPages() lève une erreur claire au build, jamais une page vide. */
+let pagesStore: Map<string, Page> | null = null;
+
+export const loadPages = cache(async (): Promise<void> => {
+  const rows = await findPages();
+  const next = new Map<string, Page>();
+  for (const row of rows) {
+    const { data, content } = pageSource(row);
+    next.set(row.slug, buildPage(row.slug, data, content));
+  }
+  pagesStore = next;
+});
+
+function pages(): Map<string, Page> {
+  if (!pagesStore) throw new Error("Pages du CMS non chargées : ajouter `await loadPages()` au début du rendu.");
+  return pagesStore;
+}
+
+export function getPage(slug: string): Page | undefined {
+  return pages().get(slug);
+}
+
 export function listPages(): string[] {
-  const dir = path.join(ROOT, "pages");
-  if (!fs.existsSync(dir)) return [];
-  return fs.readdirSync(dir).filter((f) => f.endsWith(".md")).map((f) => f.replace(/\.md$/, ""));
+  return [...pages().keys()];
 }
 
 /* ------------------------------------------------------------- SITE */

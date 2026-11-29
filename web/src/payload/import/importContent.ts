@@ -2,6 +2,7 @@ import fs from 'fs'
 import path from 'path'
 import { randomUUID } from 'crypto'
 import matter from 'gray-matter'
+import { splitPage } from '../../lib/page-sections'
 import { editorConfigFactory, convertMarkdownToLexical } from '@payloadcms/richtext-lexical'
 import type { Payload } from 'payload'
 
@@ -189,6 +190,19 @@ export async function importArticles(
   return { created, skipped, total: files.length }
 }
 
+/** Champs d'une page Markdown : en-tête + introduction + sections, texte inchangé. */
+export function pageFields(data: Record<string, unknown>, content: string) {
+  const { intro, sections } = splitPage(content)
+  return {
+    route: data.route ? String(data.route) : undefined,
+    description: data.description ? String(data.description) : undefined,
+    sourceUrl: data.sourceUrl ? String(data.sourceUrl) : undefined,
+    images: Array.isArray(data.images) ? data.images.map((p) => ({ path: String(p) })) : [],
+    intro,
+    sections,
+  }
+}
+
 /** Catégories, mots-clés, vidéos et documents d'une actualité Markdown. */
 export function articleExtras(data: Record<string, unknown>) {
   const list = (v: unknown) => (Array.isArray(v) ? v.map(String).filter(Boolean) : [])
@@ -220,7 +234,8 @@ export async function importPages(
   let skipped = 0
 
   for (const file of files) {
-    const raw = fs.readFileSync(path.join(pagesDir, file), 'utf8')
+    // Fins de ligne normalisées comme le fait le site (src/lib/content.ts).
+    const raw = fs.readFileSync(path.join(pagesDir, file), 'utf8').replace(/\r\n?/g, '\n')
     const { data, content } = matter(raw)
     const slug = String(data.slug || file.replace(/\.md$/, ''))
 
@@ -231,15 +246,15 @@ export async function importPages(
       overrideAccess: true,
     })
     if (existing.totalDocs > 0) {
-      // Déjà importée : on complète seulement les champs ajoutés depuis (catégories, etc.).
-      const doc = existing.docs[0] as { id: number | string; categories?: unknown[] | null }
-      if (!doc.categories || doc.categories.length === 0) {
+      // Déjà importée : on complète seulement les sections si elles manquent.
+      const doc = existing.docs[0] as { id: number | string; sections?: unknown[] | null; intro?: string | null }
+      if (!doc.sections?.length && !doc.intro) {
         await payload.update({
-          collection: 'articles',
+          collection: 'pages',
           id: doc.id,
           overrideAccess: true,
           context: { skipActivityLog: true },
-          data: articleExtras(data),
+          data: pageFields(data, content),
         })
       }
       skipped++
@@ -265,7 +280,7 @@ export async function importPages(
         excerpt: excerpt ? String(excerpt) : undefined,
         cover: coverId ?? undefined,
         content: lexical,
-        ...articleExtras(data),
+        ...pageFields(data, content),
         _status: 'published',
       },
     })

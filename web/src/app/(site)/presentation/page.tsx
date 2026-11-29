@@ -5,7 +5,7 @@ import Button from "@/components/ui/Button";
 import TransitionLink from "@/components/ui/TransitionLink";
 import WaterWindow from "@/motion/WaterWindow";
 import { Counter, ImageReveal, Reveal, SplitReveal } from "@/motion/primitives";
-import { getPage } from "@/lib/content";
+import { getPage, loadPages } from "@/lib/content";
 import { images, inline, links, listItems, paragraphs, stripComments } from "@/components/institution/md";
 import "@/components/institution/institution.css";
 import "./presentation.css";
@@ -34,7 +34,8 @@ const ALT: Record<string, string> = {
 };
 const altOf = (src: string) => ALT[src.split("/").pop() ?? ""] ?? "";
 
-export default function PresentationPage() {
+export default async function PresentationPage() {
+  await loadPages();
   const page = getPage("presentation");
   if (!page) notFound();
   const sec = (n: string) => page.sections.find((s) => s.name.startsWith(n))?.markdown ?? "";

@@ -1,3 +1,4 @@
+import { loadPages } from "@/lib/content";
 import type { Metadata } from "next";
 import { FileDown } from "lucide-react";
 import Blocks from "@/components/detail/Blocks";
@@ -16,7 +17,8 @@ export const metadata: Metadata = {
 /* Rapports : le texte de présentation, puis chaque rapport avec ses documents
    téléchargeables. L'extrait « Lorem Ipsum » du sous-site (texte de
    remplissage) n'est pas publié ; seule sa date est conservée. */
-export default function GiamsucRapportsPage() {
+export default async function GiamsucRapportsPage() {
+  await loadPages();
   const { page, blocks, bg } = giamsucPage("projets-giamsuc-rapports-d-activite");
   const h1 = page.markdown.match(/^#\s+(.+)$/m)?.[1] ?? page.title;
   const [pres, avancement] = rubriques(blocks);

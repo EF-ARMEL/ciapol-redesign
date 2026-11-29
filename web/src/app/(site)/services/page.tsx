@@ -1,3 +1,4 @@
+import { loadPages } from "@/lib/content";
 import type { Metadata } from "next";
 import PageHero from "@/components/ui/PageHero";
 import SectionHeading from "@/components/ui/SectionHeading";
@@ -24,7 +25,8 @@ const SENTENCES: Record<string, [string, string]> = {
   "SDGSP-VAE": ["services-sdgsp-vae", "Assurer la gestion des sites pollués"],
 };
 
-export default function ServicesPage() {
+export default async function ServicesPage() {
+  await loadPages();
   const doc = loadDetail("services");
   const cards = cardsOf(sectionOf(doc, "cartes-services"));
   const units: Unit[] = cards.map((c) => {

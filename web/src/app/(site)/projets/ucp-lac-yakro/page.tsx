@@ -1,5 +1,5 @@
 import ArticleCard from "@/components/ui/ArticleCard";
-import { getArticleMetas } from "@/lib/content";
+import { getArticleMetas, loadPages } from "@/lib/content";
 import type { Metadata } from "next";
 import { DetailCta, DetailHero } from "@/components/detail/Detail";
 import Siblings from "@/components/detail/Siblings";
@@ -18,6 +18,7 @@ export const metadata: Metadata = {
 /* Page officielle vide (bandeau seul, sous-titre recopié par erreur de la
    page RNO, non repris) : on le dit simplement et on oriente le lecteur. */
 export default async function UcpLacYakroPage() {
+  await loadPages();
   const doc = loadDetail("projets-ucp-lac-yakro");
   // Articles officiels consacrés aux lacs de Yamoussoukro (réhabilitation, suivi).
   const lakes = (await getArticleMetas()).filter((a) => /lacs?-de-yamoussoukro|13-lacs|treize-13-lacs/.test(a.slug));

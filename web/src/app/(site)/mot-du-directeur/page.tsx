@@ -4,7 +4,7 @@ import PageHero from "@/components/ui/PageHero";
 import TransitionLink from "@/components/ui/TransitionLink";
 import WaterWindow from "@/motion/WaterWindow";
 import { ImageReveal, Reveal, SplitReveal } from "@/motion/primitives";
-import { formatDate, getArticle, getArticleMetas, getPage } from "@/lib/content";
+import { formatDate, getArticle, getArticleMetas, getPage, loadPages } from "@/lib/content";
 import { images, inline, links, paragraphs, stripComments } from "@/components/institution/md";
 import ZoomImage from "@/components/institution/ZoomImage";
 import "@/components/institution/institution.css";
@@ -50,6 +50,7 @@ const fileOf = (src: string) => src.split("/").pop() ?? "";
 const slugOf = (href: string) => href.replace(/^\/actualites\//, "").replace(/\/$/, "");
 
 export default async function MotDuDirecteurPage() {
+  await loadPages();
   const page = getPage("mot-du-directeur");
   if (!page) notFound();
 

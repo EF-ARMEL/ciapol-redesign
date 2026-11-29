@@ -1,3 +1,4 @@
+import { loadPages } from "@/lib/content";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import UnitDetail, { altFor, type SectionRender } from "@/components/detail/UnitDetail";
@@ -24,11 +25,13 @@ const SLUGS = ["cipomar", "lce", "unipol", "sdiic", "sdgsp-vae"] as const;
 type Slug = (typeof SLUGS)[number];
 
 export const dynamicParams = false;
-export function generateStaticParams() {
+export async function generateStaticParams() {
+  await loadPages();
   return SLUGS.map((slug) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  await loadPages();
   const { slug } = await params;
   if (!SLUGS.includes(slug as Slug)) return {};
   const doc = loadDetail(`services-${slug}`);
@@ -138,6 +141,7 @@ const CONFIG: Record<Slug, { renders?: Record<string, SectionRender>; labels?: R
 };
 
 export default async function ServicePage({ params }: { params: Promise<{ slug: string }> }) {
+  await loadPages();
   const { slug } = await params;
   if (!SLUGS.includes(slug as Slug)) notFound();
   const doc = loadDetail(`services-${slug}`);

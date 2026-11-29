@@ -1,3 +1,4 @@
+import { loadPages } from "@/lib/content";
 import type { Metadata } from "next";
 import GiamsucShell from "../GiamsucShell";
 import Rubriques from "../Rubriques";
@@ -10,7 +11,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/projets/giamsuc/a-propos/" },
 };
 
-export default function GiamsucAProposPage() {
+export default async function GiamsucAProposPage() {
+  await loadPages();
   const { page, blocks, bg } = giamsucPage("projets-giamsuc-a-propos");
   const h1 = page.markdown.match(/^#\s+(.+)$/m)?.[1] ?? page.title;
   return (

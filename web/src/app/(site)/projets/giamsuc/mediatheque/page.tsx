@@ -1,3 +1,4 @@
+import { loadPages } from "@/lib/content";
 import type { Metadata } from "next";
 import TransitionLink from "@/components/ui/TransitionLink";
 import FitImage from "@/components/ui/FitImage";
@@ -16,7 +17,8 @@ export const metadata: Metadata = {
 /* Médiathèque : chaque vignette ouvre l'article correspondant. Les vignettes
    « placeholder » du sous-site (article sans image à la une) deviennent une
    surface teintée portant le logo du projet. */
-export default function GiamsucMediathequePage() {
+export default async function GiamsucMediathequePage() {
+  await loadPages();
   const { page, blocks, bg } = giamsucPage("projets-giamsuc-mediatheque");
   const h1 = page.markdown.match(/^#\s+(.+)$/m)?.[1] ?? page.title;
   const posts = getGiamsucPosts();

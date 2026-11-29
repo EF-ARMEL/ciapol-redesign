@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import PageHero from "@/components/ui/PageHero";
 import EmbedFacade from "@/components/institution/EmbedFacade";
 import { Reveal, SplitReveal } from "@/motion/primitives";
-import { getPage, getSite } from "@/lib/content";
+import { getPage, getSite, loadPages } from "@/lib/content";
 import { SITE, telHref } from "@/lib/site";
 import { stripComments } from "@/components/institution/md";
 import ContactForm from "./ContactForm";
@@ -24,7 +24,8 @@ type SiteJson = {
   };
 };
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  await loadPages();
   const page = getPage("contact");
   if (!page) notFound();
   const site = getSite<SiteJson>();

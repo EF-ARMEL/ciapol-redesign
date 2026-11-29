@@ -11,7 +11,7 @@ import "@/components/home/home.css";
 import "@/components/home/parcours.css";
 import "@/components/home/sections.css";
 import { PARCOURS } from "@/lib/parcours";
-import { getArticleMetas, getPage } from "@/lib/content";
+import { getArticleMetas, getPage, loadPages } from "@/lib/content";
 import {
   getEconomies,
   getFacebook,
@@ -27,6 +27,7 @@ import {
    Partenaires, Réseau social, Économies, CIAPOL'Publication) dans un récit
    « de l'eau trouble à l'eau claire ». */
 export default async function Home() {
+  await loadPages();
   const articles = await getArticleMetas();
   const vedette = articles.filter((a) => a.categories.includes("Vedette"));
   const slides = (vedette.length ? vedette : articles.slice(0, 12)).map((a) => ({
