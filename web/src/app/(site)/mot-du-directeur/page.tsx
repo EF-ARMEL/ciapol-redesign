@@ -49,7 +49,7 @@ const POSTERS: Record<string, { quote: string; signature: string; role: string; 
 const fileOf = (src: string) => src.split("/").pop() ?? "";
 const slugOf = (href: string) => href.replace(/^\/actualites\//, "").replace(/\/$/, "");
 
-export default function MotDuDirecteurPage() {
+export default async function MotDuDirecteurPage() {
   const page = getPage("mot-du-directeur");
   if (!page) notFound();
 
@@ -61,26 +61,26 @@ export default function MotDuDirecteurPage() {
   const rubIntro = rubP.filter((p) => !p.startsWith("-"));
   const rubGoals = rubP.filter((p) => p.startsWith("-")).map((p) => p.replace(/^-/, ""));
   const rubLink = links(rub)[0];
-  const rubArticle = rubLink ? getArticle(slugOf(rubLink.href)) : undefined;
+  const rubArticle = rubLink ? await getArticle(slugOf(rubLink.href)) : undefined;
   const lead = POSTERS[fileOf(rubImg?.src ?? "")];
 
   // Messages (une affiche par article)
   const msgMd = stripComments(page.sections.find((s) => s.name === "messages")?.markdown ?? "");
-  const messages = msgMd
+  const messages = await Promise.all(msgMd
     .split(/^##\s+/m)
     .slice(1)
-    .map((chunk) => {
+    .map(async (chunk) => {
       const nl = chunk.indexOf("\n");
       const title = chunk.slice(0, nl).trim();
       const img = images(chunk)[0];
       const link = links(chunk)[0];
-      const art = link ? getArticle(slugOf(link.href)) : undefined;
+      const art = link ? await getArticle(slugOf(link.href)) : undefined;
       return { title, img, link, art, poster: POSTERS[fileOf(img?.src ?? "")] };
-    });
+    }));
 
   // Le Directeur dans l'actualité (articles officiels qui le citent)
   const own = new Set([rubArticle?.slug, ...messages.map((m) => m.art?.slug)]);
-  const related = getArticleMetas()
+  const related = (await getArticleMetas())
     .filter((a) => /directeur/i.test(a.title) && !own.has(a.slug))
     .slice(0, 8);
 

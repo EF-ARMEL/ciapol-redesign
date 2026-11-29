@@ -51,9 +51,9 @@ const coteDivoire: SectionRender = (s) => {
   );
 };
 
-export default function CcacPage() {
+export default async function CcacPage() {
   const doc = loadDetail("projets-ccac");
-  const related = getArticleMetas().filter((a) => a.tags.includes("CCAC"));
+  const related = (await getArticleMetas()).filter((a) => a.tags.includes("CCAC"));
   const articles: SectionRender = (s, { title }) => (
     <DetailSection id={s.id} title={title} wide>
       <ul className="ccac-articles">
@@ -73,7 +73,7 @@ export default function CcacPage() {
         doc={doc}
         kicker="Partenariat"
         crumbs={[{ label: "Projets", href: "/projets/" }, { label: "CCAC" }]}
-        siblings={projectSiblings("/projets/ccac/")}
+        siblings={await projectSiblings("/projets/ccac/")}
         siblingsTitle="Autres projets"
         renders={{ "presentation-ccac": presentation, "cote-divoire": coteDivoire, "articles-recents": articles }}
         labels={{ "presentation-ccac": "La Coalition", "cote-divoire": "Côte d'Ivoire", "articles-recents": "Articles récents", histoire: "Histoire" }}

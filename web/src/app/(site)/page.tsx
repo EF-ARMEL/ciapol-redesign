@@ -26,8 +26,8 @@ import {
    missions, À la une, Actualités, Mot du directeur, Vidéos, Structures,
    Partenaires, Réseau social, Économies, CIAPOL'Publication) dans un récit
    « de l'eau trouble à l'eau claire ». */
-export default function Home() {
-  const articles = getArticleMetas();
+export default async function Home() {
+  const articles = await getArticleMetas();
   const vedette = articles.filter((a) => a.categories.includes("Vedette"));
   const slides = (vedette.length ? vedette : articles.slice(0, 12)).map((a) => ({
     slug: a.slug,

@@ -24,7 +24,7 @@ function giamsucPages(): NavItem[] {
     .sort((a, b) => a.label.localeCompare(b.label, "fr"));
 }
 
-export default function PlanDuSitePage() {
+export default async function PlanDuSitePage() {
   const giamsuc = giamsucPages();
   const groups: { title: string; items: NavItem[] }[] = NAV.filter((n) => n.href !== "/").map((n) => {
     const own = { label: n.children ? `${n.label} : vue d'ensemble` : n.label, href: n.href };
@@ -55,7 +55,7 @@ export default function PlanDuSitePage() {
   ])
     if (!listed.has(r.href)) extra.push(r);
 
-  const articles = getArticleMetas();
+  const articles = await getArticleMetas();
   const byYear = new Map<number, typeof articles>();
   for (const a of articles) {
     const y = new Date(a.date).getFullYear();

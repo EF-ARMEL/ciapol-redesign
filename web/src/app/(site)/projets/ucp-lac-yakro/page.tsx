@@ -17,10 +17,10 @@ export const metadata: Metadata = {
 
 /* Page officielle vide (bandeau seul, sous-titre recopié par erreur de la
    page RNO, non repris) : on le dit simplement et on oriente le lecteur. */
-export default function UcpLacYakroPage() {
+export default async function UcpLacYakroPage() {
   const doc = loadDetail("projets-ucp-lac-yakro");
   // Articles officiels consacrés aux lacs de Yamoussoukro (réhabilitation, suivi).
-  const lakes = getArticleMetas().filter((a) => /lacs?-de-yamoussoukro|13-lacs|treize-13-lacs/.test(a.slug));
+  const lakes = (await getArticleMetas()).filter((a) => /lacs?-de-yamoussoukro|13-lacs|treize-13-lacs/.test(a.slug));
   const label = NAV.flatMap((n) => n.children ?? []).find((c) => c.href === "/projets/ucp-lac-yakro/")?.label;
   return (
     <div className="detail detail--project">
@@ -51,7 +51,7 @@ export default function UcpLacYakroPage() {
           </ul>
         </div>
       </section>
-      <Siblings title="Autres projets" items={projectSiblings("/projets/ucp-lac-yakro/")} />
+      <Siblings title="Autres projets" items={await projectSiblings("/projets/ucp-lac-yakro/")} />
       <DetailCta
         title="Une question sur ce projet ?"
         lead="Écrivez au Centre Ivoirien Antipollution."

@@ -14,8 +14,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/projets/" },
 };
 
-export default function ProjetsPage() {
-  const projects = getProjects();
+export default async function ProjetsPage() {
+  const projects = await getProjects();
   return (
     <>
       <PageHero

@@ -1,5 +1,10 @@
 import { defineConfig, devices } from "@playwright/test";
 
+// Identifiants du compte local (test de publication CMS) ; absent en CI : le test est ignoré.
+try {
+  process.loadEnvFile(".env.local");
+} catch {}
+
 /* Tests de parcours sur le build de production (`next start`), comme en ligne.
    Lancer `npm run build` avant `npm test` : les tests vérifient ce qui sera
    réellement mis en ligne (site public + administration Payload). */

@@ -50,7 +50,7 @@
 .art { padding-bottom: clamp(64px, 8vw, 120px); }
 .art-cover-wrap { position: relative; z-index: 2; margin-top: clamp(-220px, -14vw, -110px); }
 .art-cover {
-  aspect-ratio: 16 / 9;
+  aspect-ratio: var(--cover-ratio, 16 / 9);
   max-height: 78svh;
   border-radius: var(--radius-panel);
   background: var(--color-ciapol-100);
@@ -58,7 +58,7 @@
 }
 .art-cover .fit { height: 100%; }
 @media (max-width: 700px) {
-  .art-cover { aspect-ratio: 4 / 3; border-radius: var(--radius-card); }
+  .art-cover { aspect-ratio: var(--cover-ratio, 4 / 3); border-radius: var(--radius-card); }
 }
 
 /* ------------------------------------------------------------ LECTURE */

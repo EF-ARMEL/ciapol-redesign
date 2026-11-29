@@ -51,11 +51,11 @@ function institutionalClips(): Clip[] {
   return clips.filter((c, i, a) => a.findIndex((d) => (d.id ?? d.url) === (c.id ?? c.url)) === i);
 }
 
-export default function VideosPage() {
+export default async function VideosPage() {
   const inst = institutionalClips();
   const seen = new Set(inst.map((c) => c.id ?? c.url));
   const fromArticles: ArticleClip[] = [];
-  for (const a of getArticleMetas()) {
+  for (const a of await getArticleMetas()) {
     for (const url of a.videos) {
       const id = youtubeId(url);
       if (seen.has(id ?? url)) continue;

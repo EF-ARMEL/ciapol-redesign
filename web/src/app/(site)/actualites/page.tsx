@@ -24,8 +24,8 @@ function categoryFacets(cats: string[][]): HubFacet[] {
     .map(([value, n]) => ({ value, label: categoryLabel(value), count: n }));
 }
 
-export default function ActualitesPage() {
-  const metas = getArticleMetas();
+export default async function ActualitesPage() {
+  const metas = await getArticleMetas();
   // Le client n'a besoin que des champs des cartes : on allège la charge utile.
   const items = metas.map((m) => ({ ...m, images: [], videos: [], documents: [], tags: [] }));
   const categories = categoryFacets(metas.map((m) => m.categories));

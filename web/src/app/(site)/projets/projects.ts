@@ -12,8 +12,8 @@ const ONE_HEALTH_ARTICLES = [
 
 /* Articles liés à ONE HEALTH : ceux de la catégorie officielle + ceux cités
    par la page (slugs tolérants : les slugs longs ont pu être raccourcis). */
-export function getOneHealthArticles(): ArticleMeta[] {
-  const metas = getArticleMetas();
+export async function getOneHealthArticles(): Promise<ArticleMeta[]> {
+  const metas = await getArticleMetas();
   const match = (s: string) => metas.find((m) => m.slug === s || s.startsWith(m.slug) || m.slug.startsWith(s));
   const out: ArticleMeta[] = metas.filter((m) => m.categories.includes("ONE HEALTH"));
   for (const s of ONE_HEALTH_ARTICLES) {
@@ -25,9 +25,9 @@ export function getOneHealthArticles(): ArticleMeta[] {
 
 /* Les cinq projets du menu officiel, avec une phrase officielle et une image
    issues de leur propre page. */
-export function getProjects(): Unit[] {
+export async function getProjects(): Promise<Unit[]> {
   const nav = NAV.find((n) => n.href === "/projets/")?.children ?? [];
-  const oh = getOneHealthArticles()[0];
+  const oh = (await getOneHealthArticles())[0];
   const extra: Record<string, Partial<Unit>> = {
     "/projets/rno/": {
       sentence: officialSentence("projets-rno", "Le Réseau National d’Observation de la qualité des eaux (RNO) est un outil"),
@@ -57,8 +57,8 @@ export function getProjects(): Unit[] {
   return nav.map((n) => ({ code: n.code ?? n.label, name: n.label, href: n.href, ...extra[n.href] }));
 }
 
-export function projectSiblings(current: string): Sibling[] {
-  return getProjects()
+export async function projectSiblings(current: string): Promise<Sibling[]> {
+  return (await getProjects())
     .filter((p) => p.href !== current)
     .map((p) => ({ code: p.code, text: p.name, href: p.href, img: p.img }));
 }

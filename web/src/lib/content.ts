@@ -3,9 +3,16 @@ import fs from "node:fs";
 import path from "node:path";
 import matter from "gray-matter";
 import { marked } from "marked";
+import { cache } from "react";
+import { getPayload } from "payload";
+import payloadConfig from "@payload-config";
+import { convertLexicalToHTML, type HTMLConvertersFunction } from "@payloadcms/richtext-lexical/html";
+import type { SerializedEditorState } from "@payloadcms/richtext-lexical/lexical";
 
-/* Lecture du contenu officiel récupéré sur ciapol.ci (web/content).
-   Exécuté uniquement au build (export statique) : aucune requête en ligne. */
+/* Contenu du site public.
+   - Actualités : lues dans le CMS Payload (seules les publiées).
+   - Pages, réglages du site : encore lus dans web/content (Markdown/JSON),
+     car leurs gabarits dépendent de sections que le CMS ne structure pas encore. */
 
 const ROOT = path.join(process.cwd(), "content");
 
@@ -25,6 +32,8 @@ export type Article = {
   tags: string[];
   excerpt: string;
   cover?: string;
+  /** Format réel de la couverture (largeur / hauteur), connu grâce au CMS. */
+  coverRatio?: number;
   images: string[];
   videos: string[];
   documents: ArticleDoc[];
@@ -84,7 +93,6 @@ function mapHref(href: string, articleSlugs: Set<string>, originalToSlug: Map<st
 type Raw = { file: string; data: Record<string, unknown>; content: string };
 let _raw: { sig: string; list: Raw[] } | null = null;
 let _derived: { sig: string; slugs: Set<string>; orig: Map<string, string> } | null = null;
-let _articles: { sig: string; list: Article[] } | null = null;
 
 const PROD = process.env.NODE_ENV === "production";
 
@@ -142,8 +150,13 @@ function toISO(d: unknown): string {
 }
 
 function renderMarkdown(md: string): string {
+  return postProcessHtml(marked.parse(md, { async: false }) as string);
+}
+
+/* Liens de l'ancien site réécrits, liens externes en nouvel onglet, images différées. */
+function postProcessHtml(input: string): string {
   const { slugs, orig } = linkMaps();
-  let html = marked.parse(md, { async: false }) as string;
+  let html = input;
   html = html.replace(/href="([^"]+)"/g, (_, h: string) => `href="${mapHref(h, slugs, orig)}"`);
   // Liens externes : nouvel onglet, sans fuite de référent.
   html = html.replace(/<a href="(https?:\/\/[^"]+)"/g, '<a href="$1" target="_blank" rel="noopener noreferrer"');
@@ -152,45 +165,120 @@ function renderMarkdown(md: string): string {
   return html;
 }
 
-function getArticles(): Article[] {
-  const raw = readArticlesRaw();
-  const sig = _raw!.sig;
-  if (_articles && _articles.sig === sig) return _articles.list;
-  const list = raw
-    .map(({ file, data, content }) => {
-      const text = content.replace(/[#>*_`!\[\]\(\)-]/g, " ");
-      const words = text.split(/\s+/).filter(Boolean).length;
-      return {
-        slug: String(data.slug ?? file.replace(/\.md$/, "")),
-        title: String(data.title ?? "Sans titre"),
-        date: toISO(data.date),
-        updated: data.updated ? toISO(data.updated) : undefined,
-        author: data.author ? String(data.author) : undefined,
-        categories: Array.isArray(data.categories) ? data.categories.map(String) : [],
-        tags: Array.isArray(data.tags) ? data.tags.map(String) : [],
-        excerpt: String(data.excerpt ?? ""),
-        cover: data.cover ? String(data.cover) : undefined,
-        images: Array.isArray(data.images) ? data.images.map(String) : [],
-        videos: Array.isArray(data.videos) ? data.videos.map(String) : [],
-        documents: Array.isArray(data.documents) ? (data.documents as ArticleDoc[]) : [],
-        sourceUrl: data.sourceUrl ? String(data.sourceUrl) : undefined,
-        html: renderMarkdown(content),
-        readingMinutes: Math.max(1, Math.round(words / 220)),
-      } satisfies Article;
-    })
-    .sort((a, b) => (a.date < b.date ? 1 : -1));
-  _articles = { sig, list };
-  return list;
+/* ------------------------------------------------------------- ACTUALITÉS
+   Lues dans le CMS (Payload) : seules les actualités publiées apparaissent.
+   La forme des données est restée celle de l'époque Markdown : les gabarits
+   n'ont pas changé. */
+
+type MediaDoc = { url?: string | null; alt?: string | null; mimeType?: string | null; filename?: string | null; width?: number | null; height?: number | null };
+type ArticleRow = {
+  slug: string;
+  title: string;
+  publishedDate?: string | null;
+  updatedAt?: string | null;
+  author?: string | null;
+  excerpt?: string | null;
+  cover?: MediaDoc | number | null;
+  images?: (MediaDoc | number)[] | null;
+  categories?: string[] | null;
+  tags?: string[] | null;
+  videos?: { url: string }[] | null;
+  documents?: { label: string; url: string }[] | null;
+  content?: SerializedEditorState | null;
+};
+
+const mediaUrl = (m: unknown) => (m && typeof m === "object" && (m as MediaDoc).url ? String((m as MediaDoc).url) : undefined);
+
+/* Images du texte : même balisage que l'ancien Markdown (<p><img></p>), avec
+   l'adresse d'origine du média, pour que le gabarit les reconnaisse (galerie). */
+const htmlConverters: HTMLConvertersFunction = ({ defaultConverters }) => ({
+  ...defaultConverters,
+  upload: ({ node }) => {
+    const doc = (node as { value?: unknown }).value as MediaDoc | undefined;
+    const url = mediaUrl(doc);
+    if (!url) return "";
+    if (doc?.mimeType && !doc.mimeType.startsWith("image")) {
+      return `<p><a href="${escapeAttr(url)}">${escapeAttr(doc.filename ?? "Document")}</a></p>`;
+    }
+    return `<p><img src="${escapeAttr(url)}" alt="${escapeAttr(doc?.alt ?? "")}"></p>`;
+  },
+});
+
+const escapeAttr = (v: string) => v.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+
+function richTextToHtml(data: SerializedEditorState | null | undefined): string {
+  if (!data?.root) return "";
+  const raw = convertLexicalToHTML({ data, converters: htmlConverters, disableContainer: true, disableIndent: true, disableTextAlign: true });
+  return postProcessHtml(raw);
 }
 
-export function getArticleMetas(): ArticleMeta[] {
-  return getArticles().map(({ html: _html, ...meta }) => meta);
+function toMeta(row: ArticleRow): ArticleMeta {
+  return {
+    slug: row.slug,
+    title: row.title || "Sans titre",
+    date: toISO(row.publishedDate ?? row.updatedAt),
+    updated: undefined,
+    author: row.author || undefined,
+    // Comme sur l'ancien site : sans catégorie, une actualité est « Non classé » (sinon elle n'apparaît dans aucun filtre).
+    categories: row.categories?.length ? row.categories : ["Non classé"],
+    tags: row.tags ?? [],
+    excerpt: row.excerpt ?? "",
+    cover: mediaUrl(row.cover),
+    coverRatio: ratioOf(row.cover),
+    images: (row.images ?? []).map(mediaUrl).filter((u): u is string => Boolean(u)),
+    videos: (row.videos ?? []).map((v) => v.url).filter(Boolean),
+    documents: (row.documents ?? []).map((d) => ({ label: d.label, url: d.url })),
+    sourceUrl: undefined,
+    readingMinutes: 1,
+  };
 }
 
-export function getArticle(slug: string): Article | undefined {
-  return getArticles().find((a) => a.slug === slug);
+const ratioOf = (m: unknown) => {
+  const d = m && typeof m === "object" ? (m as MediaDoc) : undefined;
+  return d?.width && d?.height ? d.width / d.height : undefined;
+};
+
+const PUBLISHED = { _status: { equals: "published" } } as const;
+
+async function cms() {
+  return getPayload({ config: await payloadConfig });
 }
 
+/** Toutes les actualités publiées, sans leur texte (listes, accueil, filtres). */
+export const getArticleMetas = cache(async (): Promise<ArticleMeta[]> => {
+  const payload = await cms();
+  const { docs } = await payload.find({
+    collection: "articles",
+    where: PUBLISHED,
+    sort: "-publishedDate",
+    pagination: false,
+    depth: 1,
+    select: { content: false },
+    // Lecture côté serveur uniquement, filtrée sur « publié » : jamais de brouillon.
+    overrideAccess: true,
+    draft: false,
+  });
+  return (docs as unknown as ArticleRow[]).map(toMeta);
+});
+
+/** Une actualité publiée avec son texte en HTML. */
+export const getArticle = cache(async (slug: string): Promise<Article | undefined> => {
+  const payload = await cms();
+  const { docs } = await payload.find({
+    collection: "articles",
+    where: { and: [PUBLISHED, { slug: { equals: slug } }] },
+    limit: 1,
+    depth: 2,
+    // Lecture côté serveur uniquement, filtrée sur « publié » : jamais de brouillon.
+    overrideAccess: true,
+    draft: false,
+  });
+  const row = docs[0] as unknown as ArticleRow | undefined;
+  if (!row) return undefined;
+  const html = richTextToHtml(row.content);
+  const words = html.replace(/<[^>]+>/g, " ").split(/\s+/).filter(Boolean).length;
+  return { ...toMeta(row), html, readingMinutes: Math.max(1, Math.round(words / 220)) };
+});
 
 /* ------------------------------------------------------------- PAGES */
 const _pages = new Map<string, { sig: string; page: Page }>();

@@ -11,7 +11,7 @@ import "./giamsuc.css";
 
 /* Cadre commun aux pages du sous-site GIAMSUC : fenêtre d'eau (le littoral
    du Sud-Comoé), onglets collants, puis voisins et appel à l'action. */
-export default function GiamsucShell({
+export default async function GiamsucShell({
   title,
   section,
   lead,
@@ -53,7 +53,7 @@ export default function GiamsucShell({
       />
       <GiamsucNav tabs={GIAMSUC_TABS} />
       {children}
-      {siblings ? <Siblings title="Autres projets" items={projectSiblings("/projets/giamsuc/")} /> : null}
+      {siblings ? <Siblings title="Autres projets" items={await projectSiblings("/projets/giamsuc/")} /> : null}
       <DetailCta
         title="Une question sur le littoral du Sud-Comoé ?"
         lead="Écrivez à l'équipe du projet GIAMSUC."

@@ -15,9 +15,9 @@ export const metadata: Metadata = {
 
 /* Aucune page « ONE HEALTH » n'existe sur ciapol.ci : la rubrique officielle
    est la liste des articles de la catégorie. */
-export default function OneHealthPage() {
+export default async function OneHealthPage() {
   const doc = loadDetail("projets-one-health");
-  const articles = getOneHealthArticles();
+  const articles = await getOneHealthArticles();
   const lead = articles[0];
 
   return (
@@ -41,7 +41,7 @@ export default function OneHealthPage() {
           </ul>
         </DetailSection>
       </DetailBody>
-      <Siblings title="Autres projets" items={projectSiblings("/projets/one-health/")} />
+      <Siblings title="Autres projets" items={await projectSiblings("/projets/one-health/")} />
       <DetailCta
         title="Suivre l'action du CIAPOL"
         lead="Comptes rendus d'ateliers, missions de terrain et communiqués sont publiés dans les actualités."

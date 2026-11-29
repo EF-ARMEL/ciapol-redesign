@@ -136,6 +136,17 @@ export async function importArticles(
       overrideAccess: true,
     })
     if (existing.totalDocs > 0) {
+      // Déjà importée : on complète seulement les champs ajoutés depuis (catégories, etc.).
+      const doc = existing.docs[0] as { id: number | string; categories?: unknown[] | null }
+      if (!doc.categories || doc.categories.length === 0) {
+        await payload.update({
+          collection: 'articles',
+          id: doc.id,
+          overrideAccess: true,
+          context: { skipActivityLog: true },
+          data: articleExtras(data),
+        })
+      }
       skipped++
       continue
     }
@@ -168,6 +179,7 @@ export async function importArticles(
         cover: coverId ?? undefined,
         images: gallery,
         content: lexical,
+        ...articleExtras(data),
         _status: 'published',
       },
     })
@@ -175,6 +187,20 @@ export async function importArticles(
   }
 
   return { created, skipped, total: files.length }
+}
+
+/** Catégories, mots-clés, vidéos et documents d'une actualité Markdown. */
+export function articleExtras(data: Record<string, unknown>) {
+  const list = (v: unknown) => (Array.isArray(v) ? v.map(String).filter(Boolean) : [])
+  const docs = Array.isArray(data.documents) ? (data.documents as { label?: unknown; url?: unknown }[]) : []
+  return {
+    categories: list(data.categories),
+    tags: list(data.tags),
+    videos: list(data.videos).map((url) => ({ url })),
+    documents: docs
+      .filter((d) => d && d.url)
+      .map((d) => ({ label: String(d.label || d.url), url: String(d.url) })),
+  }
 }
 
 /** Importe les pages Markdown existantes. */
@@ -205,6 +231,17 @@ export async function importPages(
       overrideAccess: true,
     })
     if (existing.totalDocs > 0) {
+      // Déjà importée : on complète seulement les champs ajoutés depuis (catégories, etc.).
+      const doc = existing.docs[0] as { id: number | string; categories?: unknown[] | null }
+      if (!doc.categories || doc.categories.length === 0) {
+        await payload.update({
+          collection: 'articles',
+          id: doc.id,
+          overrideAccess: true,
+          context: { skipActivityLog: true },
+          data: articleExtras(data),
+        })
+      }
       skipped++
       continue
     }
@@ -228,6 +265,7 @@ export async function importPages(
         excerpt: excerpt ? String(excerpt) : undefined,
         cover: coverId ?? undefined,
         content: lexical,
+        ...articleExtras(data),
         _status: 'published',
       },
     })

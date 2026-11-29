@@ -38,7 +38,7 @@ const knowWithStations: SectionRender = (s) => {
   );
 };
 
-export default function RnoPage() {
+export default async function RnoPage() {
   const doc = loadDetail("projets-rno");
   return (
     <div className="detail detail--project">
@@ -47,7 +47,7 @@ export default function RnoPage() {
         doc={{ ...doc, code: "RNO" }}
         kicker="Projet coordonné par le CIAPOL"
         crumbs={[{ label: "Projets", href: "/projets/" }, { label: "RNO" }]}
-        siblings={projectSiblings("/projets/rno/")}
+        siblings={await projectSiblings("/projets/rno/")}
         siblingsTitle="Autres projets"
         renders={{ "bon-a-savoir": knowWithStations }}
         labels={{ "bon-a-savoir": "Bon à savoir" }}

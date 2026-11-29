@@ -21,15 +21,18 @@ import "./article.css";
 
 type Params = { params: Promise<{ slug: string }> };
 
-export const dynamicParams = false;
+/* Actualités du CMS : celles connues au build sont pré-générées ; une actualité
+   publiée ensuite est générée à la première visite, puis mise à jour à chaque
+   publication (revalidatePath, voir collections/Articles). */
+export const dynamicParams = true;
 
-export function generateStaticParams() {
-  return getArticleMetas().map((a) => ({ slug: a.slug }));
+export async function generateStaticParams() {
+  return (await getArticleMetas()).map((a) => ({ slug: a.slug }));
 }
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug } = await params;
-  const a = getArticle(slug);
+  const a = await getArticle(slug);
   if (!a) return {};
   const url = `/actualites/${a.slug}/`;
   return {
@@ -56,10 +59,10 @@ const card = (a: ArticleMeta): ArticleMeta => ({ ...a, categories: displayCatego
 
 export default async function ArticlePage({ params }: Params) {
   const { slug } = await params;
-  const article = getArticle(slug);
+  const article = await getArticle(slug);
   if (!article) notFound();
 
-  const all = getArticleMetas();
+  const all = await getArticleMetas();
   const i = all.findIndex((a) => a.slug === slug);
   const newer = i > 0 ? all[i - 1] : undefined;
   const older = i < all.length - 1 ? all[i + 1] : undefined;
@@ -136,7 +139,11 @@ export default async function ArticlePage({ params }: Params) {
 
       <article className="surface surface--white art">
         {article.cover ? (
-          <div className="shell art-cover-wrap">
+          <div
+            className="shell art-cover-wrap"
+            /* Cadre au format réel de la photo (borné) : plus de bandes floues autour. */
+            style={article.coverRatio ? ({ "--cover-ratio": Math.min(2.4, Math.max(0.8, article.coverRatio)) } as React.CSSProperties) : undefined}
+          >
             <ImageReveal className="art-cover">
               <FitImage src={article.cover} eager />
             </ImageReveal>
