@@ -21,6 +21,11 @@ import { StrikethroughFeatureClient as StrikethroughFeatureClient_e70f5e05f09f93
 import { UnderlineFeatureClient as UnderlineFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { BoldFeatureClient as BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
+import { Icon as Icon_9abc6a0eda54972459e8ec55822fafb2 } from '../../../payload/components/Brand'
+import { Logo as Logo_9abc6a0eda54972459e8ec55822fafb2 } from '../../../payload/components/Brand'
+import { Welcome as Welcome_8c9ad69834c2729c41398e271ea18897 } from '../../../payload/components/Welcome'
+import { LoginIntro as LoginIntro_9abc6a0eda54972459e8ec55822fafb2 } from '../../../payload/components/Brand'
+import { BusyButtons as BusyButtons_f861b4282af0c7e9284adcae50f4c25c } from '../../../payload/components/BusyButtons'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 
 /** @type import('payload').ImportMap */
@@ -48,5 +53,10 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#UnderlineFeatureClient": UnderlineFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#BoldFeatureClient": BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#ItalicFeatureClient": ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
+  "/payload/components/Brand#Icon": Icon_9abc6a0eda54972459e8ec55822fafb2,
+  "/payload/components/Brand#Logo": Logo_9abc6a0eda54972459e8ec55822fafb2,
+  "/payload/components/Welcome#Welcome": Welcome_8c9ad69834c2729c41398e271ea18897,
+  "/payload/components/Brand#LoginIntro": LoginIntro_9abc6a0eda54972459e8ec55822fafb2,
+  "/payload/components/BusyButtons#BusyButtons": BusyButtons_f861b4282af0c7e9284adcae50f4c25c,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1
 }

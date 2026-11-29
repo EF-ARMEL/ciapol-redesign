@@ -26,6 +26,7 @@ export const Users: CollectionConfig = {
   admin: {
     useAsTitle: 'name',
     defaultColumns: ['name', 'email', 'isSuperAdmin'],
+    group: 'Administration',
   },
   access: {
     read: readUsers,

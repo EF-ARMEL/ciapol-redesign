@@ -26,6 +26,21 @@ export default buildConfig({
     meta: { titleSuffix: ' · CIAPOL' },
     // Dates à la française : « 29 novembre 2026 à 13:11 ».
     dateFormat: "d MMMM yyyy 'à' HH:mm",
+    // Thème clair aux couleurs du site (src/app/(payload)/custom.css).
+    theme: 'light',
+    // Les chemins de composants ('/payload/components/…') partent de src/.
+    importMap: { baseDir: dirname },
+    components: {
+      graphics: {
+        Logo: '/payload/components/Brand#Logo',
+        Icon: '/payload/components/Brand#Icon',
+      },
+      // Indicateur de chargement dans le bouton cliqué.
+      providers: ['/payload/components/BusyButtons#BusyButtons'],
+      // Accueil : action principale, chiffres réels, dernières modifications.
+      beforeDashboard: ['/payload/components/Welcome#Welcome'],
+      beforeLogin: ['/payload/components/Brand#LoginIntro'],
+    },
   },
   // Interface en français par défaut (imposé par src/proxy.ts) ;
   // chaque personne peut passer en anglais depuis sa page « Compte ».
@@ -34,10 +49,18 @@ export default buildConfig({
     fallbackLanguage: 'fr',
     // Formulations plus naturelles que la traduction générique de Payload.
     translations: {
-      fr: { general: { createNew: 'Créer', createNewLabel: 'Créer : {{label}}' } },
+      fr: {
+        general: {
+          createNew: 'Créer',
+          createNewLabel: 'Créer : {{label}}',
+          aboutToDelete: 'Supprimer « <1>{{title}}</1> » ({{label}}) ? Cette action est définitive.',
+          aboutToPermanentlyDelete: 'Supprimer définitivement « <1>{{title}}</1> » ({{label}}) ?',
+        },
+      },
     },
   },
-  collections: [Users, Media, Articles, Pages, Services, Projects, ActivityLog],
+  // Ordre = ordre des groupes du tableau de bord : le contenu d'abord.
+  collections: [Articles, Pages, Services, Projects, Media, Users, ActivityLog],
   editor: lexicalEditor(),
   db: selectDatabase(),
   sharp,

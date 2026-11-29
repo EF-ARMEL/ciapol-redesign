@@ -24,6 +24,7 @@ export function makeContentCollection(opts: {
     admin: {
       useAsTitle,
       defaultColumns: [useAsTitle, '_status'],
+      group: 'Contenu du site',
     },
     access: {
       read: can(resource, 'read'),

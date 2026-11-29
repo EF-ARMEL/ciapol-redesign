@@ -17,6 +17,7 @@ export const ActivityLog: CollectionConfig = {
   admin: {
     useAsTitle: 'documentTitle',
     defaultColumns: ['action', 'collectionLabel', 'documentTitle', 'author', 'createdAt'],
+    group: 'Administration',
   },
   fields: [
     { name: 'action', type: 'text', label: 'Action' },
