@@ -26,6 +26,8 @@ export const Media: CollectionConfig = {
   upload: {
     staticDir: process.env.MEDIA_DIR || path.resolve(dirname, '../../../media-uploads'),
     mimeTypes: ['image/*', 'application/pdf'],
+    // Pas d'import depuis une adresse internet : on dépose ou on choisit un fichier, c'est tout.
+    pasteURL: false,
     imageSizes: [
       { name: 'card', width: 768, height: undefined },
       { name: 'hero', width: 1600, height: undefined },

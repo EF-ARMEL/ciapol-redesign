@@ -58,6 +58,13 @@ export default buildConfig({
           createNewLabel: 'Créer : {{label}}',
           aboutToDelete: 'Supprimer « <1>{{title}}</1> » ({{label}}) ? Cette action est définitive.',
           aboutToPermanentlyDelete: 'Supprimer définitivement « <1>{{title}}</1> » ({{label}}) ?',
+          creatingNewLabel: 'Nouveau : {{label}}',
+          untitled: 'Sans titre',
+          chooseFromExisting: 'Choisir dans la médiathèque',
+        },
+        upload: {
+          selectFile: 'Choisir un fichier',
+          dragAndDrop: 'glissez-le ici',
         },
       },
     },
