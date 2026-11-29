@@ -24,7 +24,6 @@ beforeAll(async () => {
 })
 
 afterAll(async () => {
-  // @ts-expect-error destroy non typé publiquement
   await payload?.db?.destroy?.()
 })
 

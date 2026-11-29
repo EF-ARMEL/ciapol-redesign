@@ -55,7 +55,6 @@ Un **paragraphe** avec du contenu.
 
 afterAll(async () => {
   if (fixtureDir && fs.existsSync(fixtureDir)) fs.rmSync(fixtureDir, { recursive: true, force: true })
-  // @ts-expect-error destroy non typé publiquement
   await payload?.db?.destroy?.()
 })
 

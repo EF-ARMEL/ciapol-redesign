@@ -28,7 +28,6 @@ beforeAll(async () => {
 
 afterAll(async () => {
   if (fs.existsSync(imgPath)) fs.rmSync(imgPath)
-  // @ts-expect-error destroy non typé publiquement
   await payload?.db?.destroy?.()
 })
 

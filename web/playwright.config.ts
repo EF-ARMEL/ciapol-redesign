@@ -1,7 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
 
-/* Tests de parcours sur le site exporté (out/). Lancer `npm run build` avant
-   `npm test` : les tests vérifient ce qui sera réellement mis en ligne. */
+/* Tests de parcours sur le build de production (`next start`), comme en ligne.
+   Lancer `npm run build` avant `npm test` : les tests vérifient ce qui sera
+   réellement mis en ligne (site public + administration Payload). */
 export default defineConfig({
   testDir: "tests",
   timeout: 45_000,
@@ -19,7 +20,7 @@ export default defineConfig({
     { name: "mobile", use: { ...devices["iPhone 13"] } },
   ],
   webServer: {
-    command: "node tests/serve.mjs",
+    command: "npx next start -p 3100",
     url: "http://localhost:3100",
     reuseExistingServer: !process.env.CI,
   },

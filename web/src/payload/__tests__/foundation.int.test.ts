@@ -19,7 +19,6 @@ beforeAll(async () => {
 })
 
 afterAll(async () => {
-  // @ts-expect-error destroy existe sur l'adaptateur mais n'est pas typé publiquement
   await payload?.db?.destroy?.()
 })
 

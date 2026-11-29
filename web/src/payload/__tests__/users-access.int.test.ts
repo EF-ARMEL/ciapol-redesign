@@ -8,7 +8,7 @@ process.env.DATABASE_URI = `file:${dbFile}`
 process.env.PAYLOAD_SECRET = 'test-secret'
 
 let payload: Payload
-let boss: Record<string, unknown>
+let boss: { id: number | string } & Record<string, unknown>
 let agent: Record<string, unknown>
 const as = (u: Record<string, unknown>) => ({ ...u, collection: 'users' as const })
 
@@ -34,7 +34,6 @@ beforeAll(async () => {
 })
 
 afterAll(async () => {
-  // @ts-expect-error destroy non typé publiquement
   await payload?.db?.destroy?.()
 })
 
