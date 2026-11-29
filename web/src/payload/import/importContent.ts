@@ -1,5 +1,6 @@
 import fs from 'fs'
 import path from 'path'
+import { randomUUID } from 'crypto'
 import matter from 'gray-matter'
 import { editorConfigFactory, convertMarkdownToLexical } from '@payloadcms/richtext-lexical'
 import type { Payload } from 'payload'
@@ -36,6 +37,70 @@ async function uploadImageCached(
 function resolveMediaPath(publicDir: string, p: unknown): string | null {
   if (typeof p !== 'string' || p.trim() === '') return null
   return path.join(publicDir, p.replace(/^\//, ''))
+}
+
+type EditorConfig = Awaited<ReturnType<typeof editorConfigFactory.default>>
+type LexicalNode = { type: string; children?: LexicalNode[]; [k: string]: unknown }
+
+/** Image Markdown, éventuellement enveloppée dans un lien : `[![alt](src)](url)`. */
+const IMAGE_RE = /\[!\[([^\]]*)\]\(\s*([^)\s]+)\s*\)\]\(\s*([^)\s]+)\s*\)|!\[([^\]]*)\]\(\s*([^)\s]+)\s*\)/g
+
+/** Lexical lit mal `***x***` (gras + italique) : on le réécrit `**_x_**`. */
+function normalizeMarkdown(md: string): string {
+  return md.replace(/\r\n?/g, '\n').replace(/\*\*\*(?=\S)([^*\n]+?)(?<=\S)\*\*\*/g, '**_$1_**')
+}
+
+/** Convertit un morceau de Markdown sans image ; retire les paragraphes vides laissés par le découpage. */
+async function convertChunk(editorConfig: EditorConfig, markdown: string): Promise<LexicalNode[]> {
+  if (markdown.trim() === '') return []
+  const { root } = await convertMarkdownToLexical({ editorConfig, markdown })
+  return (root.children as LexicalNode[]).filter((n) => !(n.type === 'paragraph' && !n.children?.length))
+}
+
+/**
+ * Markdown → éditeur riche, images comprises.
+ * Le convertisseur de Payload ignore `![](…)` ; les images sont des blocs dans Lexical,
+ * on découpe donc le texte autour de chaque image et on insère un vrai bloc image
+ * relié au média (téléversé une seule fois). Une image-lien garde son lien en dessous.
+ */
+async function markdownToLexical(
+  payload: Payload,
+  editorConfig: EditorConfig,
+  markdown: string,
+  ctx: { publicDir: string; alt: string; cache: ImageCache },
+) {
+  const md = normalizeMarkdown(markdown)
+  const children: LexicalNode[] = []
+  let last = 0
+
+  for (const m of md.matchAll(IMAGE_RE)) {
+    const [whole, linkAlt, linkSrc, href, alt, src] = m
+    children.push(...(await convertChunk(editorConfig, md.slice(last, m.index))))
+    last = m.index! + whole.length
+
+    const caption = (linkAlt ?? alt ?? '').trim()
+    const abs = resolveMediaPath(ctx.publicDir, linkSrc ?? src)
+    const id = abs ? await uploadImageCached(payload, abs, caption || ctx.alt, ctx.cache) : null
+    if (id != null) {
+      children.push({
+        type: 'upload',
+        version: 3,
+        format: '',
+        id: randomUUID().replace(/-/g, '').slice(0, 24),
+        fields: null,
+        relationTo: 'media',
+        value: id,
+      })
+    }
+    if (href) {
+      children.push(...(await convertChunk(editorConfig, `[${caption || href}](${href})`)))
+    }
+  }
+  children.push(...(await convertChunk(editorConfig, md.slice(last))))
+
+  return {
+    root: { type: 'root', format: '', indent: 0, version: 1, direction: 'ltr', children },
+  }
 }
 
 /**
@@ -88,7 +153,7 @@ export async function importArticles(
       }
     }
 
-    const lexical = await convertMarkdownToLexical({ editorConfig, markdown: content || '' })
+    const lexical = await markdownToLexical(payload, editorConfig, content || '', { publicDir, alt: title, cache })
 
     await payload.create({
       collection: 'articles',
@@ -151,7 +216,7 @@ export async function importPages(
     const coverAbs = resolveMediaPath(publicDir, data.cover ?? firstImage)
     const coverId = coverAbs ? await uploadImageCached(payload, coverAbs, title, cache) : null
     const excerpt = data.excerpt ?? data.description
-    const lexical = await convertMarkdownToLexical({ editorConfig, markdown: content || '' })
+    const lexical = await markdownToLexical(payload, editorConfig, content || '', { publicDir, alt: title, cache })
 
     await payload.create({
       collection: 'pages',

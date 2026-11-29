@@ -10,6 +10,8 @@ const dirname = path.dirname(fileURLToPath(import.meta.url))
  * Lecture publique (le site affiche les médias) ; l'ajout, la modification
  * et la suppression suivent les droits de la rubrique « Médias ».
  * Génère des tailles d'image à la volée (plus léger côté public).
+ * Fichiers rangés dans MEDIA_DIR si défini (volume Docker en production,
+ * dossier temporaire en test), sinon dans web/media-uploads.
  */
 export const Media: CollectionConfig = {
   slug: 'media',
@@ -21,7 +23,7 @@ export const Media: CollectionConfig = {
     delete: can('media', 'delete'),
   },
   upload: {
-    staticDir: path.resolve(dirname, '../../../media-uploads'),
+    staticDir: process.env.MEDIA_DIR || path.resolve(dirname, '../../../media-uploads'),
     mimeTypes: ['image/*', 'application/pdf'],
     imageSizes: [
       { name: 'card', width: 768, height: undefined },
