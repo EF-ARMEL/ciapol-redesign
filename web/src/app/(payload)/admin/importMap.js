@@ -23,8 +23,10 @@ import { BoldFeatureClient as BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864
 import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { Icon as Icon_9abc6a0eda54972459e8ec55822fafb2 } from '../../../payload/components/Brand'
 import { Logo as Logo_9abc6a0eda54972459e8ec55822fafb2 } from '../../../payload/components/Brand'
+import { NavBottom as NavBottom_abcde26cb2de7e8ca8491b52b908e65f } from '../../../payload/components/NavExtras'
 import { Welcome as Welcome_8c9ad69834c2729c41398e271ea18897 } from '../../../payload/components/Welcome'
 import { LoginIntro as LoginIntro_9abc6a0eda54972459e8ec55822fafb2 } from '../../../payload/components/Brand'
+import { NavTop as NavTop_abcde26cb2de7e8ca8491b52b908e65f } from '../../../payload/components/NavExtras'
 import { BusyButtons as BusyButtons_f861b4282af0c7e9284adcae50f4c25c } from '../../../payload/components/BusyButtons'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 
@@ -55,8 +57,10 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#ItalicFeatureClient": ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "/payload/components/Brand#Icon": Icon_9abc6a0eda54972459e8ec55822fafb2,
   "/payload/components/Brand#Logo": Logo_9abc6a0eda54972459e8ec55822fafb2,
+  "/payload/components/NavExtras#NavBottom": NavBottom_abcde26cb2de7e8ca8491b52b908e65f,
   "/payload/components/Welcome#Welcome": Welcome_8c9ad69834c2729c41398e271ea18897,
   "/payload/components/Brand#LoginIntro": LoginIntro_9abc6a0eda54972459e8ec55822fafb2,
+  "/payload/components/NavExtras#NavTop": NavTop_abcde26cb2de7e8ca8491b52b908e65f,
   "/payload/components/BusyButtons#BusyButtons": BusyButtons_f861b4282af0c7e9284adcae50f4c25c,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1
 }

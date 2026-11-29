@@ -9,6 +9,7 @@ import React from 'react'
 import { importMap } from './admin/importMap'
 import './custom.css'
 import './dashboard.css'
+import './nav.css'
 
 // Police de titre du site public, hébergée localement par Next (aucun appel externe à l'exécution).
 const anton = Anton({ subsets: ['latin'], weight: '400', display: 'swap' })

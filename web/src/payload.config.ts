@@ -40,6 +40,9 @@ export default buildConfig({
       // Accueil : action principale, chiffres réels, dernières modifications.
       beforeDashboard: ['/payload/components/Welcome#Welcome'],
       beforeLogin: ['/payload/components/Brand#LoginIntro'],
+      // Menu latéral : identité, tableau de bord, action principale, lien vers le site.
+      beforeNavLinks: ['/payload/components/NavExtras#NavTop'],
+      afterNavLinks: ['/payload/components/NavExtras#NavBottom'],
     },
   },
   // Interface en français par défaut (imposé par src/proxy.ts) ;

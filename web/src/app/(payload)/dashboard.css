@@ -5,6 +5,8 @@
  */
 
 .cw {
+  /* La mise en page suit la place réelle (menu ouvert ou fermé), pas la fenêtre. */
+  container: cw / inline-size;
   --cw-gap: 32px;
   --cw-line: var(--theme-elevation-150);
   --cw-muted: var(--theme-elevation-600);
@@ -254,6 +256,7 @@
 /* ---------- Rythme de publication ---------- */
 
 .cw-rhythm {
+  container: rh / inline-size;
   margin: 0;
   padding: 20px 20px 16px;
   background: var(--theme-elevation-0);
@@ -296,6 +299,7 @@
 .cw-bars__item {
   position: relative;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: var(--bar-h) 22px;
   min-width: 0;
 }
@@ -386,14 +390,18 @@
 }
 
 .cw-bars__tick {
-  align-self: end;
+  /* Hors du flux : une étiquette ne doit jamais élargir sa colonne. */
+  position: absolute;
+  left: 0;
+  bottom: 0;
   font-size: 0.75rem;
   color: var(--cw-muted);
   white-space: nowrap;
 }
 
 .cw-bars__item:last-child .cw-bars__tick {
-  justify-self: end;
+  left: auto;
+  right: 0;
 }
 
 /* ---------- Blocs du bas ---------- */
@@ -542,9 +550,9 @@ a.cw-list__row:hover .cw-list__what {
   border: 2px solid var(--ciapol-bleu);
 }
 
-/* ---------- Petits écrans ---------- */
+/* ---------- Adaptation à la place disponible ---------- */
 
-@media (max-width: 1024px) {
+@container cw (max-width: 960px) {
   .cw-grid {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -554,9 +562,18 @@ a.cw-list__row:hover .cw-list__what {
   }
 }
 
-@media (max-width: 640px) {
-  .cw {
-    --cw-gap: 24px;
+/* Entre deux : chiffres et graphique côte à côte sous la une. */
+@container cw (min-width: 700px) and (max-width: 960px) {
+  .cw-side {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+
+@container cw (max-width: 560px) {
+  .cw-grid,
+  .cw-side {
+    gap: 24px;
   }
 
   .cw-lead__body {
@@ -566,11 +583,9 @@ a.cw-list__row:hover .cw-list__what {
   .cw-figure {
     padding: 14px 16px 16px;
   }
+}
 
-  .cw-rhythm {
-    padding: 16px 12px 12px;
-  }
-
+@container rh (max-width: 460px) {
   .cw-rhythm__summary {
     text-align: left;
   }

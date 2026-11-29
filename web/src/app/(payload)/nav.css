@@ -1,0 +1,266 @@
+/*
+ * Menu latéral de l'administration (rubriques Payload + NavExtras.tsx).
+ * Même langage que le tableau de bord : papier, traits fins, bleu CIAPOL.
+ * Icônes : Lucide (déjà dépendance du projet), embarquées en masques CSS.
+ */
+
+:root {
+  --ico-dashboard: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20width%3D%227%22%20height%3D%229%22%20x%3D%223%22%20y%3D%223%22%20rx%3D%221%22%2F%3E%3Crect%20width%3D%227%22%20height%3D%225%22%20x%3D%2214%22%20y%3D%223%22%20rx%3D%221%22%2F%3E%3Crect%20width%3D%227%22%20height%3D%229%22%20x%3D%2214%22%20y%3D%2212%22%20rx%3D%221%22%2F%3E%3Crect%20width%3D%227%22%20height%3D%225%22%20x%3D%223%22%20y%3D%2216%22%20rx%3D%221%22%2F%3E%3C%2Fsvg%3E");
+  --ico-articles: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M15%2018h-5%22%2F%3E%3Cpath%20d%3D%22M18%2014h-8%22%2F%3E%3Cpath%20d%3D%22M4%2022h16a2%202%200%200%200%202-2V4a2%202%200%200%200-2-2H8a2%202%200%200%200-2%202v16a2%202%200%200%201-4%200v-9a2%202%200%200%201%202-2h2%22%2F%3E%3Crect%20width%3D%228%22%20height%3D%224%22%20x%3D%2210%22%20y%3D%226%22%20rx%3D%221%22%2F%3E%3C%2Fsvg%3E");
+  --ico-pages: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M6%2022a2%202%200%200%201-2-2V4a2%202%200%200%201%202-2h8a2.4%202.4%200%200%201%201.704.706l3.588%203.588A2.4%202.4%200%200%201%2020%208v12a2%202%200%200%201-2%202z%22%2F%3E%3Cpath%20d%3D%22M14%202v5a1%201%200%200%200%201%201h5%22%2F%3E%3Cpath%20d%3D%22M10%209H8%22%2F%3E%3Cpath%20d%3D%22M16%2013H8%22%2F%3E%3Cpath%20d%3D%22M16%2017H8%22%2F%3E%3C%2Fsvg%3E");
+  --ico-services: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%2012h.01%22%2F%3E%3Cpath%20d%3D%22M16%206V4a2%202%200%200%200-2-2h-4a2%202%200%200%200-2%202v2%22%2F%3E%3Cpath%20d%3D%22M22%2013a18.15%2018.15%200%200%201-20%200%22%2F%3E%3Crect%20width%3D%2220%22%20height%3D%2214%22%20x%3D%222%22%20y%3D%226%22%20rx%3D%222%22%2F%3E%3C%2Fsvg%3E");
+  --ico-projects: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M4%2020h16a2%202%200%200%200%202-2V8a2%202%200%200%200-2-2h-7.93a2%202%200%200%201-1.66-.9l-.82-1.2A2%202%200%200%200%207.93%203H4a2%202%200%200%200-2%202v13c0%201.1.9%202%202%202Z%22%2F%3E%3Cpath%20d%3D%22M8%2010v4%22%2F%3E%3Cpath%20d%3D%22M12%2010v2%22%2F%3E%3Cpath%20d%3D%22M16%2010v6%22%2F%3E%3C%2Fsvg%3E");
+  --ico-media: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22m22%2011-1.296-1.296a2.4%202.4%200%200%200-3.408%200L11%2016%22%2F%3E%3Cpath%20d%3D%22M4%208a2%202%200%200%200-2%202v10a2%202%200%200%200%202%202h10a2%202%200%200%200%202-2%22%2F%3E%3Ccircle%20cx%3D%2213%22%20cy%3D%227%22%20r%3D%221%22%20fill%3D%22currentColor%22%2F%3E%3Crect%20x%3D%228%22%20y%3D%222%22%20width%3D%2214%22%20height%3D%2214%22%20rx%3D%222%22%2F%3E%3C%2Fsvg%3E");
+  --ico-users: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M16%2021v-2a4%204%200%200%200-4-4H6a4%204%200%200%200-4%204v2%22%2F%3E%3Cpath%20d%3D%22M16%203.128a4%204%200%200%201%200%207.744%22%2F%3E%3Cpath%20d%3D%22M22%2021v-2a4%204%200%200%200-3-3.87%22%2F%3E%3Ccircle%20cx%3D%229%22%20cy%3D%227%22%20r%3D%224%22%2F%3E%3C%2Fsvg%3E");
+  --ico-activityLog: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%206v6l1.56.78%22%2F%3E%3Cpath%20d%3D%22M13.227%2021.925a10%2010%200%201%201%208.767-9.588%22%2F%3E%3Cpath%20d%3D%22m14%2018%204-4%204%204%22%2F%3E%3Cpath%20d%3D%22M18%2022v-8%22%2F%3E%3C%2Fsvg%3E");
+  --ico-site: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M15%203h6v6%22%2F%3E%3Cpath%20d%3D%22M10%2014%2021%203%22%2F%3E%3Cpath%20d%3D%22M18%2013v6a2%202%200%200%201-2%202H5a2%202%200%200%201-2-2V8a2%202%200%200%201%202-2h6%22%2F%3E%3C%2Fsvg%3E");
+  --ico-write: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M13%2021h8%22%2F%3E%3Cpath%20d%3D%22M21.174%206.812a1%201%200%200%200-3.986-3.987L3.842%2016.174a2%202%200%200%200-.5.83l-1.321%204.352a.5.5%200%200%200%20.623.622l4.353-1.32a2%202%200%200%200%20.83-.497z%22%2F%3E%3C%2Fsvg%3E");
+}
+
+/* Jamais de défilement horizontal (clip ne crée pas de zone de défilement : le menu reste collant). */
+html,
+body {
+  overflow-x: clip;
+}
+
+/* Correctif Payload : 100vw compte la barre de défilement et fait déborder la page. */
+.nav,
+.nav__header {
+  max-width: 100%;
+}
+
+.nav__header {
+  width: 100%;
+}
+
+.nav {
+  --nav-padding-block-start: 12px;
+  background: var(--theme-elevation-0);
+  border-right: 1px solid var(--theme-elevation-150);
+}
+
+.nav__wrap {
+  gap: 2px;
+  align-items: stretch;
+}
+
+/* ---------- Identité et action principale ---------- */
+
+.cn-top {
+  display: grid;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.cn-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  /* Laisse la place au bouton de fermeture du menu, en haut à gauche. */
+  padding-left: 40px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--theme-elevation-150);
+}
+
+.cn-brand__logo {
+  width: 38px;
+  height: auto;
+  mix-blend-mode: multiply;
+}
+
+.cn-brand__text {
+  display: grid;
+  line-height: 1.1;
+}
+
+.cn-brand__name {
+  font-family: var(--ciapol-display, 'Arial Narrow', Impact, sans-serif);
+  font-size: 1.45rem;
+  letter-spacing: 0.01em;
+  color: var(--theme-elevation-1000);
+}
+
+.cn-brand__sub {
+  color: var(--theme-elevation-600);
+  font-size: 0.8125rem;
+}
+
+.cn-write {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: var(--style-radius-m);
+  background: var(--ciapol-bleu);
+  color: #fcfdff;
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    background-color 220ms var(--ciapol-ease),
+    transform 220ms var(--ciapol-ease);
+}
+
+.cn-write::before {
+  content: '';
+  width: 16px;
+  height: 16px;
+  background: currentColor;
+  -webkit-mask: var(--ico-write) center / contain no-repeat;
+  mask: var(--ico-write) center / contain no-repeat;
+}
+
+.cn-write:hover {
+  background: var(--ciapol-abysse);
+  color: #fcfdff;
+}
+
+.cn-write:active {
+  transform: scale(0.98);
+}
+
+/* ---------- Groupes ---------- */
+
+.nav-group {
+  margin: 0 0 14px;
+  width: 100%;
+}
+
+.nav-group__toggle {
+  width: 100%;
+  padding: 6px 8px 6px 10px;
+  color: var(--theme-elevation-500);
+}
+
+.nav-group__label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--theme-elevation-500);
+}
+
+/* ---------- Liens ---------- */
+
+.nav .nav__link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 38px;
+  padding: 0 10px;
+  border-radius: var(--style-radius-m);
+  color: var(--theme-elevation-800);
+  text-decoration: none;
+  transition:
+    background-color 180ms var(--ciapol-ease),
+    color 180ms var(--ciapol-ease);
+}
+
+.nav .nav__link::before {
+  content: '';
+  flex: none;
+  width: 18px;
+  height: 18px;
+  background: currentColor;
+  opacity: 0.75;
+  -webkit-mask: var(--ico, var(--ico-pages)) center / contain no-repeat;
+  mask: var(--ico, var(--ico-pages)) center / contain no-repeat;
+  transition: transform 260ms var(--ciapol-ease);
+}
+
+.nav .nav__link-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nav a.nav__link:hover {
+  background: var(--theme-elevation-50);
+  color: var(--theme-elevation-1000);
+}
+
+.nav a.nav__link:hover::before {
+  transform: translateX(2px);
+}
+
+/* Page en cours (Payload ajoute l'indicateur) : surface bleutée et trait CIAPOL. */
+.nav .nav__link:has(.nav__link-indicator),
+.nav .nav__link.is-current {
+  background: color-mix(in srgb, var(--ciapol-bleu) 9%, transparent);
+  color: var(--ciapol-bleu);
+  font-weight: 600;
+}
+
+.nav .nav__link:has(.nav__link-indicator)::before,
+.nav .nav__link.is-current::before {
+  opacity: 1;
+}
+
+.nav .nav__link-indicator,
+.nav .nav__link.is-current::after {
+  content: '';
+  position: absolute;
+  inset-inline-start: -12px;
+  top: 9px;
+  bottom: 9px;
+  width: 3px;
+  height: auto;
+  border-radius: 0 3px 3px 0;
+  background: var(--ciapol-bleu);
+}
+
+#nav-articles { --ico: var(--ico-articles); }
+#nav-pages { --ico: var(--ico-pages); }
+#nav-services { --ico: var(--ico-services); }
+#nav-projects { --ico: var(--ico-projects); }
+#nav-media { --ico: var(--ico-media); }
+#nav-users { --ico: var(--ico-users); }
+#nav-activityLog { --ico: var(--ico-activityLog); }
+.cn-home { --ico: var(--ico-dashboard); }
+.cn-site { --ico: var(--ico-site); }
+
+.cn-site {
+  margin-top: 8px;
+  border-top: 1px solid var(--theme-elevation-150);
+  border-radius: 0 !important;
+  padding-top: 4px !important;
+}
+
+/* ---------- Déconnexion ---------- */
+
+.nav__controls {
+  width: 100%;
+  padding-top: 12px;
+  border-top: 1px solid var(--theme-elevation-150);
+}
+
+.nav__log-out {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--theme-elevation-600);
+  text-decoration: none;
+}
+
+.nav__log-out::after {
+  content: 'Se déconnecter';
+  font-size: 0.875rem;
+}
+
+.nav__log-out:hover {
+  color: var(--ciapol-alerte);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav .nav__link,
+  .nav .nav__link::before,
+  .cn-write {
+    transition: none;
+  }
+
+  .nav a.nav__link:hover::before {
+    transform: none;
+  }
+}
