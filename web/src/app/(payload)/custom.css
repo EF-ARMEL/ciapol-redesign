@@ -74,6 +74,21 @@ html[data-theme='light'] {
   color: #fcfdff;
 }
 
+.btn--style-secondary {
+  background-color: transparent;
+  color: var(--ciapol-bleu);
+  box-shadow: inset 0 0 0 1px var(--ciapol-bleu);
+  transition:
+    background-color 220ms var(--ciapol-ease),
+    transform 220ms var(--ciapol-ease);
+}
+
+.btn--style-secondary:not(.btn--disabled):hover {
+  background-color: color-mix(in srgb, var(--ciapol-bleu) 8%, transparent);
+  color: var(--ciapol-abysse);
+  box-shadow: inset 0 0 0 1px var(--ciapol-abysse);
+}
+
 .btn:not(.btn--disabled):active {
   transform: scale(0.97);
 }
@@ -198,135 +213,26 @@ textarea:focus-visible,
   }
 
   .card:hover,
-  .btn:not(.btn--disabled):active {
+  .btn--style-secondary {
+  background-color: transparent;
+  color: var(--ciapol-bleu);
+  box-shadow: inset 0 0 0 1px var(--ciapol-bleu);
+  transition:
+    background-color 220ms var(--ciapol-ease),
+    transform 220ms var(--ciapol-ease);
+}
+
+.btn--style-secondary:not(.btn--disabled):hover {
+  background-color: color-mix(in srgb, var(--ciapol-bleu) 8%, transparent);
+  color: var(--ciapol-abysse);
+  box-shadow: inset 0 0 0 1px var(--ciapol-abysse);
+}
+
+.btn:not(.btn--disabled):active {
     transform: none;
   }
 
   .btn[data-ciapol-busy='true']::after {
     animation-duration: 1800ms;
-  }
-}
-
-/* ---------- Accueil du tableau de bord ---------- */
-
-.ciapol-welcome {
-  display: grid;
-  gap: 32px;
-  margin-bottom: 48px;
-  padding-bottom: 40px;
-  border-bottom: 1px solid var(--theme-elevation-150);
-}
-
-.ciapol-welcome__head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px 32px;
-}
-
-.ciapol-welcome__title {
-  margin: 0;
-  font-size: clamp(1.75rem, 1.2rem + 1.6vw, 2.5rem);
-  font-weight: 700;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-  color: var(--theme-elevation-1000);
-  overflow-wrap: break-word;
-}
-
-.ciapol-welcome__lead {
-  margin: 8px 0 0;
-  color: var(--theme-elevation-600);
-}
-
-.ciapol-welcome__cta {
-  margin: 0;
-}
-
-/* Chiffres : une rangée à plat, séparée par des traits fins (pas de cartes). */
-.ciapol-figures {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 136px), 1fr));
-  margin: 0;
-  border-top: 1px solid var(--theme-elevation-150);
-  border-left: 1px solid var(--theme-elevation-150);
-}
-
-.ciapol-figure {
-  display: flex;
-  flex-direction: column-reverse;
-  gap: 4px;
-  padding: 20px 24px;
-  border-right: 1px solid var(--theme-elevation-150);
-  border-bottom: 1px solid var(--theme-elevation-150);
-  background-color: var(--theme-elevation-0);
-  color: inherit;
-  text-decoration: none;
-  transition: background-color 220ms var(--ciapol-ease);
-}
-
-.ciapol-figure:hover {
-  background-color: var(--theme-elevation-50);
-}
-
-.ciapol-figure__value {
-  margin: 0;
-  font-size: 2.25rem;
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: -0.02em;
-  font-variant-numeric: tabular-nums;
-  color: var(--ciapol-bleu);
-}
-
-.ciapol-figure__label {
-  color: var(--theme-elevation-600);
-}
-
-.ciapol-recent__title {
-  margin: 0 0 12px;
-  font-size: 1.125rem;
-  font-weight: 600;
-}
-
-.ciapol-recent__list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.ciapol-recent__item {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 4px 24px;
-  padding: 12px 0;
-  border-top: 1px solid var(--theme-elevation-150);
-}
-
-.ciapol-recent__what {
-  font-weight: 600;
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-.ciapol-recent__meta {
-  color: var(--theme-elevation-600);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ciapol-figure {
-    transition: none;
-  }
-}
-
-@media (max-width: 640px) {
-  .ciapol-figure {
-    padding: 16px;
-  }
-
-  .ciapol-figure__value {
-    font-size: 1.75rem;
   }
 }

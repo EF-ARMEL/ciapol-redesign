@@ -70,7 +70,14 @@ describe('Import du contenu existant', () => {
       overrideAccess: true,
     })
     expect(found.totalDocs).toBe(1)
-    const article = found.docs[0] as Record<string, any>
+    const article = found.docs[0] as unknown as {
+      title: string
+      author: string
+      _status: string
+      cover: unknown
+      images: unknown[]
+      content?: { root?: { children?: unknown[] } }
+    }
     expect(article.title).toBe('Dépollution de la lagune Ébrié')
     expect(article.author).toBe('Service Communication')
     expect(article._status).toBe('published')

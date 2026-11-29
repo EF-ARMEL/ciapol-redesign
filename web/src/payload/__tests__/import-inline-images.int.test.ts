@@ -21,15 +21,25 @@ let articlesDir: string
 let pagesDir: string
 let publicDir: string
 
-type Node = { type: string; text?: string; format?: number; url?: string; fields?: any; children?: Node[]; [k: string]: any }
+type Node = {
+  type: string
+  text?: string
+  format?: number
+  id?: string
+  relationTo?: string
+  value?: unknown
+  fields?: { url?: string } | null
+  children?: Node[]
+}
+type ImportedDoc = { content: { root: Node }; images: unknown[] }
 
 const walk = (n: Node, out: Node[] = []): Node[] => {
   out.push(n)
   for (const c of n.children ?? []) walk(c, out)
   return out
 }
-const nodesOf = (doc: Record<string, any>) => walk(doc.content.root)
-const textOf = (doc: Record<string, any>) =>
+const nodesOf = (doc: ImportedDoc) => walk(doc.content.root)
+const textOf = (doc: ImportedDoc) =>
   nodesOf(doc)
     .filter((n) => n.type === 'text')
     .map((n) => n.text)
@@ -98,7 +108,7 @@ describe('Import : images et mise en forme dans le corps du texte', () => {
   it('convertit les images du corps en blocs image liés aux médias', async () => {
     await importArticles(payload, { articlesDir, publicDir })
     const { docs } = await payload.find({ collection: 'articles', where: { slug: { equals: 'visite' } }, depth: 0, overrideAccess: true })
-    const article = docs[0] as Record<string, any>
+    const article = docs[0] as unknown as ImportedDoc
 
     const uploads = nodesOf(article).filter((n) => n.type === 'upload')
     expect(uploads).toHaveLength(2)
@@ -121,7 +131,7 @@ describe('Import : images et mise en forme dans le corps du texte', () => {
 
   it('rend le gras-italique sans astérisque visible', async () => {
     const { docs } = await payload.find({ collection: 'articles', where: { slug: { equals: 'visite' } }, depth: 0, overrideAccess: true })
-    const article = docs[0] as Record<string, any>
+    const article = docs[0] as unknown as ImportedDoc
     const node = nodesOf(article).find((n) => n.type === 'text' && n.text?.includes('Gras italique'))
     expect(node?.text).toBe('Gras italique')
     // Lexical : 1 = gras, 2 = italique.
@@ -132,7 +142,7 @@ describe('Import : images et mise en forme dans le corps du texte', () => {
   it('garde le lien d’une image-lien (logo partenaire) sans Markdown brut', async () => {
     await importPages(payload, { pagesDir, publicDir })
     const { docs } = await payload.find({ collection: 'pages', where: { slug: { equals: 'accueil' } }, depth: 0, overrideAccess: true })
-    const page = docs[0] as Record<string, any>
+    const page = docs[0] as unknown as ImportedDoc
 
     const uploads = nodesOf(page).filter((n) => n.type === 'upload')
     expect(uploads.map((u) => u.value)).toEqual([await mediaIdByAlt('Agence partenaire')])

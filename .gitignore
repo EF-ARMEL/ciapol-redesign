@@ -3,3 +3,6 @@
 Thumbs.db
 node_modules
 .env*
+
+# Captures de travail de Playwright MCP
+.playwright-mcp/
