@@ -21,6 +21,7 @@ import {
  */
 export const Users: CollectionConfig = {
   slug: 'users',
+  labels: { singular: 'Compte', plural: 'Comptes' },
   auth: true,
   admin: {
     useAsTitle: 'name',

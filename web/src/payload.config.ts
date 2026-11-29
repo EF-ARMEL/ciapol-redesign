@@ -3,6 +3,8 @@ import { fileURLToPath } from 'url'
 import { buildConfig } from 'payload'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import sharp from 'sharp'
+import { fr } from '@payloadcms/translations/languages/fr'
+import { en } from '@payloadcms/translations/languages/en'
 
 import { selectDatabase } from './payload/db'
 import { Users } from './payload/collections/Users'
@@ -21,6 +23,19 @@ export default buildConfig({
   secret: process.env.PAYLOAD_SECRET || 'dev-only-insecure-secret-change-me',
   admin: {
     user: Users.slug,
+    meta: { titleSuffix: ' · CIAPOL' },
+    // Dates à la française : « 29 novembre 2026 à 13:11 ».
+    dateFormat: "d MMMM yyyy 'à' HH:mm",
+  },
+  // Interface en français par défaut (imposé par src/proxy.ts) ;
+  // chaque personne peut passer en anglais depuis sa page « Compte ».
+  i18n: {
+    supportedLanguages: { fr, en },
+    fallbackLanguage: 'fr',
+    // Formulations plus naturelles que la traduction générique de Payload.
+    translations: {
+      fr: { general: { createNew: 'Créer', createNewLabel: 'Créer : {{label}}' } },
+    },
   },
   collections: [Users, Media, Articles, Pages, Services, Projects, ActivityLog],
   editor: lexicalEditor(),

@@ -9,7 +9,12 @@ export const Articles = makeContentCollection({
   resource: 'articles',
   labels: { singular: 'Actualité', plural: 'Actualités' },
   extraFields: [
-    { name: 'publishedDate', type: 'date', label: 'Date de publication' },
+    {
+      name: 'publishedDate',
+      type: 'date',
+      label: 'Date de publication',
+      admin: { date: { pickerAppearance: 'dayOnly', displayFormat: 'dd/MM/yyyy' } },
+    },
     { name: 'author', type: 'text', label: 'Auteur' },
     { name: 'excerpt', type: 'textarea', label: 'Chapeau' },
     { name: 'cover', type: 'upload', relationTo: 'media', label: 'Image de couverture' },
