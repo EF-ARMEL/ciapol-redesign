@@ -6,7 +6,12 @@ import sharp from 'sharp'
 
 import { selectDatabase } from './payload/db'
 import { Users } from './payload/collections/Users'
+import { Media } from './payload/collections/Media'
 import { Articles } from './payload/collections/Articles'
+import { Pages } from './payload/collections/Pages'
+import { Services } from './payload/collections/Services'
+import { Projects } from './payload/collections/Projects'
+import { ActivityLog } from './payload/collections/ActivityLog'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 
@@ -17,7 +22,7 @@ export default buildConfig({
   admin: {
     user: Users.slug,
   },
-  collections: [Users, Articles],
+  collections: [Users, Media, Articles, Pages, Services, Projects, ActivityLog],
   editor: lexicalEditor(),
   db: selectDatabase(),
   sharp,

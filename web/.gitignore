@@ -14,3 +14,8 @@ playwright-report/
 cms-dev.db
 test-*.db
 media-uploads/
+
+# Variables d'environnement locales (secrets)
+.env
+.env*.local
+!.env.example

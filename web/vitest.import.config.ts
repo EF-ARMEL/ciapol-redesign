@@ -1,9 +1,11 @@
 import { defineConfig } from 'vitest/config'
 
-/** Config dédiée à l'import de masse (hors suite de tests normale). */
+/** Config des scripts lancés via vitest (hors suite de tests normale) :
+ *  import de masse, génération de l'importMap... Filtrer par nom de fichier :
+ *  npx vitest run --config vitest.import.config.ts import-all */
 export default defineConfig({
   test: {
-    include: ['scripts/import-all.vitest.ts'],
+    include: ['scripts/*.vitest.ts'],
     environment: 'node',
     testTimeout: 1_800_000,
     hookTimeout: 300_000,
