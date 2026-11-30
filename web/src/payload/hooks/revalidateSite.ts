@@ -10,6 +10,8 @@ async function revalidateAll() {
   try {
     const { revalidatePath } = await import('next/cache')
     revalidatePath('/', 'layout')
+    // Le plan du site pour les moteurs de recherche suit le contenu.
+    revalidatePath('/sitemap.xml')
   } catch {
     // Pas de serveur Next en cours (script, test) : rien à régénérer.
   }

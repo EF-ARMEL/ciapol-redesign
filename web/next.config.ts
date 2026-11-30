@@ -9,6 +9,11 @@ const nextConfig: NextConfig = {
   turbopack: { root: __dirname },
   // Pas de bouton flottant Next.js pendant le développement.
   devIndicators: false,
+  experimental: {
+    // Deux root layouts ((site) et (payload)) : la 404 des URL inconnues passe
+    // par src/app/global-not-found.tsx, sinon Next sert sa page par défaut.
+    globalNotFound: true,
+  },
 };
 
 export default withPayload(nextConfig);

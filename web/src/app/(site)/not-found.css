@@ -1,0 +1,67 @@
+/* Page 404 du site. Fond « lagune » sombre de la charte, texte blanc,
+   même échelle typographique que le reste du site. */
+
+.nf {
+  display: grid;
+  align-content: center;
+  min-height: 100svh;
+  padding-block: clamp(64px, 12vh, 140px);
+  color: var(--color-blanc);
+  background:
+    radial-gradient(120% 90% at 12% 0%, color-mix(in srgb, var(--color-lagune) 24%, transparent), transparent 62%),
+    radial-gradient(100% 80% at 92% 100%, color-mix(in srgb, var(--color-salubre) 16%, transparent), transparent 58%),
+    var(--color-nuit);
+}
+
+.nf__inner {
+  display: grid;
+  justify-items: start;
+  gap: clamp(16px, 2.4vw, 28px);
+}
+
+.nf__code {
+  margin: 0;
+  font-size: var(--text-hero);
+  line-height: 0.82;
+  color: color-mix(in srgb, var(--color-ciapol-300) 78%, var(--color-blanc));
+  letter-spacing: -0.02em;
+}
+
+.nf__title {
+  margin: 0;
+  font-size: var(--text-h1);
+  color: var(--color-blanc);
+}
+
+.nf__lead {
+  max-width: 48ch;
+  margin: 0;
+  font-size: var(--text-lead);
+  color: var(--color-ciapol-100);
+}
+
+.nf__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: clamp(8px, 1.6vw, 16px);
+}
+
+.nf__note {
+  margin: 0;
+  color: var(--color-ciapol-100);
+}
+
+/* Le bouton « Réessayer » de la page d'erreur est un <button> : on neutralise
+   le style natif pour qu'il prenne exactement l'apparence d'un bouton du site. */
+.nf button.btn {
+  border: 0;
+  font: inherit;
+  cursor: pointer;
+}
+
+.nf__note a {
+  color: var(--color-blanc);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}

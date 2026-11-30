@@ -61,6 +61,8 @@ Une base de développement vide se remplit avec `docker compose down -v` puis `n
 
 Première fois pour les tests : `npx playwright install chromium webkit`. Les tests d'écriture dans le CMS demandent `DEV_ADMIN_EMAIL` et `DEV_ADMIN_PASSWORD` dans `.env.local` ; sans eux, ils sont ignorés.
 
+**Tout vérifier avant de livrer.** `npm run check` enchaîne les cinq contrôles : types (`typecheck`), lint, code mort (`knip`), build de production, puis tests de parcours Playwright sur ce build. Il faut la base démarrée (`npm run db:up`) et, pour les tests de parcours, un compte local dans `.env.local`. Les mêmes étapes tournent sur chaque envoi de code (`.github/workflows/verification.yml`), sans Playwright : la CI compile sans base, comme l'image Docker.
+
 **Migrations.** Avec PostgreSQL, le schéma vient uniquement de `src/migrations`. Après avoir modifié une collection : `npm run migrate:create`, relire le fichier créé, puis `npm run migrate`. En production, les migrations en attente s'appliquent seules au démarrage. La CLI `payload` plante avec Next 16 : les scripts passent par Vitest.
 
 ## Où sont les choses
