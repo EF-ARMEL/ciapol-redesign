@@ -39,9 +39,20 @@ export function resourceLabel(resource: Resource): string {
   return RESOURCE_LABELS[resource]
 }
 
-/** Actions permises pour une rubrique (pas de "publish" là où ça n'a pas de sens). */
+/**
+ * Rubriques dont la liste est fixée par le site : chaque élément a sa mise en page
+ * codée. On en modifie le contenu ; personne n'en crée ni n'en supprime dans l'admin.
+ */
+export const FIXED_LIST: readonly Resource[] = ['pages']
+
+/** Actions permises pour une rubrique (pas de "publish" là où ça n'a pas de sens,
+ *  ni de création/suppression pour une rubrique à liste fixe). */
 export function actionsFor(resource: Resource): readonly Action[] {
-  return PUBLISHABLE.includes(resource) ? ACTIONS : ACTIONS.filter((a) => a !== 'publish')
+  return ACTIONS.filter(
+    (a) =>
+      (a !== 'publish' || PUBLISHABLE.includes(resource)) &&
+      ((a !== 'create' && a !== 'delete') || !FIXED_LIST.includes(resource)),
+  )
 }
 
 export type PermissionString = `${Resource}:${Action}`

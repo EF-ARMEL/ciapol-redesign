@@ -28,6 +28,21 @@ export const keepSectionList: CollectionBeforeChangeHook = ({ data, originalDoc,
   return data
 }
 
+/**
+ * Le site retrouve chaque page par son identifiant d'URL (getPage('contact')) :
+ * une personne connectée ne le change pas. Les scripts d'import (sans utilisateur) passent.
+ */
+export const keepSlug: CollectionBeforeChangeHook = ({ data, originalDoc, operation, req }) => {
+  if (operation !== 'update' || !req.user || data?.slug === undefined) return data
+  if (originalDoc?.slug && data.slug !== originalDoc.slug) {
+    throw new ValidationError({
+      collection: 'pages',
+      errors: [{ path: 'slug', message: 'L’identifiant d’URL d’une page est fixé par le site : il ne se modifie pas.' }],
+    })
+  }
+  return data
+}
+
 const base = makeContentCollection({
   slug: 'pages',
   resource: 'pages',
@@ -88,17 +103,32 @@ const base = makeContentCollection({
   ],
 })
 
-/** Toute publication, modification ou suppression met à jour le site public. */
+/**
+ * Liste des pages fixée par le site (FIXED_LIST) : création et suppression refusées
+ * à tout le monde, super-admin compris (une nouvelle page demande une mise en page
+ * codée). Les scripts d'import passent par l'API locale sans contrôle d'accès.
+ * Toute publication ou modification met à jour le site public.
+ */
 export const Pages = {
   ...base,
   admin: {
     ...base.admin,
     description:
-      'Modifiez ici le texte des pages existantes. Chaque page a sa propre mise en page sur le site : une page créée ici n’y apparaît pas sans travail de développement.',
+      'Modifiez ici le contenu des pages du site. Chaque page a sa propre mise en page : la liste des pages est fixe, on n’en crée ni n’en supprime ici.',
   },
+  access: {
+    ...base.access,
+    create: () => false,
+    delete: () => false,
+  },
+  fields: base.fields.map((f) =>
+    f.type === 'text' && f.name === 'slug'
+      ? { ...f, admin: { ...f.admin, readOnly: true, description: 'Fixé par le site : le site retrouve la page grâce à lui.' } }
+      : f,
+  ),
   hooks: {
     ...base.hooks,
-    beforeChange: [...(base.hooks?.beforeChange ?? []), keepSectionList],
+    beforeChange: [...(base.hooks?.beforeChange ?? []), keepSectionList, keepSlug],
     afterChange: [...(base.hooks?.afterChange ?? []), revalidateAfterChange],
     afterDelete: [...(base.hooks?.afterDelete ?? []), revalidateAfterDelete],
   },
