@@ -73,7 +73,8 @@ const base = makeContentCollection({
           admin: {
             rows: 14,
             description:
-              'Mise en forme : # Titre, **gras**, *italique*, - liste, [texte du lien](adresse), ![description](adresse de l’image). Les lignes <!-- … --> sont des réglages : laissez-les.',
+              'Mise en forme : # Titre, **gras**, *italique*, - liste, [texte du lien](adresse). Pour une image, placez le curseur puis « Insérer une image ». Les lignes <!-- … --> sont des réglages : laissez-les.',
+            components: { Field: '/payload/components/SectionMarkdownField#SectionMarkdownField' },
           },
         },
       ],

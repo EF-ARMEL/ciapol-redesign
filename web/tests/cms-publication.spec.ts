@@ -29,7 +29,7 @@ test("publier, modifier puis supprimer une actualité met le site à jour", asyn
       headers: auth,
       data: { title, slug, excerpt: "Actualité créée par le test de bout en bout.", publishedDate: new Date().toISOString(), _status: "published" },
     });
-    expect(created.ok()).toBeTruthy();
+    expect(created.ok(), `création refusée (${created.status()}) : ${await created.text()}`).toBeTruthy();
     id = (await created.json()).doc.id;
 
     await page.goto(`/actualites/${slug}/`);

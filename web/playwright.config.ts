@@ -31,6 +31,9 @@ export default defineConfig({
       testMatch: /cms-.*\.spec\.ts/,
       dependencies: ["ordinateur", "mobile"],
       timeout: 120_000,
+      // Un test à la fois : deux connexions simultanées au même compte se disputent
+      // la liste des sessions Payload (l'une invalide l'autre).
+      workers: 1,
     },
   ],
   webServer: {
