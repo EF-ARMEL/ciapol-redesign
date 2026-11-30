@@ -14,11 +14,12 @@
     "test:cms:watch": "vitest",
     "check": "npm run typecheck && npm run lint && npm run deadcode && npm run build && npm test",
     "deadcode": "knip",
-    "db:up": "docker compose up -d --wait",
-    "db:down": "docker compose stop",
+    "db:up": "docker compose up -d --wait postgres",
+    "db:down": "docker compose stop postgres",
     "migrate": "cross-env MIGRATE_ACTION=up vitest run --config vitest.import.config.ts db-migrate",
     "migrate:status": "cross-env MIGRATE_ACTION=status vitest run --config vitest.import.config.ts db-migrate",
-    "migrate:create": "cross-env MIGRATE_ACTION=create vitest run --config vitest.import.config.ts db-migrate"
+    "migrate:create": "cross-env MIGRATE_ACTION=create vitest run --config vitest.import.config.ts db-migrate",
+    "docker:seed": "node scripts/make-docker-seed.mjs"
   },
   "dependencies": {
     "@payloadcms/db-postgres": "^3.94.2",

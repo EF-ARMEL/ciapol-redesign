@@ -1,0 +1,15 @@
+# Rien de local, de généré ni de secret dans l'image.
+node_modules
+.next
+.env
+.env*.local
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+media-uploads
+test-results
+playwright-report
+tsconfig.tsbuildinfo
+.backup-*
+.vercel
