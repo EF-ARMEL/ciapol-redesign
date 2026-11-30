@@ -15,9 +15,10 @@
 }
 
 /* ------------------------------------------------------------ HERO */
-.art-hero .page-hero { min-height: min(82svh, 860px); }
+.art-hero .page-hero { min-height: min(74svh, 780px); }
 .art-hero .page-hero__shore { background: var(--color-blanc); }
-.art-hero--cover .page-hero { padding-bottom: clamp(140px, 16vw, 260px); }
+/* La couverture ne mord plus sur le bord du hero : elle respire en dessous. */
+.art-hero--cover .page-hero { padding-bottom: clamp(40px, 5vw, 88px); }
 .art-hero .page-hero__grid { grid-template-columns: minmax(0, 1fr); }
 /* Beaucoup de titres d'origine sont longs : taille adaptée à la longueur. */
 .art-hero .page-hero__title {
@@ -47,9 +48,16 @@
 .art-meta__cat { font-family: var(--font-mono); font-size: 0.7rem !important; letter-spacing: 0.1em; text-transform: uppercase; }
 
 /* ------------------------------------------------------------ COUVERTURE */
-.art { padding-bottom: clamp(64px, 8vw, 120px); }
-.art-cover-wrap { position: relative; z-index: 2; margin-top: clamp(-220px, -14vw, -110px); }
+/* Le padding remplace la marge de la planche : le fond blanc de l'article
+   commence bien sous la rive du hero (aucune bande d'eau visible entre les
+   deux), et la photo garde son air. */
+.art { padding-block: clamp(32px, 4vw, 64px) clamp(64px, 8vw, 120px); }
+/* La photo est une planche centrée : elle garde le format réel de l'image,
+   borné en hauteur, et reste alignée sur l'axe de la page (plus de vide
+   dissymétrique à droite ni de bord collé au hero). */
+.art-cover-wrap { position: relative; z-index: 2; display: grid; justify-items: center; }
 .art-cover {
+  width: min(100%, calc(78svh * var(--cover-ratio, 1.5)));
   aspect-ratio: var(--cover-ratio, 16 / 9);
   max-height: 78svh;
   border-radius: var(--radius-panel);
@@ -58,7 +66,7 @@
 }
 .art-cover .fit { height: 100%; }
 @media (max-width: 700px) {
-  .art-cover { aspect-ratio: var(--cover-ratio, 4 / 3); border-radius: var(--radius-card); }
+  .art-cover { width: 100%; aspect-ratio: var(--cover-ratio, 4 / 3); max-height: none; border-radius: var(--radius-card); }
 }
 
 /* ------------------------------------------------------------ LECTURE */
