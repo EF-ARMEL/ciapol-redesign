@@ -1,12 +1,19 @@
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { postgresAdapter } from '@payloadcms/db-postgres'
 import { sqliteAdapter } from '@payloadcms/db-sqlite'
+import { migrations } from '../migrations'
+
+const dirname = path.dirname(fileURLToPath(import.meta.url))
 
 /**
- * Choix de la base de données selon l'environnement.
- * - Production (CIAPOL) : PostgreSQL via DATABASE_URI (postgres://...).
- * - Développement et tests : SQLite (aucun serveur à lancer).
- * Le schéma est synchronisé automatiquement en dev (`push: true`) ;
- * en production, on utilisera des migrations versionnées.
+ * Choix de la base de données selon DATABASE_URI.
+ * - PostgreSQL (postgres://...) : base de référence, en local via Docker
+ *   (docker-compose.yml) et en production. Le schéma vient UNIQUEMENT des
+ *   migrations versionnées de src/migrations : `npm run migrate` les applique,
+ *   et un serveur de production les applique seul au démarrage.
+ *   Après une modification de collection : `npm run migrate:create`.
+ * - SQLite (file:...) : tests automatisés, schéma synchronisé à la volée.
  */
 export function selectDatabase() {
   const uri = process.env.DATABASE_URI ?? ''
@@ -14,7 +21,9 @@ export function selectDatabase() {
   if (uri.startsWith('postgres')) {
     return postgresAdapter({
       pool: { connectionString: uri },
-      push: process.env.NODE_ENV !== 'production',
+      push: false,
+      migrationDir: path.resolve(dirname, '../migrations'),
+      prodMigrations: migrations,
     })
   }
 

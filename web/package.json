@@ -13,7 +13,12 @@
     "test:cms": "vitest run",
     "test:cms:watch": "vitest",
     "check": "npm run typecheck && npm run lint && npm run deadcode && npm run build && npm test",
-    "deadcode": "knip"
+    "deadcode": "knip",
+    "db:up": "docker compose up -d --wait",
+    "db:down": "docker compose stop",
+    "migrate": "cross-env MIGRATE_ACTION=up vitest run --config vitest.import.config.ts db-migrate",
+    "migrate:status": "cross-env MIGRATE_ACTION=status vitest run --config vitest.import.config.ts db-migrate",
+    "migrate:create": "cross-env MIGRATE_ACTION=create vitest run --config vitest.import.config.ts db-migrate"
   },
   "dependencies": {
     "@payloadcms/db-postgres": "^3.94.2",
@@ -33,6 +38,7 @@
     "server-only": "^0.0.1"
   },
   "devDependencies": {
+    "@libsql/client": "^0.14.0",
     "@payloadcms/db-sqlite": "^3.94.2",
     "@playwright/test": "^1.65.1",
     "@tailwindcss/postcss": "^4.3.5",
@@ -45,6 +51,7 @@
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.4.6",
     "knip": "^5.88.1",
+    "pg": "^8.23.1",
     "sharp": "^0.35.5",
     "tailwindcss": "^4.3.5",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
