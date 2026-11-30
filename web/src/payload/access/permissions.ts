@@ -15,7 +15,7 @@ export const ACTIONS = ['read', 'create', 'update', 'publish', 'delete'] as cons
 export type Action = (typeof ACTIONS)[number]
 
 /** Rubriques de contenu qui ont un cycle brouillon → publié (donc une action "publish"). */
-export const PUBLISHABLE: readonly Resource[] = ['articles', 'pages', 'services', 'projects']
+const PUBLISHABLE: readonly Resource[] = ['articles', 'pages', 'services', 'projects']
 
 const RESOURCE_LABELS: Record<Resource, string> = {
   articles: 'Actualités',
@@ -43,7 +43,7 @@ export function resourceLabel(resource: Resource): string {
  * Rubriques dont la liste est fixée par le site : chaque élément a sa mise en page
  * codée. On en modifie le contenu ; personne n'en crée ni n'en supprime dans l'admin.
  */
-export const FIXED_LIST: readonly Resource[] = ['pages']
+const FIXED_LIST: readonly Resource[] = ['pages']
 
 /** Actions permises pour une rubrique (pas de "publish" là où ça n'a pas de sens,
  *  ni de création/suppression pour une rubrique à liste fixe). */
@@ -55,7 +55,7 @@ export function actionsFor(resource: Resource): readonly Action[] {
   )
 }
 
-export type PermissionString = `${Resource}:${Action}`
+type PermissionString = `${Resource}:${Action}`
 
 /** Toutes les permissions possibles, pour alimenter les cases du formulaire. */
 export function allPermissions(): PermissionString[] {
@@ -73,7 +73,7 @@ export function permissionOptions(): { label: string; value: PermissionString }[
 }
 
 /** Forme minimale d'une personne pour décider de ses droits. */
-export interface PermissionHolder {
+interface PermissionHolder {
   isSuperAdmin?: boolean | null
   permissions?: string[] | null
 }

@@ -1,7 +1,7 @@
 import type { MigrateUpArgs, MigrateDownArgs } from '@payloadcms/db-postgres'
 import { sql } from '@payloadcms/db-postgres'
 
-export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
+export async function up({ db }: MigrateUpArgs): Promise<void> {
   // Pages à liste fixe : les droits « créer » et « supprimer » n'existent plus.
   // Les retirer d'abord, sinon la conversion vers le nouveau type échouerait.
   await db.execute(sql`
@@ -12,7 +12,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   ALTER TABLE "users_permissions" ALTER COLUMN "value" SET DATA TYPE "public"."enum_users_permissions" USING "value"::"public"."enum_users_permissions";`)
 }
 
-export async function down({ db, payload, req }: MigrateDownArgs): Promise<void> {
+export async function down({ db }: MigrateDownArgs): Promise<void> {
   await db.execute(sql`
    ALTER TYPE "public"."enum_users_permissions" ADD VALUE 'pages:create' BEFORE 'pages:update';
   ALTER TYPE "public"."enum_users_permissions" ADD VALUE 'pages:delete' BEFORE 'services:read';`)

@@ -2,6 +2,9 @@
   "name": "ciapol-web",
   "version": "2.0.0",
   "private": true,
+  "engines": {
+    "node": ">=22"
+  },
   "description": "Refonte du site du Centre Ivoirien Antipollution (CIAPOL) — Next.js + React",
   "scripts": {
     "dev": "next dev -p 3000",
@@ -25,6 +28,7 @@
     "@payloadcms/db-postgres": "^3.94.2",
     "@payloadcms/next": "^3.94.2",
     "@payloadcms/richtext-lexical": "^3.94.2",
+    "@payloadcms/translations": "^3.94.2",
     "@payloadcms/ui": "^3.94.2",
     "graphql": "^16.9.0",
     "gray-matter": "^4.0.3",

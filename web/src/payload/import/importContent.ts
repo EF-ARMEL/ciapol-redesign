@@ -6,7 +6,7 @@ import { splitPage } from '../../lib/page-sections'
 import { editorConfigFactory, convertMarkdownToLexical } from '@payloadcms/richtext-lexical'
 import type { Payload } from 'payload'
 
-export interface ImportResult {
+interface ImportResult {
   created: number
   skipped: number
   total: number

@@ -41,7 +41,6 @@ describe('Import réel du contenu CIAPOL', () => {
       cache,
     })
 
-    // eslint-disable-next-line no-console
     console.log('IMPORT', { articles, pages, imagesUniques: cache.size })
 
     expect(articles.created + articles.skipped).toBe(articles.total)

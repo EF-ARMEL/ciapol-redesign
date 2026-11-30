@@ -14,7 +14,7 @@ import { revalidateAfterChange, revalidateAfterDelete } from '../hooks/revalidat
  * Une personne connectée peut en changer le texte, pas la liste (ajout,
  * suppression, renommage, ordre). Les scripts d'import (sans utilisateur) passent.
  */
-export const keepSectionList: CollectionBeforeChangeHook = ({ data, originalDoc, operation, req }) => {
+const keepSectionList: CollectionBeforeChangeHook = ({ data, originalDoc, operation, req }) => {
   if (operation !== 'update' || !req.user || !data?.sections) return data
   const names = (list: unknown) => (Array.isArray(list) ? list.map((s) => (s as { name?: string })?.name ?? '') : [])
   const before = names(originalDoc?.sections)
@@ -32,7 +32,7 @@ export const keepSectionList: CollectionBeforeChangeHook = ({ data, originalDoc,
  * Le site retrouve chaque page par son identifiant d'URL (getPage('contact')) :
  * une personne connectée ne le change pas. Les scripts d'import (sans utilisateur) passent.
  */
-export const keepSlug: CollectionBeforeChangeHook = ({ data, originalDoc, operation, req }) => {
+const keepSlug: CollectionBeforeChangeHook = ({ data, originalDoc, operation, req }) => {
   if (operation !== 'update' || !req.user || data?.slug === undefined) return data
   if (originalDoc?.slug && data.slug !== originalDoc.slug) {
     throw new ValidationError({

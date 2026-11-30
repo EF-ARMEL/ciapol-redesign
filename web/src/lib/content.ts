@@ -301,7 +301,7 @@ type PageRow = {
 };
 
 /** Transforme l'en-tête et le texte d'une page en données pour les gabarits. */
-export function buildPage(slug: string, data: Record<string, unknown>, content: string): Page {
+function buildPage(slug: string, data: Record<string, unknown>, content: string): Page {
   const sections: Page["sections"] = splitPage(content).sections.map((s) => {
     const md = s.markdown.trim();
     return { name: s.name, markdown: md, html: renderMarkdown(md) };
@@ -321,7 +321,7 @@ export function buildPage(slug: string, data: Record<string, unknown>, content: 
 }
 
 /** Champs du CMS → en-tête (mêmes clés que l'ancien en-tête des fichiers) et texte complet. */
-export function pageSource(row: PageRow): { data: Record<string, unknown>; content: string } {
+function pageSource(row: PageRow): { data: Record<string, unknown>; content: string } {
   const data: Record<string, unknown> = {
     title: row.title ?? row.slug,
     route: row.route ?? undefined,

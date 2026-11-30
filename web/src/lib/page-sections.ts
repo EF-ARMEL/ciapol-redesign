@@ -4,8 +4,8 @@
    joinPage(splitPage(texte)) === texte, ce qui permet de stocker les pages
    dans le CMS sans changer un caractère de ce que lisent les gabarits. */
 
-export type PageSection = { name: string; marker: string; markdown: string };
-export type PageParts = { intro: string; sections: PageSection[] };
+type PageSection = { name: string; marker: string; markdown: string };
+type PageParts = { intro: string; sections: PageSection[] };
 
 const MARKER = /<!--\s*section:\s*([^>]+?)\s*-->/g;
 
