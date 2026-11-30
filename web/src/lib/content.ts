@@ -254,9 +254,9 @@ export const getArticleMetas = cache(async (): Promise<ArticleMeta[]> => {
     sort: "-publishedDate",
     pagination: false,
     depth: 1,
+    // Le texte complet est inutile ici ; les médias liés (couverture, galerie)
+    // sont rendus entiers par `depth` : `populate` les renvoyait sans `url`.
     select: { content: false },
-    // Des images liées, seuls les champs affichés (plus rapide à recalculer).
-    populate: { media: { url: true, alt: true, width: true, height: true } },
     // Lecture côté serveur uniquement, filtrée sur « publié » : jamais de brouillon.
     overrideAccess: true,
     draft: false,
@@ -272,7 +272,6 @@ export const getArticle = cache(async (slug: string): Promise<Article | undefine
     where: { and: [PUBLISHED, { slug: { equals: slug } }] },
     limit: 1,
     depth: 2,
-    populate: { media: { url: true, alt: true, width: true, height: true, mimeType: true, filename: true } },
     // Lecture côté serveur uniquement, filtrée sur « publié » : jamais de brouillon.
     overrideAccess: true,
     draft: false,
