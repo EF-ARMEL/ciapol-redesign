@@ -3,3 +3,9 @@
 Thumbs.db
 node_modules
 .env*
+# Modèles sans secret, à copier : livrés avec le projet.
+!.env.example
+!.env.docker.example
+
+# Captures de travail de Playwright MCP
+.playwright-mcp/

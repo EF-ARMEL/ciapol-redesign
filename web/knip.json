@@ -1,5 +1,10 @@
 {
   "$schema": "https://unpkg.com/knip@5/schema.json",
-  "entry": ["tests/serve.mjs", "scripts/*.mjs"],
-  "ignoreDependencies": ["postcss"]
+  "entry": [
+    "scripts/*.mjs",
+    "docker/*.mjs"
+  ],
+  "ignoreDependencies": [
+    "postcss"
+  ]
 }

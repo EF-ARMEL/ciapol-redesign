@@ -1,0 +1,253 @@
+/*
+ * Thème de l'administration CIAPOL.
+ * Outil de travail : clair, lisible, aux couleurs du site public
+ * (papier bleuté, encre, bleu CIAPOL, lagune pour le focus).
+ * Les styles de Payload sont dans @layer payload-default : ces règles hors couche
+ * l'emportent sans !important.
+ */
+
+:root {
+  --ciapol-bleu: #003f8c;
+  --ciapol-abysse: #062456;
+  --ciapol-lagune: #19a7c9;
+  --ciapol-salubre: #0f9d58;
+  --ciapol-alerte: #d93025;
+  --ciapol-ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Échelle de gris teintée vers l'encre du site (jamais de noir ni de blanc purs). */
+html[data-theme='light'] {
+  --theme-elevation-0: #fcfdff;
+  --theme-elevation-50: #f6f8fb;
+  --theme-elevation-100: #eef2f7;
+  --theme-elevation-150: #e6ebf2;
+  --theme-elevation-200: #d9e0ea;
+  --theme-elevation-250: #cdd5e1;
+  --theme-elevation-300: #bcc6d4;
+  --theme-elevation-350: #a9b4c5;
+  --theme-elevation-400: #96a2b4;
+  --theme-elevation-450: #8390a3;
+  --theme-elevation-500: #6b7789;
+  --theme-elevation-550: #5d6a7d;
+  --theme-elevation-600: #505d70;
+  --theme-elevation-650: #455265;
+  --theme-elevation-700: #3d4a5c;
+  --theme-elevation-750: #313d4e;
+  --theme-elevation-800: #253141;
+  --theme-elevation-850: #1b2535;
+  --theme-elevation-900: #141c2a;
+  --theme-elevation-950: #0f1622;
+  --theme-elevation-1000: #0b1220;
+
+  --theme-bg: var(--theme-elevation-50);
+  --theme-input-bg: var(--theme-elevation-0);
+  --theme-text: var(--theme-elevation-900);
+  --theme-border-color: var(--theme-elevation-200);
+
+  --theme-success-500: var(--ciapol-salubre);
+  --theme-error-500: var(--ciapol-alerte);
+
+  --style-radius-s: 6px;
+  --style-radius-m: 8px;
+  --style-radius-l: 12px;
+
+  --font-body: 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+}
+
+/* ---------- Taille du texte ---------- */
+/* Payload part de 13 px (12 px sur mobile) : trop petit pour un outil de travail quotidien.
+   Tout Payload est en rem : l'interface entière grandit d'environ 15 %. */
+html {
+  font-size: 15px;
+  line-height: 23px;
+}
+
+@media (max-width: 768px) {
+  html {
+    font-size: 14px;
+    line-height: 21px;
+  }
+}
+
+/* ---------- Boutons ---------- */
+
+.btn--style-primary {
+  --bg-color: var(--ciapol-bleu);
+  --color: #fcfdff;
+  --hover-bg: var(--ciapol-abysse);
+  --hover-color: #fcfdff;
+  background-color: var(--ciapol-bleu);
+  color: #fcfdff;
+  box-shadow: none;
+  transition:
+    background-color 220ms var(--ciapol-ease),
+    transform 220ms var(--ciapol-ease);
+}
+
+.btn--style-primary:not(.btn--disabled):hover {
+  background-color: var(--ciapol-abysse);
+  color: #fcfdff;
+}
+
+.btn--style-secondary {
+  background-color: transparent;
+  color: var(--ciapol-bleu);
+  box-shadow: inset 0 0 0 1px var(--ciapol-bleu);
+  transition:
+    background-color 220ms var(--ciapol-ease),
+    transform 220ms var(--ciapol-ease);
+}
+
+.btn--style-secondary:not(.btn--disabled):hover {
+  background-color: color-mix(in srgb, var(--ciapol-bleu) 8%, transparent);
+  color: var(--ciapol-abysse);
+  box-shadow: inset 0 0 0 1px var(--ciapol-abysse);
+}
+
+.btn:not(.btn--disabled):active {
+  transform: scale(0.97);
+}
+
+.btn--style-primary.btn--disabled {
+  background-color: var(--theme-elevation-200);
+  color: var(--theme-elevation-500);
+}
+
+/* Focus clavier visible tout de suite, contraste suffisant sur papier. */
+.btn:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+[role='combobox']:focus-visible {
+  outline: 2px solid var(--ciapol-lagune);
+  outline-offset: 2px;
+}
+
+/* ---------- Chargement dans le bouton cliqué ---------- */
+/* L'attribut data-ciapol-busy est posé par BusyButtons (composant client). */
+
+.btn[data-ciapol-busy='true'] {
+  position: relative;
+  color: transparent !important;
+  pointer-events: none;
+}
+
+.btn[data-ciapol-busy='true']::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 1.05em;
+  height: 1.05em;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  border-color: #fcfdff #fcfdff transparent transparent;
+  animation: ciapol-spin 700ms linear infinite;
+}
+
+.btn:not(.btn--style-primary)[data-ciapol-busy='true']::after {
+  border-color: var(--ciapol-bleu) var(--ciapol-bleu) transparent transparent;
+}
+
+@keyframes ciapol-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+/* ---------- Barre de progression entre les pages ---------- */
+
+.progress-bar {
+  height: 3px;
+}
+
+.progress-bar__progress {
+  background-color: var(--ciapol-bleu);
+  box-shadow: 0 0 0 1px rgba(25, 167, 201, 0.35);
+}
+
+/* ---------- Navigation latérale ---------- */
+
+.nav {
+  background-color: var(--theme-elevation-0);
+  border-right: 1px solid var(--theme-elevation-150);
+}
+
+.nav a[aria-current='page'],
+.nav .nav__link.active {
+  color: var(--ciapol-bleu);
+}
+
+/* ---------- Tableau de bord : cartes à plat, trait fin ---------- */
+
+.card {
+  background-color: var(--theme-elevation-0);
+  border: 1px solid var(--theme-elevation-150);
+  box-shadow: none;
+  transition:
+    border-color 220ms var(--ciapol-ease),
+    transform 220ms var(--ciapol-ease);
+}
+
+.card:hover {
+  border-color: var(--ciapol-bleu);
+  transform: translateY(-2px);
+}
+
+/* ---------- Logo CIAPOL ---------- */
+
+.ciapol-logo {
+  display: block;
+  width: 168px;
+  max-width: 100%;
+  height: auto;
+  /* Le PNG a un fond blanc : il se fond dans le fond papier. */
+  mix-blend-mode: multiply;
+}
+
+.ciapol-login-intro {
+  margin: 0 0 24px;
+  text-align: center;
+  color: var(--theme-elevation-600);
+}
+
+.ciapol-icon {
+  display: block;
+  width: 30px;
+  height: auto;
+  mix-blend-mode: multiply;
+}
+
+/* ---------- Moins d'animation si demandé ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .btn,
+  .card,
+  .btn--style-primary {
+    transition: none;
+  }
+
+  .card:hover,
+  .btn--style-secondary {
+  background-color: transparent;
+  color: var(--ciapol-bleu);
+  box-shadow: inset 0 0 0 1px var(--ciapol-bleu);
+  transition:
+    background-color 220ms var(--ciapol-ease),
+    transform 220ms var(--ciapol-ease);
+}
+
+.btn--style-secondary:not(.btn--disabled):hover {
+  background-color: color-mix(in srgb, var(--ciapol-bleu) 8%, transparent);
+  color: var(--ciapol-abysse);
+  box-shadow: inset 0 0 0 1px var(--ciapol-abysse);
+}
+
+.btn:not(.btn--disabled):active {
+    transform: none;
+  }
+
+  .btn[data-ciapol-busy='true']::after {
+    animation-duration: 1800ms;
+  }
+}

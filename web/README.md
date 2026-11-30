@@ -1,60 +1,93 @@
 # Site du CIAPOL (refonte)
 
-Refonte du site officiel du Centre Ivoirien Antipollution. Le site est **100 % statique** : `next build` produit un dossier `out/` de fichiers HTML, CSS et JS, sans serveur ni base de données.
+Refonte du site officiel du Centre Ivoirien Antipollution, avec une **administration** pour modifier les actualités, les pages et les images sans toucher au code.
 
-- En ligne : https://ciapol-redesign.vercel.app
-- Stack : Next.js 16 (export statique), React 19, TypeScript, Tailwind v4, GSAP, Lenis
+- Stack : Next.js 16, React 19, TypeScript, Payload CMS 3 (administration sur `/admin`), PostgreSQL 17, Tailwind v4, GSAP, Lenis
 - Règles de design et de contenu : **[DESIGN.md](DESIGN.md), à lire avant de toucher au code**
 
-## Démarrer
+## Lancer le site avec Docker (installation, hébergement)
 
-Prérequis : Node.js 22.
+Seul prérequis : **Docker** (Docker Desktop sur Windows ou macOS, Docker Engine sur un serveur Linux). Rien d'autre à installer : Node.js, la base et toutes les dépendances sont dans les conteneurs.
 
 ```bash
-npm install
-npm run dev          # http://localhost:3000
+cd web
+cp .env.docker.example .env      # puis mettre une longue chaîne aléatoire dans PAYLOAD_SECRET
+docker compose up -d --build
 ```
 
-## Commandes
+- Site : http://localhost:3000. Administration : http://localhost:3000/admin.
+- **Premier démarrage** (quelques minutes) : la base est remplie avec tout le contenu (130 actualités, 26 pages, 1243 images), les images sont préparées, puis les pages sont générées. Suivre l'avancement avec `docker compose logs -f site`.
+- **Premier passage sur `/admin`** : aucun compte n'est livré. Payload propose de créer le compte administrateur.
+- Démarrages suivants : environ une minute (génération des pages). Le contenu et les images téléversées sont conservés dans les volumes `ciapol-pgdata` et `ciapol-media`.
+
+| Commande | Rôle |
+| --- | --- |
+| `docker compose up -d --build` | Construire et lancer (ou mettre à jour après un `git pull`) |
+| `docker compose logs -f site` | Suivre le démarrage et les erreurs du site |
+| `docker compose stop` | Arrêter, sans rien perdre |
+| `docker compose down -v` | **Tout effacer** (base et images téléversées comprises) |
+
+Sur un serveur, placer un proxy HTTPS (Caddy, Nginx…) devant le port 3000 et changer `POSTGRES_PASSWORD` dans `.env` **avant le premier démarrage**.
+
+**Sauvegarder** : la base avec `docker compose exec postgres pg_dump -U ciapol ciapol > sauvegarde.sql`, les images en copiant le volume `ciapol-media`.
+
+## Développer
+
+Prérequis : Node.js 22 et Docker (pour la base).
+
+```bash
+cd web
+npm install
+cp .env.example .env.local      # adresse de la base, PAYLOAD_SECRET
+npm run db:up                    # PostgreSQL seul, sur le port 5433
+npm run migrate                  # crée ou met à jour les tables
+npm run dev                      # http://localhost:3000
+```
+
+Une base de développement vide se remplit avec `docker compose down -v` puis `npm run db:up` (le contenu livré est chargé au premier démarrage).
 
 | Commande | Rôle |
 | --- | --- |
 | `npm run dev` | Serveur de développement |
-| `npm run build` | Export statique dans `out/` (puis `scripts/flatten-segments.mjs`, voir plus bas) |
-| `npm run start` | Sert `out/` sur le port 3000 |
-| `npm run typecheck` | Vérification des types (TypeScript 7) |
-| `npm run lint` | ESLint (règles Next.js et React) |
-| `npm run deadcode` | Knip : fichiers, exports et dépendances inutilisés |
-| `npm test` | Tests de parcours Playwright sur `out/` (faire `npm run build` avant) |
-| `npm run check` | Tout enchaîner : types, lint, code mort, build, tests. **À lancer avant chaque push.** |
+| `npm run build` puis `npx next start` | Version de production locale |
+| `npm run db:up` / `npm run db:down` | Démarrer / arrêter PostgreSQL |
+| `npm run migrate` | Appliquer les migrations en attente |
+| `npm run migrate:create` | Créer une migration après un changement de collection (`MIGRATION_NAME=…`) |
+| `npm run migrate:status` | État des migrations |
+| `npm run docker:seed` | Mettre à jour le contenu livré (`docker/seed/`) depuis la base locale |
+| `npm run typecheck` / `npm run lint` / `npm run deadcode` | Types, lint, code mort |
+| `npm run test:cms` | Tests du CMS (Vitest, bases SQLite temporaires) |
+| `npm test` | Tests de parcours Playwright sur la version de production (`npm run build` avant) |
 
-Première fois pour les tests : `npx playwright install chromium webkit`.
+Première fois pour les tests : `npx playwright install chromium webkit`. Les tests d'écriture dans le CMS demandent `DEV_ADMIN_EMAIL` et `DEV_ADMIN_PASSWORD` dans `.env.local` ; sans eux, ils sont ignorés.
 
-## Mettre en ligne
+**Tout vérifier avant de livrer.** `npm run check` enchaîne les cinq contrôles : types (`typecheck`), lint, code mort (`knip`), build de production, puis tests de parcours Playwright sur ce build. Il faut la base démarrée (`npm run db:up`) et, pour les tests de parcours, un compte local dans `.env.local`. Les mêmes étapes tournent sur chaque envoi de code (`.github/workflows/verification.yml`), sans Playwright : la CI compile sans base, comme l'image Docker.
 
-Vercel est relié au dépôt GitHub : **chaque push sur `main` déclenche un déploiement de production**, chaque autre branche une préversion. Réglages du projet Vercel : dossier racine `web`, commande `npm run build`, dossier de sortie `out`.
+**Migrations.** Avec PostgreSQL, le schéma vient uniquement de `src/migrations`. Après avoir modifié une collection : `npm run migrate:create`, relire le fichier créé, puis `npm run migrate`. En production, les migrations en attente s'appliquent seules au démarrage. La CLI `payload` plante avec Next 16 : les scripts passent par Vitest.
 
 ## Où sont les choses
 
 ```
-content/              Contenus officiels (repris de ciapol.ci)
-  articles/*.md       Une actualité par fichier (en-tête YAML + texte)
-  pages/*.md          Textes des pages institutionnelles
-  site.json           Coordonnées, réseaux, antennes
-public/media/         Images, vidéos, documents
-src/app/              Une route par dossier (page.tsx + son .css)
-src/components/       Blocs réutilisables (chrome = en-tête/pied, detail = fiches services/projets, ui = boutons, liens…)
-src/lib/              Lecture des contenus (content.ts), navigation (nav.ts), coordonnées (site.ts)
+src/app/(site)/       Le site public : une route par dossier (page.tsx + son .css)
+src/app/(payload)/    L'administration Payload (/admin) et son thème (custom.css…)
+src/payload/          Collections (actualités, pages, médias, comptes), droits, hooks, composants de l'admin
+src/migrations/       Migrations PostgreSQL versionnées
+src/lib/              Lecture du contenu depuis le CMS (content.ts), découpage des pages en sections
+src/components/       Blocs réutilisables du site
 src/motion/           Animations : lagune WebGL, rideau de transition, défilement Lenis, primitives GSAP
-tests/                Tests Playwright et petit serveur statique de test
-scripts/              flatten-segments.mjs (après build), optimize-media.mjs (compression des images)
+public/media/         Images d'origine (aussi la source des images du CMS au premier démarrage Docker)
+content/              Contenu d'origine en Markdown (source de l'import initial)
+docker/               Démarrage du conteneur, contenu livré (seed/)
+scripts/              Import, migrations, copie SQLite → PostgreSQL, préparation du contenu livré
+tests/                Tests Playwright
 ```
 
-## Publier ou corriger un contenu
+## Modifier le contenu
 
-- **Corriger un texte** : modifier le `.md` concerné dans `content/`, puis pousser.
-- **Ajouter une actualité** : copier un fichier de `content/articles/`, changer l'en-tête (`title`, `slug` = nom du fichier, `date`, `excerpt`, `cover`, `categories`) et le texte. Déposer les images dans `public/media/articles/<slug>/`, puis lancer `node scripts/optimize-media.mjs public/media/articles/<slug>` pour les alléger.
-- Il n'y a pas encore d'interface d'édition : publier demande un commit. Pour une équipe non technique, il faudra brancher un CMS sur `content/`.
+Tout se fait dans l'administration (`/admin`) :
+- **Actualités** : créer, modifier, publier. Le site est mis à jour dès la publication.
+- **Pages** : la liste est fixe (chaque page a sa mise en page codée). On modifie le texte section par section, en Markdown ; « Insérer une image » ouvre la médiathèque.
+- **Comptes** : droits par rubrique et par action (lire, créer, modifier, publier, supprimer).
 
 ## Points à connaître avant de modifier
 
@@ -66,16 +99,13 @@ scripts/              flatten-segments.mjs (après build), optimize-media.mjs (c
 
 **Navigation.** Les liens internes passent par `TransitionLink`, qui déclenche le rideau d'eau (`PageCurtain`). Un clic sur la page courante émet l'événement `ciapol:same-page` : l'en-tête referme alors son menu.
 
-**Export statique.**
-- `trailingSlash: true` : toutes les URL finissent par `/`.
-- Pas de `searchParams` côté serveur : les filtres des actualités lisent l'URL dans le navigateur.
-- Next écrit les fichiers de préchargement dans des sous-dossiers, alors que le navigateur les demande à plat. `scripts/flatten-segments.mjs` crée les copies attendues. Sans lui, chaque préchargement renvoie une erreur 404 en ligne. Il n'a rien à faire sous Linux, d'où « 0 fichier(s) » dans les journaux Vercel.
+**URL.** `trailingSlash: true` : toutes les URL finissent par `/`.
 
-**Formulaires.** Il n'y a pas de serveur : le signalement et le contact préparent un courriel prérempli (`mailto:`) que l'utilisateur envoie lui-même.
+**Formulaires.** Le signalement et le contact préparent un courriel prérempli (`mailto:`) que l'utilisateur envoie lui-même.
 
 **TypeScript.**
 - `typescript` pointe vers `@typescript/typescript6`, la compatibilité 6.0 dont ESLint a besoin.
 - Le compilateur 7 est installé sous `@typescript/native` : c'est lui que lancent `tsc` et `npm run typecheck`.
 - Ne pas « corriger » ce double alias.
 
-**Images.** `<img>` est utilisé volontairement : `next/image` n'optimise rien en export statique. Les médias sont compressés en amont.
+**Images.** `<img>` est utilisé volontairement, les médias sont compressés en amont (`scripts/optimize-media.mjs`).

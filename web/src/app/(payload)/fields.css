@@ -1,0 +1,92 @@
+/*
+ * Barre d'images au-dessus du texte d'une section de page
+ * (src/payload/components/SectionMarkdownField.tsx).
+ * Outil de travail : sobre, lisible ; les vignettes montrent ce que contient la section.
+ */
+
+.section-images {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-bottom: 8px;
+  min-width: 0;
+}
+
+.section-images .btn.section-images__add {
+  margin: 0;
+}
+
+.section-images__add .btn__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.section-images__list {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  padding: 2px;
+  list-style: none;
+  min-width: 0;
+  /* Passe sous le bouton quand la place manque (mobile) plutôt que de se tasser. */
+  flex: 1 1 200px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.section-images__thumb {
+  display: block;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: 4px;
+  background: var(--theme-elevation-50);
+  overflow: hidden;
+  cursor: pointer;
+  transition:
+    border-color 180ms var(--ciapol-ease),
+    transform 180ms var(--ciapol-ease);
+}
+
+.section-images__thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.section-images__thumb:hover {
+  border-color: var(--ciapol-bleu);
+  transform: translateY(-1px);
+}
+
+/* Image sélectionnée, prête à être remplacée. */
+.section-images__thumb[aria-pressed='true'] {
+  border-color: var(--ciapol-bleu);
+  box-shadow: 0 0 0 2px var(--ciapol-bleu);
+}
+
+.section-images__thumb:focus-visible {
+  outline: 2px solid var(--ciapol-lagune);
+  outline-offset: 2px;
+  transition: none;
+}
+
+.section-images__error {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--ciapol-alerte);
+  font-size: 0.875rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .section-images__thumb {
+    transition: none;
+  }
+  .section-images__thumb:hover {
+    transform: none;
+  }
+}

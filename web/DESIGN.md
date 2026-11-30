@@ -1,7 +1,8 @@
 # CIAPOL v2 : guide de conception (à lire avant de toucher au code)
 
 Refonte du site officiel https://ciapol.ci (Centre Ivoirien Antipollution, établissement public de Côte d'Ivoire).
-Stack : **Next.js 16 (App Router, export statique `output: "export"`) + React 19 + TypeScript + Tailwind v4 + GSAP 3 (ScrollTrigger, SplitText) + Lenis + lucide-react**. Aucun backend : formulaires = état local + message de confirmation (+ lien `mailto:` de repli vers courrier@ciapol.ci).
+Stack : **Next.js 16 (App Router, serveur Node, `trailingSlash: true`) + React 19 + TypeScript + Payload CMS 3 (administration sur `/admin`, API sur `/api`) + PostgreSQL 17 + Tailwind v4 + GSAP 3 (ScrollTrigger, SplitText) + Lenis + lucide-react**.
+Pas d'export statique : le site tourne sur un serveur Node avec sa base, car les actualités et les pages sont lues dans le CMS et l'administration y écrit à la publication. Seuls les formulaires restent sans envoi serveur : état local + message de confirmation, plus un courriel prérempli (`mailto:` vers courrier@ciapol.ci) pour le signalement et le contact.
 
 ## Concept : « la lagune qu'on dépollue en lisant »
 Un shader WebGL fixe (`src/motion/Lagoon.tsx`) dessine une eau **polluée** (vase, nappe d'hydrocarbure irisée, déchets) qui devient une **lagune claire** (bleu CIAPOL, caustiques) au fil du scroll de chaque page. Il n'est visible qu'à travers les sections **`<WaterWindow>`** (fond transparent, texte blanc). Toutes les autres sections sont **opaques** (`className="surface section"`, `surface--white`, `surface--nuit`).
@@ -16,7 +17,7 @@ Un shader WebGL fixe (`src/motion/Lagoon.tsx`) dessine une eau **polluée** (vas
 3. Pas de grilles de 3 cartes identiques ni de cartes blanches à ombre légère « template SaaS ».
 
 ## Règles non négociables
-1. **Contenu officiel intégral** : tout texte vient de `web/content/` (pages/*.md, articles/*.md, site.json). Ne rien inventer, ne rien résumer à la place du texte officiel. Les commentaires HTML des .md sont des notes du scraping : à lire, jamais à afficher.
+1. **Contenu officiel intégral** : tout texte vient du CMS (`/admin`), collections **Pages** (section par section, en Markdown), **Actualités**, **Services**, **Projets**. `web/content/` n'est plus que la source de l'import initial (pages/*.md, articles/*.md) ; seul `site.json` y est encore lu au démarrage pour les réglages du site. Ne rien inventer, ne rien résumer à la place du texte officiel. Les commentaires HTML des .md sont des notes du scraping : à lire, jamais à afficher.
 2. **Charte** : bleu CIAPOL `ciapol` #003f8c, `nuit` #04173a, `abysse`, `ciapol-500/300/100/50`, vert `salubre` #0f9d58 / `salubre-400`, orange drapeau `ci-orange` (uniquement alerte / signalement / focus). Les teintes `vase`, `limon`, `hydrocarbure` sont réservées aux visuels « pollution ». Jamais de couleur hors `@theme` (`src/app/globals.css`).
 3. **Typo** : `.display` (Anton capitales) pour les titres, Inter pour le texte, `.eyebrow` / `.tag` (JetBrains Mono) pour les repères. Tailles fluides : `var(--text-mega|hero|h1|h2|h3|lead)`.
 4. **Mise en page** : conteneur `.shell` ; sections `.section` (ou `.section--tight`). Asymétrie contrôlée. Rayons : `--radius-card` 28px, `--radius-panel` 40px, pilules.

@@ -1,0 +1,50 @@
+# Vérifications automatiques du projet CIAPOL.
+# Mêmes commandes que « npm run check » dans web/, à l'exception des tests de parcours
+# Playwright : ils demandent une base remplie et un serveur de production, donc Docker.
+# Compilation volontairement en mode « compile » : elle ne lit pas la base, exactement
+# comme l'image Docker (voir web/Dockerfile).
+
+name: Vérifications
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verification:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v4
+
+      - name: Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Dépendances
+        run: npm ci
+
+      - name: Types
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Code mort
+        run: npm run deadcode
+
+      - name: Tests du CMS
+        run: npm run test:cms
+
+      - name: Compilation sans base
+        env:
+          DATABASE_URI: postgres://build:build@127.0.0.1:1/build
+          PAYLOAD_SECRET: build
+        run: npx next build --experimental-build-mode=compile

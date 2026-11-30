@@ -1,14 +1,19 @@
 import type { NextConfig } from "next";
+import { withPayload } from "@payloadcms/next/withPayload";
 
-/* Site 100 % statique : aucune connexion serveur derrière (voir brief).
-   `next build` produit le dossier out/ déployable sur n'importe quel hébergeur. */
+/* Le site tourne désormais sur un serveur Node (Next.js + Payload CMS) :
+   l'administration et l'API du CMS ne peuvent pas être exportées en statique. */
 const nextConfig: NextConfig = {
-  output: "export",
   trailingSlash: true,
   images: { unoptimized: true },
   turbopack: { root: __dirname },
   // Pas de bouton flottant Next.js pendant le développement.
   devIndicators: false,
+  experimental: {
+    // Deux root layouts ((site) et (payload)) : la 404 des URL inconnues passe
+    // par src/app/global-not-found.tsx, sinon Next sert sa page par défaut.
+    globalNotFound: true,
+  },
 };
 
-export default nextConfig;
+export default withPayload(nextConfig);

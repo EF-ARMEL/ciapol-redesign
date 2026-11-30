@@ -1,0 +1,52 @@
+# Site CIAPOL complet : base PostgreSQL + site (Next.js et administration Payload).
+#
+# Lancer tout le site (machine neuve ou hébergement) :
+#   1. copier .env.docker.example en .env et y mettre un PAYLOAD_SECRET long et aléatoire ;
+#   2. docker compose up -d --build
+#   3. ouvrir http://localhost:3000 ; créer le compte administrateur sur /admin.
+# Au premier démarrage, la base est remplie avec le contenu livré (docker/seed) et les
+# images sont préparées : compter quelques minutes. Les suivants prennent environ une minute.
+#
+# Développement : seule la base est utile (npm run db:up), le site tourne avec npm run dev.
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: ciapol-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ciapol
+      POSTGRES_USER: ciapol
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ciapol_local}
+    ports:
+      # Accès depuis le poste uniquement (développement) ; le site passe par le réseau interne.
+      - '127.0.0.1:5433:5432'
+    volumes:
+      - ciapol-pgdata:/var/lib/postgresql/data
+      # Contenu de départ, chargé seulement quand la base est vide (premier démarrage).
+      - ./docker/seed/ciapol.sql.gz:/docker-entrypoint-initdb.d/ciapol.sql.gz:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ciapol -d ciapol']
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  site:
+    build: .
+    container_name: ciapol-site
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URI: postgres://ciapol:${POSTGRES_PASSWORD:-ciapol_local}@postgres:5432/ciapol
+      # Obligatoire (vérifié au démarrage du site) : à mettre dans web/.env.
+      PAYLOAD_SECRET: ${PAYLOAD_SECRET:-}
+    ports:
+      - '${SITE_PORT:-3000}:3000'
+    volumes:
+      # Images téléversées dans l'administration : conservées entre deux redémarrages.
+      - ciapol-media:/data/media
+
+volumes:
+  ciapol-pgdata:
+  ciapol-media:
