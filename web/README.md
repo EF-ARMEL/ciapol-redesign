@@ -87,7 +87,7 @@ tests/                Tests Playwright
 Tout se fait dans l'administration (`/admin`) :
 - **Actualités** : créer, modifier, publier. Le site est mis à jour dès la publication.
 - **Pages** : la liste est fixe (chaque page a sa mise en page codée). On modifie le texte section par section, en Markdown ; « Insérer une image » ouvre la médiathèque.
-- **Comptes** : droits par rubrique et par action (lire, créer, modifier, publier, supprimer).
+- **Messages reçus** : signalements de pollution et messages du formulaire de contact, enregistrés par le site. On y suit le traitement (nouveau, en cours, traité, écarté) ; la suppression est réservée au super-admin.
 
 ## Points à connaître avant de modifier
 
@@ -101,7 +101,9 @@ Tout se fait dans l'administration (`/admin`) :
 
 **URL.** `trailingSlash: true` : toutes les URL finissent par `/`.
 
-**Formulaires.** Le signalement et le contact préparent un courriel prérempli (`mailto:`) que l'utilisateur envoie lui-même.
+**Formulaires.** Le contact et le signalement sont reçus par le site : la route `/api/formulaires/…` vérifie l'origine de la demande, borne la taille, filtre les robots (champ leurre, délai de saisie, limite d'envois), valide chaque champ côté serveur, enregistre le message dans la rubrique **Messages reçus** de l'administration, puis prévient les services par courriel.
+
+**Notification des formulaires.** L'envoi du courriel d'alerte utilise le serveur SMTP du Centre, réglé par `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` et `MAIL_TO` (adresses séparées par des virgules). Sans ces variables, tout fonctionne sauf l'alerte : la fiche indique « Notification : non configurée », et les messages restent consultables dans l'administration. Un échec d'envoi est conservé sur la fiche (« Échec » + détail).
 
 **TypeScript.**
 - `typescript` pointe vers `@typescript/typescript6`, la compatibilité 6.0 dont ESLint a besoin.

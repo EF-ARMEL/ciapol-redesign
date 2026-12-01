@@ -2,7 +2,7 @@
 
 Refonte du site officiel https://ciapol.ci (Centre Ivoirien Antipollution, établissement public de Côte d'Ivoire).
 Stack : **Next.js 16 (App Router, serveur Node, `trailingSlash: true`) + React 19 + TypeScript + Payload CMS 3 (administration sur `/admin`, API sur `/api`) + PostgreSQL 17 + Tailwind v4 + GSAP 3 (ScrollTrigger, SplitText) + Lenis + lucide-react**.
-Pas d'export statique : le site tourne sur un serveur Node avec sa base, car les actualités et les pages sont lues dans le CMS et l'administration y écrit à la publication. Seuls les formulaires restent sans envoi serveur : état local + message de confirmation, plus un courriel prérempli (`mailto:` vers courrier@ciapol.ci) pour le signalement et le contact.
+Pas d'export statique : le site tourne sur un serveur Node avec sa base, car les actualités et les pages sont lues dans le CMS et l'administration y écrit à la publication. Les formulaires de contact et de signalement sont reçus par le serveur (`/api/formulaires/…`) : le message est enregistré dans l'administration, rubrique « Messages reçus », et notifié par courriel aux services, sans passer par la messagerie du visiteur.
 
 ## Concept : « la lagune qu'on dépollue en lisant »
 Un shader WebGL fixe (`src/motion/Lagoon.tsx`) dessine une eau **polluée** (vase, nappe d'hydrocarbure irisée, déchets) qui devient une **lagune claire** (bleu CIAPOL, caustiques) au fil du scroll de chaque page. Il n'est visible qu'à travers les sections **`<WaterWindow>`** (fond transparent, texte blanc). Toutes les autres sections sont **opaques** (`className="surface section"`, `surface--white`, `surface--nuit`).

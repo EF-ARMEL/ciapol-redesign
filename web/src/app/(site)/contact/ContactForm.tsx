@@ -1,13 +1,12 @@
 "use client";
 
-import { useId, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 
-/* Formulaire « Contactez nous » : reprend à l'identique les champs du
-   formulaire officiel (archive ciapol.ci) : Name, Email, Téléphone (motif
-   des caractères téléphoniques), Message, bouton « Envoyer ».
-   Le site n'a pas de serveur : après validation, le message est rédigé
-   dans la messagerie du visiteur (mailto:), ce que l'interface dit
-   clairement. Rien n'est transmis à son insu. */
+/* Formulaire « Contactez nous » : reprend les champs du formulaire officiel
+   (archive ciapol.ci) : Name, Email, Téléphone, Message, bouton « Envoyer ».
+   À l'envoi, le message part au serveur du site (route /api/formulaires/contact/),
+   qui le valide, l'enregistre dans l'administration et prévient les services
+   du CIAPOL par courriel. Le navigateur ne fait qu'une pré-validation. */
 
 type Data = { name: string; email: string; phone: string; message: string };
 const EMPTY: Data = { name: "", email: "", phone: "", message: "" };
@@ -15,13 +14,22 @@ const EMPTY: Data = { name: "", email: "", phone: "", message: "" };
 const PHONE_RE = /^[0-9()#&+*\-=.\s]+$/;
 const PHONE_MSG = "Only numbers and phone characters (#, -, *, etc) are accepted.";
 
-export default function ContactForm({ email }: { email?: string }) {
+export default function ContactForm() {
   const [d, setD] = useState<Data>(EMPTY);
   const [errors, setErrors] = useState<Partial<Record<keyof Data, string>>>({});
+  const [sending, setSending] = useState(false);
+  const [formError, setFormError] = useState("");
+  const [reference, setReference] = useState("");
   const [done, setDone] = useState(false);
-  const [copied, setCopied] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
   const doneRef = useRef<HTMLHeadingElement>(null);
+  // Horodatage du premier rendu et champ leurre : deux filtres anti-robots.
+  const startedAt = useRef(0);
+  const trap = useRef<HTMLInputElement>(null);
+  // Horodatage posé au montage (jamais pendant le rendu : Date.now est impur).
+  useEffect(() => {
+    startedAt.current = Date.now();
+  }, []);
   const uid = useId();
   const id = (k: string) => `${uid}-${k}`;
 
@@ -38,7 +46,7 @@ export default function ContactForm({ email }: { email?: string }) {
     return e;
   };
 
-  const submit = (ev: FormEvent) => {
+  const submit = async (ev: FormEvent) => {
     ev.preventDefault();
     const e = validate();
     const first = (Object.keys(e) as (keyof Data)[])[0];
@@ -46,26 +54,27 @@ export default function ContactForm({ email }: { email?: string }) {
       formRef.current?.querySelector<HTMLElement>(`#${CSS.escape(id(first))}`)?.focus();
       return;
     }
-    setDone(true);
-    requestAnimationFrame(() => doneRef.current?.focus());
-  };
 
-  const body = [
-    `Nom et prénom : ${d.name.trim()}`,
-    `Email : ${d.email.trim()}`,
-    `Téléphone : ${d.phone.trim()}`,
-    "",
-    d.message.trim() || "(aucun message)",
-  ].join("\n");
-  const subject = `Contact site web : ${d.name.trim()}`;
-  const mailto = email ? `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}` : undefined;
-
-  const copy = async () => {
+    setSending(true);
+    setFormError("");
     try {
-      await navigator.clipboard.writeText(body);
-      setCopied(true);
+      const res = await fetch("/api/formulaires/contact/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...d, site: trap.current?.value ?? "", startedAt: startedAt.current }),
+      });
+      const payload: { ok?: boolean; reference?: string; error?: string } = await res.json().catch(() => ({}));
+      if (!res.ok || !payload.ok) {
+        setFormError(payload.error ?? "L'envoi a échoué. Réessayez dans un instant.");
+        return;
+      }
+      setReference(payload.reference ?? "");
+      setDone(true);
+      requestAnimationFrame(() => doneRef.current?.focus());
     } catch {
-      setCopied(false);
+      setFormError("Le serveur n'a pas répondu. Vérifiez votre connexion puis réessayez.");
+    } finally {
+      setSending(false);
     }
   };
 
@@ -73,37 +82,26 @@ export default function ContactForm({ email }: { email?: string }) {
     return (
       <div className="ctf ctf--done">
         <h2 ref={doneRef} tabIndex={-1} className="display ctf__h">
-          Votre message est prêt
+          Message envoyé
         </h2>
         <p className="ctf__p">
-          Ce site ne transmet pas les formulaires lui-même. Pour que votre message parvienne au CIAPOL, ouvrez-le dans votre
-          messagerie : il est déjà rédigé et adressé à {email ? <b>{email}</b> : "l'adresse officielle"}. Il ne partira qu&apos;au
-          moment où vous l&apos;enverrez depuis votre messagerie.
+          Votre message est enregistré et les services du CIAPOL en sont informés.
+          {reference ? <> Référence : <b>{reference}</b>.</> : null} Une réponse vous sera adressée à <b>{d.email.trim()}</b>.
         </p>
-        <pre className="ctf__recap" aria-label="Aperçu du message">{body}</pre>
         <div className="ctf__actions">
-          {mailto ? (
-            <a className="inst-btn" href={mailto}>
-              Ouvrir dans ma messagerie
-            </a>
-          ) : null}
-          <button type="button" className="inst-btn inst-btn--quiet" onClick={copy}>
-            {copied ? "Message copié" : "Copier le message"}
-          </button>
           <button
             type="button"
             className="inst-btn inst-btn--quiet"
             onClick={() => {
+              setD(EMPTY);
+              setReference("");
               setDone(false);
-              setCopied(false);
+              startedAt.current = Date.now();
             }}
           >
-            Modifier
+            Écrire un autre message
           </button>
         </div>
-        <p className="ctf__hint" role="status" aria-live="polite">
-          {copied ? "Le message est dans votre presse-papiers : vous pouvez le coller dans le courriel de votre choix." : ""}
-        </p>
       </div>
     );
   }
@@ -117,7 +115,7 @@ export default function ContactForm({ email }: { email?: string }) {
         <Field id={id("name")} label={<span lang="en">Name</span>} required error={errors.name}>
           <input
             id={id("name")}
-            name="form_fields[name]"
+            name="name"
             type="text"
             placeholder="Nom et prenom"
             required
@@ -131,7 +129,7 @@ export default function ContactForm({ email }: { email?: string }) {
         <Field id={id("email")} label="Email" required error={errors.email}>
           <input
             id={id("email")}
-            name="form_fields[email]"
+            name="email"
             type="email"
             placeholder="Email"
             required
@@ -146,7 +144,7 @@ export default function ContactForm({ email }: { email?: string }) {
         <Field id={id("phone")} label="Téléphone" required error={errors.phone}>
           <input
             id={id("phone")}
-            name="form_fields[field_e2802ee]"
+            name="phone"
             type="tel"
             placeholder="Téléphone"
             required
@@ -162,19 +160,29 @@ export default function ContactForm({ email }: { email?: string }) {
       <Field id={id("message")} label="Message">
         <textarea
           id={id("message")}
-          name="form_fields[message]"
+          name="message"
           rows={4}
           placeholder="Message"
           value={d.message}
           onChange={(e) => set("message", e.target.value)}
         />
       </Field>
-      <p className="ctf__note">
-        À l&apos;envoi, votre message est préparé dans votre propre messagerie électronique{email ? <> à l&apos;adresse {email}</> : null}.
-      </p>
+
+      {/* Champ leurre, masqué et hors du parcours clavier : seuls les robots le remplissent. */}
+      <div style={{ position: "absolute", left: "-9999px", width: 1, height: 1, overflow: "hidden" }} aria-hidden="true">
+        <label htmlFor={id("site")}>Site</label>
+        <input id={id("site")} ref={trap} name="site" type="text" tabIndex={-1} autoComplete="off" defaultValue="" />
+      </div>
+
+      <p className="ctf__note">Votre message est transmis directement au CIAPOL depuis ce site.</p>
+      {formError ? (
+        <p className="ctf__err ctf__err--form" role="alert">
+          {formError}
+        </p>
+      ) : null}
       <div className="ctf__actions">
-        <button type="submit" className="inst-btn">
-          Envoyer
+        <button type="submit" className="inst-btn" disabled={sending}>
+          {sending ? "Envoi…" : "Envoyer"}
         </button>
       </div>
     </form>

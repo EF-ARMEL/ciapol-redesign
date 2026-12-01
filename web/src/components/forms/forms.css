@@ -81,6 +81,9 @@
 }
 .sig__field.has-err input, .sig__field.has-err textarea { border-color: var(--color-alerte); }
 .sig__err { color: var(--color-alerte); font-size: 0.86rem; font-weight: 500; }
+/* Erreur d'envoi (réseau, serveur) : au niveau du formulaire, pas d'un champ. */
+.sig__err--form { margin-top: 22px; padding: 12px 16px; border-radius: 12px; background: color-mix(in srgb, var(--color-alerte) 9%, #fff); }
+.sig__btn[disabled] { opacity: 0.68; cursor: progress; }
 .sig__consent { display: flex; gap: 12px; align-items: flex-start; font-size: 0.92rem; color: var(--color-ardoise); line-height: 1.5; cursor: pointer; }
 .sig__consent input { width: 22px; height: 22px; margin-top: 1px; accent-color: var(--color-ciapol); flex: none; }
 .sig__nav { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 30px; }

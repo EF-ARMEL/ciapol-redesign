@@ -16,7 +16,6 @@ export const metadata: Metadata = {
 
 export default async function SignalerPage() {
   await loadPages();
-  const email = SITE.contact.emails[0];
   const phone = SITE.contact.phones[0];
   return (
     <>
@@ -28,7 +27,7 @@ export default async function SignalerPage() {
       />
       <section className="surface section signaler">
         <div className="shell signaler__grid">
-          <SignalForm email={email} />
+          <SignalForm />
           <Reveal as="aside" className="signaler__aside" aria-label="Informations utiles">
             <div data-reveal-item className="signaler__card signaler__card--alert">
               <PhoneCall size={22} aria-hidden="true" />

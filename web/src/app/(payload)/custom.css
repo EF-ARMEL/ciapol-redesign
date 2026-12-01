@@ -12,6 +12,9 @@
   --ciapol-lagune: #19a7c9;
   --ciapol-salubre: #0f9d58;
   --ciapol-alerte: #d93025;
+  /* Repris du site public : le bouton « Signaler une pollution ». */
+  --ciapol-encre: #0b1220;
+  --ciapol-orange: #f77f00;
   --ciapol-ease: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -250,4 +253,511 @@ textarea:focus-visible,
   .btn[data-ciapol-busy='true']::after {
     animation-duration: 1800ms;
   }
+}
+
+/* ==========================================================================
+   Messages reçus (signalements et contact)
+   Même langage que le tableau de bord : papier bleuté, filets fins, pastilles.
+   ========================================================================== */
+
+/* L’onglet « API » sert aux développeurs : il n’a sa place dans aucune
+   rubrique de l’outil de l’équipe, et son contenu est illisible sans
+   connaissances techniques. */
+.doc-tab[href*='/api/'] {
+  display: none;
+}
+
+/* S’il ne reste que le lien vers la vue en cours, la barre d’onglets
+   n’apprend rien : on la retire aussi. Les rubriques qui ont un historique
+   gardent « Éditer » et « Versions ». */
+.doc-tabs__tabs:not(:has(.doc-tab[href*='/versions/'])) {
+  display: none;
+}
+
+/* ---------- Bandeau au-dessus de la liste ---------- */
+
+.cs-intro {
+  margin: 0 0 26px;
+  padding: clamp(20px, 2.4vw, 30px);
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: 14px;
+  background: linear-gradient(180deg, #ffffff, var(--theme-elevation-50));
+}
+
+.cs-intro__eyebrow {
+  margin: 0 0 8px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ciapol-bleu);
+}
+
+.cs-intro__title {
+  margin: 0 0 10px;
+  font-size: 1.32rem;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: var(--theme-elevation-900);
+}
+
+.cs-intro__lead {
+  margin: 0;
+  max-width: 72ch;
+  color: var(--theme-elevation-650);
+}
+
+.cs-legend {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 14px 22px;
+  margin: 22px 0 0;
+  padding: 18px 0 0;
+  border-top: 1px solid var(--theme-elevation-150);
+  list-style: none;
+}
+
+.cs-legend__item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: flex-start;
+}
+
+.cs-legend__hint {
+  font-size: 0.82rem;
+  color: var(--theme-elevation-500);
+}
+
+/* ---------- Pastilles et badges ---------- */
+
+.cs-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+
+.cs-pill::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.cs-pill--nouveau {
+  color: #0a4a9e;
+  background: color-mix(in srgb, var(--ciapol-bleu) 10%, #ffffff);
+}
+
+.cs-pill--en-cours {
+  color: #8a5a00;
+  background: color-mix(in srgb, #e0a100 16%, #ffffff);
+}
+
+.cs-pill--traite {
+  color: #0b7a44;
+  background: color-mix(in srgb, var(--ciapol-salubre) 13%, #ffffff);
+}
+
+.cs-pill--ecarte {
+  color: var(--theme-elevation-600);
+  background: var(--theme-elevation-100);
+}
+
+.cs-kind {
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--theme-elevation-600);
+}
+
+.cs-kind--signalement {
+  color: #a3430b;
+}
+
+.cs-pollution {
+  font-weight: 500;
+  color: var(--theme-elevation-900);
+}
+
+.cs-ref {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* ---------- Fiche : le message se lit, il ne se saisit pas ---------- */
+
+/* Les champs reçus du site sont en lecture seule : on retire la boîte de saisie
+   pour qu’ils se lisent comme un texte, et gardent la typographie du site. */
+.collection-edit--submissions .field-type.text input:disabled,
+.collection-edit--submissions .field-type.text input[readonly],
+.collection-edit--submissions .field-type.email input:disabled,
+.collection-edit--submissions .field-type.email input[readonly],
+.collection-edit--submissions .field-type.textarea textarea:disabled,
+.collection-edit--submissions .field-type.textarea textarea[readonly] {
+  height: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--theme-elevation-900);
+  -webkit-text-fill-color: var(--theme-elevation-900);
+  opacity: 1;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.collection-edit--submissions .field-type.textarea textarea:disabled,
+.collection-edit--submissions .field-type.textarea textarea[readonly] {
+  min-height: 0;
+  resize: none;
+  max-width: 72ch;
+}
+
+/* Date de constat figée : même traitement que les textes. */
+.collection-edit--submissions .date-time-field input:disabled,
+.collection-edit--submissions .date-time-field input[readonly] {
+  padding-left: 0;
+  /* Le sélecteur de date impose son fond dans sa propre couche : on le neutralise. */
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none;
+  opacity: 1;
+}
+
+/* Listes déroulantes figées (type, pollution, alerte) : même traitement, en texte. */
+.collection-edit--submissions .rs__control--is-disabled {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  padding-left: 0;
+  opacity: 1;
+}
+
+.collection-edit--submissions .rs__control--is-disabled .rs__single-value {
+  color: var(--theme-elevation-900);
+}
+
+.collection-edit--submissions .field-type:not(.checkbox) .field-label,
+.collection-edit--submissions .field-type:not(.checkbox) .label {
+  margin-bottom: 6px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--theme-elevation-500);
+}
+
+.collection-edit--submissions .field-description {
+  max-width: 72ch;
+  color: var(--theme-elevation-500);
+}
+
+/* Les zones de saisie en lecture seule perdent aussi leur fond gris. */
+.collection-edit--submissions .textarea-outer {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+/* Le statut est le seul champ modifiable : il garde une allure de bouton. */
+.collection-edit--submissions .field-type.select .rs__control:not(.rs__control--is-disabled) {
+  border-radius: 999px;
+  border-color: var(--theme-elevation-200);
+  min-height: 42px;
+}
+
+/* ==========================================================================
+   Toutes les rubriques : le langage du site public
+   Boutons en pilule pleine, champs arrondis sur papier, libellés en petites
+   capitales, tableaux à filets fins et pastilles de statut.
+   ========================================================================== */
+
+/* ---------- Boutons ---------- */
+
+/* Action principale : la pilule encre du bouton « Signaler une pollution »,
+   avec le même niveau d’eau orange au survol. */
+.btn--style-primary {
+  --bg-color: var(--ciapol-encre);
+  --hover-bg: var(--ciapol-encre);
+  --hover-color: #ffffff;
+  position: relative;
+  min-height: 44px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 999px;
+  background-color: var(--ciapol-encre);
+  color: #ffffff;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  overflow: hidden;
+  isolation: isolate;
+  box-shadow: none;
+}
+
+/* Le niveau d’eau : l’orange du site remonte par le bas. */
+.btn--style-primary::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 50% 50% 0 0;
+  background: var(--ciapol-orange);
+  transform: translateY(105%);
+  transition:
+    transform 600ms var(--ciapol-ease),
+    border-radius 600ms var(--ciapol-ease);
+}
+
+.btn--style-primary:not(.btn--disabled):hover::before,
+.btn--style-primary:not(.btn--disabled):focus-visible::before {
+  transform: none;
+  border-radius: 0;
+}
+
+.btn--style-primary:not(.btn--disabled):hover {
+  background-color: var(--ciapol-encre);
+  color: #ffffff;
+}
+
+/* Bouton en attente : un contour, pas une dalle grise illisible. */
+.btn--style-primary.btn--disabled {
+  background-color: transparent;
+  color: var(--theme-elevation-450);
+  box-shadow: inset 0 0 0 1.5px var(--theme-elevation-200);
+}
+
+/* Actions secondaires : même pilule, en contour. */
+.btn--style-secondary {
+  min-height: 44px;
+  padding: 0 22px;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1.5px var(--ciapol-bleu);
+}
+
+/* ---------- Champs ---------- */
+
+/* Libellés en petites capitales, comme la fiche « Messages reçus ». */
+.collection-edit .field-type:not(.checkbox) .field-label,
+.collection-edit .field-type:not(.checkbox) .label,
+.global-edit .field-type:not(.checkbox) .field-label,
+.global-edit .field-type:not(.checkbox) .label {
+  margin-bottom: 6px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--theme-elevation-500);
+}
+
+/* Champs modifiables : boîte arrondie sur papier, anneau bleu au focus.
+   Les champs figés (Messages reçus) gardent leur lecture en texte. */
+.collection-edit .field-type input[type='text']:not([readonly]):not(:disabled),
+.collection-edit .field-type input[type='email']:not([readonly]):not(:disabled),
+.collection-edit .field-type input[type='password']:not([readonly]):not(:disabled),
+.collection-edit .field-type input[type='number']:not([readonly]):not(:disabled),
+.collection-edit .field-type textarea:not([readonly]):not(:disabled),
+.collection-edit .field-type .rs__control:not(.rs__control--is-disabled),
+.global-edit .field-type textarea:not([readonly]):not(:disabled) {
+  border-radius: 12px;
+  border-color: var(--theme-elevation-250);
+  background-color: var(--theme-elevation-0);
+  transition:
+    border-color 200ms var(--ciapol-ease),
+    box-shadow 200ms var(--ciapol-ease);
+}
+
+.collection-edit .field-type input[type='text']:not([readonly]):focus,
+.collection-edit .field-type input[type='email']:not([readonly]):focus,
+.collection-edit .field-type input[type='password']:not([readonly]):focus,
+.collection-edit .field-type input[type='number']:not([readonly]):focus,
+.collection-edit .field-type textarea:not([readonly]):focus,
+.collection-edit .field-type .rs__control:not(.rs__control--is-disabled):focus-within,
+.global-edit .field-type textarea:not([readonly]):focus {
+  border-color: var(--ciapol-bleu);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--ciapol-bleu) 14%, transparent);
+}
+
+.collection-edit .field-description {
+  max-width: 72ch;
+  color: var(--theme-elevation-500);
+}
+
+/* ---------- Onglets de fiche en pastilles ---------- */
+
+.doc-tabs__tabs {
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+}
+
+.doc-tabs__tabs .doc-tab {
+  padding: 0 14px;
+  border-radius: 999px;
+  color: var(--theme-elevation-600);
+  font-weight: 600;
+}
+
+.doc-tabs__tabs .doc-tab:hover {
+  background: var(--theme-elevation-100);
+  color: var(--ciapol-bleu);
+}
+
+/* ---------- Listes ---------- */
+
+.table-wrap thead th {
+  padding-top: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--theme-elevation-200);
+  background: var(--theme-elevation-50);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--theme-elevation-500);
+}
+
+.table-wrap tbody tr {
+  border-bottom: 1px solid var(--theme-elevation-100);
+}
+
+.table-wrap tbody tr:hover {
+  background: var(--theme-elevation-50);
+}
+
+.table-wrap tbody td {
+  vertical-align: middle;
+}
+
+.table-wrap tbody td a {
+  color: var(--theme-elevation-900);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.table-wrap tbody td a:hover {
+  color: var(--ciapol-bleu);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Statut de publication en pastille, comme les statuts des Messages reçus. */
+.cell-_status > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.cell-_status > span::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.cell-_status > span.selected--published {
+  color: #0b7a44;
+  background: color-mix(in srgb, var(--ciapol-salubre) 13%, #ffffff);
+}
+
+.cell-_status > span.selected--draft {
+  color: #8a5a00;
+  background: color-mix(in srgb, #e0a100 16%, #ffffff);
+}
+
+/* Pagination : mêmes pastilles rondes que le reste. */
+.page-controls button,
+.page-controls .btn {
+  border-radius: 999px;
+}
+
+/* ---------- En-tête de fiche ---------- */
+
+/* Une barre d’onglets vide ne laisse pas de blanc sous le titre. */
+.doc-tabs:not(:has(.doc-tab[href*='/versions/'])) {
+  display: none;
+}
+
+.doc-header__title {
+  font-size: 1.9rem;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+/* Les repères de la fiche (statut, dates) en petites capitales discrètes. */
+.doc-controls__meta {
+  gap: 4px 18px;
+}
+
+.doc-controls__label {
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--theme-elevation-500);
+}
+
+.doc-controls__value {
+  font-weight: 600;
+}
+
+/* Repères de statut dans la fiche (statut, dates) : libellés discrets. */
+.doc-controls__status .status__label {
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--theme-elevation-500);
+}
+
+.doc-controls__status .status__value {
+  font-weight: 600;
+}
+
+/* ---------- Connexion ---------- */
+
+/* La porte d’entrée suit le même langage que les fiches. */
+.login .field-type:not(.checkbox) .field-label,
+.login .field-type:not(.checkbox) .label {
+  margin-bottom: 6px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--theme-elevation-500);
+}
+
+.login .field-type input[type='email'],
+.login .field-type input[type='password'] {
+  border-radius: 12px;
+  border-color: var(--theme-elevation-250);
+  background-color: var(--theme-elevation-0);
+}
+
+.login .field-type input[type='email']:focus,
+.login .field-type input[type='password']:focus {
+  border-color: var(--ciapol-bleu);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--ciapol-bleu) 14%, transparent);
+}
+
+/* Date figée d’un message reçu : elle se lit comme du texte, en encre. */
+.collection-edit--submissions .date-time-field input:disabled,
+.collection-edit--submissions .date-time-field input[readonly] {
+  color: var(--theme-elevation-900);
+  -webkit-text-fill-color: var(--theme-elevation-900);
 }

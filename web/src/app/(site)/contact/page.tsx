@@ -80,7 +80,7 @@ export default async function ContactPage() {
               Écrire au CIAPOL
             </SplitReveal>
             <Reveal delay={0.1}>
-              <ContactForm email={email} />
+              <ContactForm />
             </Reveal>
           </div>
 

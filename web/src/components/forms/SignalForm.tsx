@@ -14,7 +14,7 @@ const TYPES = [
 ];
 
 type Data = {
-  type: string;
+  pollution: string;
   lieu: string;
   commune: string;
   date: string;
@@ -25,24 +25,33 @@ type Data = {
   consent: boolean;
 };
 
-const EMPTY: Data = { type: "", lieu: "", commune: "", date: "", description: "", nom: "", telephone: "", email: "", consent: false };
+const EMPTY: Data = { pollution: "", lieu: "", commune: "", date: "", description: "", nom: "", telephone: "", email: "", consent: false };
 
-/* Signalement citoyen en 3 étapes. Le site n'a pas de serveur : à l'envoi,
-   le signalement est mis en forme et l'utilisateur l'adresse au CIAPOL par
-   courriel (lien prérempli) — rien n'est transmis à l'insu de l'utilisateur. */
-export default function SignalForm({ email }: { email?: string }) {
+/* Signalement citoyen en 3 étapes. À l'envoi, le signalement part au serveur
+   du site (route /api/formulaires/signalement/) : il est validé, enregistré
+   dans l'administration et notifié aux services du CIAPOL par courriel. */
+export default function SignalForm() {
   const [step, setStep] = useState(0);
   const [d, setD] = useState<Data>(EMPTY);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [sending, setSending] = useState(false);
+  const [formError, setFormError] = useState("");
   const [done, setDone] = useState(false);
 
   const set = <K extends keyof Data>(k: K, v: Data[K]) => setD((s) => ({ ...s, [k]: v }));
-  // Référence créée à l'envoi (et non au rendu) : un nouveau signalement en reçoit une nouvelle.
+  // Référence renvoyée par le serveur, affichée sur l'écran de confirmation.
   const [ref, setRef] = useState("");
+  // Horodatage du premier rendu et champ leurre : deux filtres anti-robots.
+  const startedAt = useRef(0);
+  const trap = useRef<HTMLInputElement>(null);
+  // Horodatage posé au montage (jamais pendant le rendu : Date.now est impur).
+  useEffect(() => {
+    startedAt.current = Date.now();
+  }, []);
 
   const validate = (s: number) => {
     const e: Record<string, string> = {};
-    if (s === 0 && !d.type) e.type = "Choisissez le type de pollution constatée.";
+    if (s === 0 && !d.pollution) e.pollution = "Choisissez le type de pollution constatée.";
     if (s === 1) {
       if (d.lieu.trim().length < 3) e.lieu = "Indiquez le lieu (quartier, site, repère).";
       if (d.commune.trim().length < 2) e.commune = "Indiquez la commune ou la ville.";
@@ -90,46 +99,74 @@ export default function SignalForm({ email }: { email?: string }) {
     setStep((s) => Math.max(0, s - 1));
     bump();
   };
-  const submit = (ev: FormEvent) => {
-    ev.preventDefault();
-    if (validate(2)) {
-      setRef(`SIG-${new Date().getFullYear()}-${Math.random().toString(36).slice(2, 7).toUpperCase()}`);
-      setDone(true);
-    }
-    bump();
-  };
 
-  const typeLabel = TYPES.find((t) => t.id === d.type)?.label ?? "";
-  const body = [
-    `Référence : ${ref}`,
-    `Type : ${typeLabel}`,
-    `Lieu : ${d.lieu}, ${d.commune}`,
-    d.date ? `Date / heure constatée : ${d.date.replace("T", " ")}` : "",
-    "",
-    "Description :",
-    d.description,
-    "",
-    `Signalé par : ${d.nom || "anonyme"}${d.telephone ? " · " + d.telephone : ""}${d.email ? " · " + d.email : ""}`,
-  ].filter((l) => l !== null).join("\n");
-  const mailto = email ? `mailto:${email}?subject=${encodeURIComponent(`Signalement de pollution ${ref} : ${typeLabel}`)}&body=${encodeURIComponent(body)}` : undefined;
+  const submit = async (ev: FormEvent) => {
+    ev.preventDefault();
+    if (!validate(2)) {
+      bump();
+      return;
+    }
+
+    setSending(true);
+    setFormError("");
+    try {
+      const res = await fetch("/api/formulaires/signalement/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          pollution: d.pollution,
+          place: d.lieu,
+          commune: d.commune,
+          observedAt: d.date || undefined,
+          description: d.description,
+          name: d.nom,
+          phone: d.telephone,
+          email: d.email,
+          consent: d.consent,
+          site: trap.current?.value ?? "",
+          startedAt: startedAt.current,
+        }),
+      });
+      const payload: { ok?: boolean; reference?: string; error?: string } = await res.json().catch(() => ({}));
+      if (!res.ok || !payload.ok) {
+        setFormError(payload.error ?? "L'envoi a échoué. Réessayez dans un instant.");
+        bump();
+        return;
+      }
+      setRef(payload.reference ?? "");
+      setDone(true);
+      bump();
+    } catch {
+      setFormError("Le serveur n'a pas répondu. Vérifiez votre connexion puis réessayez.");
+    } finally {
+      setSending(false);
+    }
+  };
 
   if (done) {
     return (
       <div ref={top} className="sig sig--done" role="status" aria-live="polite">
         <span className="sig__ok"><Check size={34} strokeWidth={2.4} /></span>
-        <h2 className="sig__h display">Signalement prêt</h2>
+        <h2 className="sig__h display">Signalement transmis</h2>
         <p className="sig__p">
-          Référence <b>{ref}</b>. Pour qu&apos;il parvienne aux équipes du CIAPOL, envoyez-le maintenant depuis votre
-          messagerie : le message est déjà rédigé.
+          {ref ? <>Référence <b>{ref}</b>. </> : null}
+          Votre signalement est enregistré et les services du CIAPOL viennent d&apos;en être informés.
+          {d.email ? <> Un accusé peut vous être adressé à <b>{d.email}</b>.</> : null} Conservez la référence pour tout échange.
         </p>
-        <pre className="sig__recap">{body}</pre>
         <div className="sig__nav">
-          {mailto ? (
-            <a className="sig__btn sig__btn--main" href={mailto}>
-              Envoyer au CIAPOL par courriel
-            </a>
-          ) : null}
-          <button type="button" className="sig__btn" onClick={() => { setD(EMPTY); setStep(0); setDone(false); }}>
+          <button
+            type="button"
+            className="sig__btn sig__btn--main"
+            onClick={() => {
+              setD(EMPTY);
+              setStep(0);
+              setDone(false);
+              setRef("");
+              setErrors({});
+              setFormError("");
+              startedAt.current = Date.now();
+            }}
+          >
             Nouveau signalement
           </button>
         </div>
@@ -151,17 +188,17 @@ export default function SignalForm({ email }: { email?: string }) {
       {step === 0 && (
         <fieldset className="sig__set">
           <legend className="sig__legend">Quelle pollution avez-vous constatée ?</legend>
-          <div className="sig__types" role="radiogroup" aria-invalid={!!errors.type}>
+          <div className="sig__types" role="radiogroup" aria-invalid={!!errors.pollution}>
             {TYPES.map((t) => (
-              <label key={t.id} className={`sig__type ${d.type === t.id ? "is-on" : ""}`}>
-                <input type="radio" name="type" value={t.id} checked={d.type === t.id} onChange={() => set("type", t.id)} />
+              <label key={t.id} className={`sig__type ${d.pollution === t.id ? "is-on" : ""}`}>
+                <input type="radio" name="pollution" value={t.id} checked={d.pollution === t.id} onChange={() => set("pollution", t.id)} />
                 <t.icon size={26} strokeWidth={1.6} aria-hidden="true" />
                 <span className="sig__type-l">{t.label}</span>
                 <span className="sig__type-h">{t.hint}</span>
               </label>
             ))}
           </div>
-          {errors.type ? <p className="sig__err" role="alert">{errors.type}</p> : null}
+          {errors.pollution ? <p className="sig__err" role="alert">{errors.pollution}</p> : null}
         </fieldset>
       )}
 
@@ -207,6 +244,14 @@ export default function SignalForm({ email }: { email?: string }) {
         </fieldset>
       )}
 
+      {/* Champ leurre, masqué et hors du parcours clavier : seuls les robots le remplissent. */}
+      <div style={{ position: "absolute", left: "-9999px", width: 1, height: 1, overflow: "hidden" }} aria-hidden="true">
+        <label htmlFor="sig-site">Site</label>
+        <input id="sig-site" ref={trap} name="site" type="text" tabIndex={-1} autoComplete="off" defaultValue="" />
+      </div>
+
+      {formError ? <p className="sig__err sig__err--form" role="alert">{formError}</p> : null}
+
       <div className="sig__nav">
         {step > 0 ? (
           <button key="back" type="button" className="sig__btn" onClick={back}>
@@ -218,8 +263,8 @@ export default function SignalForm({ email }: { email?: string }) {
             Continuer
           </button>
         ) : (
-          <button key="submit" type="submit" className="sig__btn sig__btn--main">
-            Préparer le signalement
+          <button key="submit" type="submit" className="sig__btn sig__btn--main" disabled={sending}>
+            {sending ? "Envoi…" : "Envoyer le signalement"}
           </button>
         )}
       </div>

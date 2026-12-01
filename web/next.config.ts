@@ -6,6 +6,8 @@ import { withPayload } from "@payloadcms/next/withPayload";
 const nextConfig: NextConfig = {
   trailingSlash: true,
   images: { unoptimized: true },
+  // Nodemailer (notification des formulaires) reste un module Node externe.
+  serverExternalPackages: ["nodemailer"],
   turbopack: { root: __dirname },
   // Pas de bouton flottant Next.js pendant le développement.
   devIndicators: false,

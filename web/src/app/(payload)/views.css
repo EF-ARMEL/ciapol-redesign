@@ -24,17 +24,18 @@
   gap: 16px;
 }
 
-/* « Créer » devient le bouton principal de la page. */
+/* « Créer » devient le bouton principal de la page : la pilule encre du
+   bouton « Signaler une pollution » du site, orange au survol. */
 .list-create-new-doc__create-new-button.btn {
-  background: var(--ciapol-bleu);
-  color: #fcfdff;
-  border-radius: var(--style-radius-m);
-  padding-inline: 14px;
+  background: var(--ciapol-encre);
+  color: #ffffff;
+  border-radius: 999px;
+  padding-inline: 20px;
 }
 
 .list-create-new-doc__create-new-button.btn:hover {
-  background: var(--ciapol-abysse);
-  color: #fcfdff;
+  background: var(--ciapol-orange);
+  color: var(--ciapol-encre);
 }
 
 /* ---------- Recherche et filtres ---------- */
@@ -81,8 +82,11 @@
   padding-block: 12px;
   background: var(--theme-elevation-50);
   border-bottom: 1px solid var(--theme-elevation-150);
-  color: var(--theme-elevation-600);
+  color: var(--theme-elevation-500);
+  font-size: 0.72rem;
   font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 .collection-list .table tbody tr {
@@ -122,6 +126,42 @@
 
 .collection-list .table td.cell-_status {
   color: var(--theme-elevation-600);
+}
+
+/* Statut de publication en pastille, comme les statuts des Messages reçus. */
+.collection-list .table td.cell-_status > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.collection-list .table td.cell-_status > span::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.collection-list .table td.cell-_status > span.selected--published {
+  color: #0b7a44;
+  background: color-mix(in srgb, var(--ciapol-salubre) 13%, #ffffff);
+}
+
+.collection-list .table td.cell-_status > span.selected--draft {
+  color: #8a5a00;
+  background: color-mix(in srgb, #e0a100 16%, #ffffff);
+}
+
+/* Pagination : mêmes pastilles rondes que le reste. */
+.page-controls button,
+.page-controls .btn {
+  border-radius: 999px;
 }
 
 /* ---------- Panneau latéral (ex. ajout d'un média depuis une page) ---------- */

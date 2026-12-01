@@ -33,6 +33,13 @@ import { BusyButtons as BusyButtons_f861b4282af0c7e9284adcae50f4c25c } from '../
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 
 /** @type import('payload').ImportMap */
+import { KindCell as KindCell_5b7c1a2d3e4f5061728394a5b6c7d8e9 } from '../../../payload/components/SubmissionCells'
+import { StatusCell as StatusCell_5b7c1a2d3e4f5061728394a5b6c7d8e9 } from '../../../payload/components/SubmissionCells'
+import { PollutionCell as PollutionCell_5b7c1a2d3e4f5061728394a5b6c7d8e9 } from '../../../payload/components/SubmissionCells'
+import { ReferenceCell as ReferenceCell_5b7c1a2d3e4f5061728394a5b6c7d8e9 } from '../../../payload/components/SubmissionCells'
+import { PlaceCell as PlaceCell_5b7c1a2d3e4f5061728394a5b6c7d8e9 } from '../../../payload/components/SubmissionCells'
+import { SubmissionsIntro as SubmissionsIntro_6c8d2b3e4f5061728394a5b6c7d8e9f0 } from '../../../payload/components/SubmissionsIntro'
+
 export const importMap = {
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalCell": RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalField": RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e,
@@ -66,5 +73,11 @@ export const importMap = {
   "/payload/components/Brand#LoginIntro": LoginIntro_9abc6a0eda54972459e8ec55822fafb2,
   "/payload/components/NavExtras#NavTop": NavTop_abcde26cb2de7e8ca8491b52b908e65f,
   "/payload/components/BusyButtons#BusyButtons": BusyButtons_f861b4282af0c7e9284adcae50f4c25c,
-  "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1
+  "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1,
+  "/payload/components/SubmissionCells#KindCell": KindCell_5b7c1a2d3e4f5061728394a5b6c7d8e9,
+  "/payload/components/SubmissionCells#StatusCell": StatusCell_5b7c1a2d3e4f5061728394a5b6c7d8e9,
+  "/payload/components/SubmissionCells#PollutionCell": PollutionCell_5b7c1a2d3e4f5061728394a5b6c7d8e9,
+  "/payload/components/SubmissionCells#ReferenceCell": ReferenceCell_5b7c1a2d3e4f5061728394a5b6c7d8e9,
+  "/payload/components/SubmissionCells#PlaceCell": PlaceCell_5b7c1a2d3e4f5061728394a5b6c7d8e9,
+  "/payload/components/SubmissionsIntro#SubmissionsIntro": SubmissionsIntro_6c8d2b3e4f5061728394a5b6c7d8e9f0
 }

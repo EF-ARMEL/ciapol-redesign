@@ -14,6 +14,7 @@ import { Pages } from './payload/collections/Pages'
 import { Services } from './payload/collections/Services'
 import { Projects } from './payload/collections/Projects'
 import { ActivityLog } from './payload/collections/ActivityLog'
+import { Submissions } from './payload/collections/Submissions'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 
@@ -70,7 +71,7 @@ export default buildConfig({
     },
   },
   // Ordre = ordre des groupes du tableau de bord : le contenu d'abord.
-  collections: [Articles, Pages, Services, Projects, Media, Users, ActivityLog],
+  collections: [Articles, Pages, Services, Projects, Submissions, Media, Users, ActivityLog],
   editor: lexicalEditor(),
   db: selectDatabase(),
   sharp,
