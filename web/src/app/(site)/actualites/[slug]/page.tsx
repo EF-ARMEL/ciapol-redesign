@@ -16,6 +16,7 @@ import { categoryLabel, displayCategories, fmtDate, hostLabel, youtubeId } from 
 import { ImageReveal, Reveal } from "@/motion/primitives";
 import { getArticle, getArticleMetas, type ArticleMeta, loadPages } from "@/lib/content";
 import { SITE } from "@/lib/site";
+import { serializeJsonLd } from "@/lib/jsonld";
 import "@/components/news/video-facade.css";
 import "./article.css";
 
@@ -108,7 +109,7 @@ export default async function ArticlePage({ params }: Params) {
   return (
     <>
       <ReadingProgress target="#article-corps" />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />
 
       <div className={`art-hero ${long ? "art-hero--long" : ""} ${article.cover ? "art-hero--cover" : ""}`}>
         <PageHero

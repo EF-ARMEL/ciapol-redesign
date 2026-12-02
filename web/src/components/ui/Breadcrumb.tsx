@@ -1,3 +1,4 @@
+import { serializeJsonLd } from "@/lib/jsonld";
 import TransitionLink from "./TransitionLink";
 
 export type Crumb = { label: string; href?: string };
@@ -20,7 +21,7 @@ export default function Breadcrumb({ items }: { items: Crumb[] }) {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
+          __html: serializeJsonLd({
             "@context": "https://schema.org",
             "@type": "BreadcrumbList",
             itemListElement: all.map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c.label, item: c.href })),
