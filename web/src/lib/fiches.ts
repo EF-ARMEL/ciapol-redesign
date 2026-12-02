@@ -2,13 +2,12 @@ import "server-only";
 import { cache } from "react";
 import { getPayload } from "payload";
 import payloadConfig from "@payload-config";
-import { renderMarkdown, type Page } from "./content";
 import { joinPage } from "./page-sections";
-import { buildDetail, type DetailDoc } from "@/components/detail/parse";
+import { buildDetail, type DetailDoc, type DetailSource } from "@/components/detail/parse";
 
 /* Les pages /services/{slug}/ et /projets/{slug}/ lisent leur fiche (collections
-   Services et Projects) et non plus la page du même nom. La fiche a la même forme
-   qu'une page (sections nommées) : les gabarits de détail ne changent pas. */
+   Services et Projects) et non plus la page du même nom. La fiche porte les
+   sections nommées qu'attendent les gabarits de détail. */
 
 type FicheKind = "services" | "projects";
 
@@ -36,9 +35,9 @@ type Fiche = {
   title: string;
   acronym?: string;
   mission?: string;
-  /** Bannière (image de fond du hero de la page). */
+  /** Image de carte de la rubrique (bannière de la fiche). */
   cover?: string;
-  /** Texte complet recomposé depuis les sections, comme la page d'origine. */
+  /** Texte recomposé depuis les sections, comme la page d'origine. */
   markdown: string;
   sections: { name: string; marker: string; markdown: string }[];
 };
@@ -62,61 +61,35 @@ export const getFiches = cache(async (collection: FicheKind): Promise<Fiche[]> =
     const i = order.indexOf(slug);
     return i < 0 ? order.length : i;
   };
-  return (docs as unknown as FicheRow[]).map(toFiche).sort((a, b) => rank(a.slug) - rank(b.slug));
+  return (docs as unknown as FicheRow[])
+    .map((row) => {
+      const sections = (row.sections ?? []).map((s) => ({
+        name: s.name,
+        marker: s.marker ?? "",
+        markdown: s.markdown ?? "",
+      }));
+      return {
+        slug: row.slug,
+        title: row.title ? String(row.title) : row.slug,
+        acronym: row.acronym ? String(row.acronym) : undefined,
+        mission: row.mission ? String(row.mission) : undefined,
+        cover: row.cover && typeof row.cover === "object" && row.cover.url ? row.cover.url : undefined,
+        markdown: joinPage({ intro: "", sections }),
+        sections,
+      };
+    })
+    .sort((a, b) => rank(a.slug) - rank(b.slug));
 });
-
-/** Une fiche, présentée comme la page que lisent les gabarits de détail. */
-const getFiche = cache(
-  async (collection: FicheKind, slug: string): Promise<DetailDoc | undefined> => {
-    const fiche = (await getFiches(collection)).find((f) => f.slug === slug);
-    return fiche ? buildDetail(toPage(collection, fiche)) : undefined;
-  },
-);
 
 /** Fiche obligatoire : une page du site dont la fiche manque ne s'affiche pas. */
 export async function mustFiche(collection: FicheKind, slug: string): Promise<DetailDoc> {
-  const doc = await getFiche(collection, slug);
-  if (!doc) throw new Error(`Fiche introuvable : ${collection}/${slug}`);
-  return doc;
-}
-
-function coverUrl(cover: FicheRow["cover"]): string | undefined {
-  if (!cover || typeof cover !== "object" || !cover.url) return undefined;
-  return cover.url;
-}
-
-function toFiche(row: FicheRow): Fiche {
-  const sections = (row.sections ?? []).map((s) => ({
-    name: s.name,
-    marker: s.marker ?? "",
-    markdown: s.markdown ?? "",
-  }));
-  return {
-    slug: row.slug,
-    title: row.title ? String(row.title) : row.slug,
-    acronym: row.acronym ? String(row.acronym) : undefined,
-    mission: row.mission ? String(row.mission) : undefined,
-    cover: coverUrl(row.cover),
-    markdown: joinPage({ intro: "", sections }),
-    sections,
-  };
-}
-
-function toPage(collection: FicheKind, fiche: Fiche): Page {
-  const markdown = (s: string) => s.trim();
-  return {
-    slug: fiche.slug,
+  const fiche = (await getFiches(collection)).find((f) => f.slug === slug);
+  if (!fiche) throw new Error(`Fiche introuvable : ${collection}/${slug}`);
+  const page: DetailSource = {
     title: fiche.title,
-    route: `/${collection === "services" ? "services" : "projets"}/${fiche.slug}/`,
     description: fiche.mission,
-    images: fiche.cover ? [fiche.cover] : [],
-    data: {},
     markdown: fiche.markdown,
-    html: renderMarkdown(fiche.markdown),
-    sections: fiche.sections.map((s) => ({
-      name: s.name,
-      markdown: markdown(s.markdown),
-      html: renderMarkdown(markdown(s.markdown)),
-    })),
+    sections: fiche.sections.map((s) => ({ name: s.name, markdown: s.markdown.trim() })),
   };
+  return buildDetail(page);
 }

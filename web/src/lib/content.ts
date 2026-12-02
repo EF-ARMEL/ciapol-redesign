@@ -45,7 +45,7 @@ export type Article = {
 
 export type ArticleMeta = Omit<Article, "html">;
 
-export type Page = {
+type Page = {
   slug: string;
   title: string;
   route?: string;
@@ -150,7 +150,7 @@ function toISO(d: unknown): string {
   return isNaN(date.getTime()) ? "1970-01-01T00:00:00Z" : date.toISOString();
 }
 
-export function renderMarkdown(md: string): string {
+function renderMarkdown(md: string): string {
   return postProcessHtml(marked.parse(md, { async: false }) as string);
 }
 

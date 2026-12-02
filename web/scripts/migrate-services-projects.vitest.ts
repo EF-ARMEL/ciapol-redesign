@@ -30,6 +30,30 @@ const TARGETS = [
   { collection: 'projects' as const, prefix: 'projets', slugs: ['giamsuc', 'rno', 'one-health', 'ucp-lac-yakro', 'ccac'] },
 ]
 
+/**
+ * Images de carte de la rubrique Services : la liste des services affichait
+ * celles-ci, pas les bandeaux du hero. On les reprend telles quelles pour que
+ * la reprise ne change pas le rendu.
+ */
+function servicesCardImages(pagesDir: string): Map<string, string> {
+  const md = fs.readFileSync(path.join(pagesDir, 'services.md'), 'utf8').replace(/\r\n?/g, '\n')
+  const block = md.split('<!-- section: cartes-services -->')[1]?.split('<!-- section:')[0] ?? ''
+  const out = new Map<string, string>()
+  for (const m of block.matchAll(/^##\s+(.+)\n[\s\S]*?!\[[^\]]*\]\(([^)\s]+)\)/gm)) out.set(m[1].trim(), m[2])
+  return out
+}
+
+/**
+ * Images de carte de la rubrique Projets, quand la page ne fournit pas la bonne :
+ * la liste affichait celles-ci (photo de terrain du RNO, article des lacs pour
+ * l'UCP, dont la page réutilise la bannière du RNO).
+ */
+const PROJECT_CARDS: Record<string, string> = {
+  rno: '/media/pages/projets-rno/img-1.jpg',
+  'ucp-lac-yakro':
+    '/media/articles/etat-davancement-des-travaux-de-rehabilitation-des-lacs-de-yamoussoukro/329896696_699890515020566_7869837156099970463_n.jpg',
+}
+
 /** Image de fond de la première section (le hero de la page). */
 function heroBg(markdown: string): string | null {
   const m = markdown.match(/<!--\s*bg:\s*(\S+)\s*-->/)
@@ -77,6 +101,7 @@ it('reprend les pages Services et Projets dans leurs fiches', async () => {
   const publicDir = path.join(web, 'public')
   const abs = (p: string) => path.join(publicDir, p.replace(/^\//, ''))
   const counts: Record<string, { total: number; created: number; filled: number; untouched: number }> = {}
+  const cards = servicesCardImages(pagesDir)
 
   for (const target of TARGETS) {
     const stat = { total: 0, created: 0, filled: 0, untouched: 0 }
@@ -92,7 +117,11 @@ it('reprend les pages Services et Projets dans leurs fiches', async () => {
       }))
       const title = String(data.title || slug)
       const mission = data.description ? String(data.description) : undefined
-      const bg = heroBg(content) ?? (Array.isArray(data.images) ? String(data.images[0]) : '')
+      const card = target.collection === 'services' ? cards.get(title) : PROJECT_CARDS[slug]
+      const bg =
+        card ??
+        heroBg(content) ??
+        (Array.isArray(data.images) ? String(data.images[0]) : '')
       const coverId = bg ? await ensureMedia(payload, abs(bg), title) : null
 
       const existing = await payload.find({

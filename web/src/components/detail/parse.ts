@@ -1,6 +1,5 @@
 import "server-only";
 import { marked, type Token, type Tokens } from "marked";
-import type { Page } from "@/lib/content";
 
 /* Découpe le Markdown officiel d'une page (web/content/pages/*.md) en blocs
    typés que le gabarit « détail » sait mettre en page : titres, paragraphes,
@@ -117,8 +116,16 @@ export function parseBlocks(markdown: string): { bg: string[]; blocks: Block[] }
   return { bg, blocks };
 }
 
+/** Ce que les gabarits de détail lisent d'une page, ou d'une fiche du CMS. */
+export type DetailSource = {
+  title: string;
+  description?: string;
+  markdown: string;
+  sections: { name: string; markdown: string }[];
+};
+
 export type DetailDoc = {
-  page: Page;
+  page: DetailSource;
   code: string;
   subtitle?: string;
   heroBg?: string;
@@ -127,7 +134,7 @@ export type DetailDoc = {
 
 /* Même modèle « détail » à partir d'une page déjà lue : les fiches Services et
    Projets (src/lib/fiches.ts) passent par ici, avec les mêmes gabarits. */
-export function buildDetail(page: Page): DetailDoc {
+export function buildDetail(page: DetailSource): DetailDoc {
   const sections: Section[] = page.sections.map((s) => ({
     name: s.name,
     id: slugify(s.name),
