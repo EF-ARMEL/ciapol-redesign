@@ -35,12 +35,12 @@ const INTROS: Record<string, IntroEntry> = {
   services: {
     eyebrow: 'Contenu du site',
     title: 'Fiches des services',
-    lead: 'Fiches structurées des services du CIAPOL. Les pages publiques des services sont actuellement éditées depuis la rubrique Pages.',
+    lead: 'Chaque service a sa fiche : sigle, mission, texte et bannière, repris de sa page publique. Le site affiche encore la page correspondante (rubrique Pages) : modifier la fiche ici ne change pas le site tant que la bascule n’est pas faite.',
   },
   projects: {
     eyebrow: 'Contenu du site',
     title: 'Fiches des projets',
-    lead: 'Fiches structurées des projets du CIAPOL. Les pages publiques des projets sont actuellement éditées depuis la rubrique Pages.',
+    lead: 'Chaque projet a sa fiche : mission, texte et bannière, repris de sa page publique. Le site affiche encore la page correspondante (rubrique Pages) : modifier la fiche ici ne change pas le site tant que la bascule n’est pas faite.',
   },
   submissions: {
     eyebrow: 'Terrain',

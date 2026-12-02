@@ -44,3 +44,25 @@ test("chaque liste de l'administration affiche son bandeau d'introduction", asyn
     }
   }
 });
+
+test("les fiches Services et Projets sont remplies, plus de listes vides", async ({ page }) => {
+  test.setTimeout(120_000);
+
+  await page.goto("/admin/login/");
+  await page.locator('input[name="email"]').fill(email!);
+  await page.locator('input[name="password"]').fill(password!);
+  await Promise.all([
+    page.waitForURL((url) => !url.pathname.includes("/login")),
+    page.locator('button[type="submit"]').click(),
+  ]);
+
+  for (const { slug, minimum } of [
+    { slug: "services", minimum: 5 },
+    { slug: "projects", minimum: 5 },
+  ] as const) {
+    await page.goto(`/admin/collections/${slug}/`);
+    const rows = page.locator(".table tbody tr");
+    await expect(rows.first(), `liste ${slug} vide`).toBeVisible();
+    expect(await rows.count(), `moins de ${minimum} fiches dans ${slug}`).toBeGreaterThanOrEqual(minimum);
+  }
+});
