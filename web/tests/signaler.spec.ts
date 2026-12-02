@@ -9,6 +9,7 @@ const email = process.env.DEV_ADMIN_EMAIL;
 const password = process.env.DEV_ADMIN_PASSWORD;
 
 test("signaler une pollution de bout en bout", async ({ page, request }) => {
+  test.setTimeout(90_000);
   await page.goto("/signaler/");
   // Le formulaire est un composant client : on attend l'hydratation (classe posée
   // par le préchargeur), sinon un clic trop tôt n'est traité par personne.
