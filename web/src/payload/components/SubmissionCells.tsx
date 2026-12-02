@@ -1,5 +1,6 @@
 'use client'
 
+import { DefaultCell } from '@payloadcms/ui'
 import type { DefaultCellComponentProps } from 'payload'
 
 /**
@@ -48,11 +49,10 @@ export function PollutionCell({ cellData }: DefaultCellComponentProps) {
   return <span className="cs-pollution">{POLLUTION[value] ?? value}</span>
 }
 
-/** Référence : chiffres alignés, jamais coupée en deux lignes. */
-export function ReferenceCell({ cellData }: DefaultCellComponentProps) {
-  const value = typeof cellData === 'string' ? cellData : ''
-  if (!value) return null
-  return <span className="cs-ref">{value}</span>
+/** Référence : chiffres alignés, jamais coupée en deux lignes, avec le lien Payload vers la fiche. */
+export function ReferenceCell(props: DefaultCellComponentProps) {
+  if (typeof props.cellData !== 'string' || !props.cellData) return null
+  return <DefaultCell {...props} className="cs-ref" />
 }
 
 /** Lieu : rien à afficher pour un message de contact (pas de lieu). */

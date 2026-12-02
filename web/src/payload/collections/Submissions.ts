@@ -25,9 +25,6 @@ export const Submissions: CollectionConfig = {
     description:
       'Signalements de pollution et messages du formulaire de contact, reçus depuis le site public. Ils ne sont jamais créés ici : le site les enregistre puis prévient les services par courriel.',
     listSearchableFields: ['reference', 'name', 'email', 'commune', 'place', 'description', 'message'],
-    components: {
-      beforeListTable: ['/payload/components/SubmissionsIntro#SubmissionsIntro'],
-    },
   },
   access: {
     read: ({ req }) => Boolean(req.user),

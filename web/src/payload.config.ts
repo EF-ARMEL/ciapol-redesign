@@ -18,6 +18,26 @@ import { Submissions } from './payload/collections/Submissions'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 
+// Ordre = ordre des groupes du tableau de bord : le contenu d'abord.
+// - L'écran développeur « API » (/admin/.../api/) est désactivé sur toutes les
+//   rubriques : il exposait les données brutes et les champs techniques masqués.
+// - Chaque liste reçoit le bandeau d'explication commun CollectionIntro.
+const collections = [Articles, Pages, Services, Projects, Submissions, Media, Users, ActivityLog].map(
+  (collection) => ({
+    ...collection,
+    admin: {
+      ...collection.admin,
+      hideAPIURL: true,
+      components: {
+        ...collection.admin?.components,
+        beforeListTable: collection.admin?.components?.beforeListTable ?? [
+          '/payload/components/CollectionIntro#CollectionIntro',
+        ],
+      },
+    },
+  }),
+)
+
 export default buildConfig({
   // Le secret signe les jetons de session. Obligatoire en production
   // (fourni par l'environnement) ; valeur de repli non sécurisée pour dev/test.
@@ -70,8 +90,7 @@ export default buildConfig({
       },
     },
   },
-  // Ordre = ordre des groupes du tableau de bord : le contenu d'abord.
-  collections: [Articles, Pages, Services, Projects, Submissions, Media, Users, ActivityLog],
+  collections,
   editor: lexicalEditor(),
   db: selectDatabase(),
   sharp,

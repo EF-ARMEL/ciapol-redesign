@@ -38,7 +38,7 @@ import { StatusCell as StatusCell_5b7c1a2d3e4f5061728394a5b6c7d8e9 } from '../..
 import { PollutionCell as PollutionCell_5b7c1a2d3e4f5061728394a5b6c7d8e9 } from '../../../payload/components/SubmissionCells'
 import { ReferenceCell as ReferenceCell_5b7c1a2d3e4f5061728394a5b6c7d8e9 } from '../../../payload/components/SubmissionCells'
 import { PlaceCell as PlaceCell_5b7c1a2d3e4f5061728394a5b6c7d8e9 } from '../../../payload/components/SubmissionCells'
-import { SubmissionsIntro as SubmissionsIntro_6c8d2b3e4f5061728394a5b6c7d8e9f0 } from '../../../payload/components/SubmissionsIntro'
+import { CollectionIntro as CollectionIntro_6c8d2b3e4f5061728394a5b6c7d8e9f0 } from '../../../payload/components/CollectionIntro'
 
 export const importMap = {
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalCell": RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e,
@@ -79,5 +79,5 @@ export const importMap = {
   "/payload/components/SubmissionCells#PollutionCell": PollutionCell_5b7c1a2d3e4f5061728394a5b6c7d8e9,
   "/payload/components/SubmissionCells#ReferenceCell": ReferenceCell_5b7c1a2d3e4f5061728394a5b6c7d8e9,
   "/payload/components/SubmissionCells#PlaceCell": PlaceCell_5b7c1a2d3e4f5061728394a5b6c7d8e9,
-  "/payload/components/SubmissionsIntro#SubmissionsIntro": SubmissionsIntro_6c8d2b3e4f5061728394a5b6c7d8e9f0
+  "/payload/components/CollectionIntro#CollectionIntro": CollectionIntro_6c8d2b3e4f5061728394a5b6c7d8e9f0
 }
