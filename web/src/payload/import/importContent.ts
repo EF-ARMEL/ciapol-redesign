@@ -64,7 +64,7 @@ async function convertChunk(editorConfig: EditorConfig, markdown: string): Promi
  * on découpe donc le texte autour de chaque image et on insère un vrai bloc image
  * relié au média (téléversé une seule fois). Une image-lien garde son lien en dessous.
  */
-export async function markdownToLexical(
+async function markdownToLexical(
   payload: Payload,
   editorConfig: EditorConfig,
   markdown: string,

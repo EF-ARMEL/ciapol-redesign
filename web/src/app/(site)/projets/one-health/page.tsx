@@ -1,9 +1,8 @@
-import { loadPages } from "@/lib/content";
+import { mustFiche } from "@/lib/fiches";
 import type { Metadata } from "next";
 import ArticleCard from "@/components/ui/ArticleCard";
 import { DetailBody, DetailCta, DetailHero, DetailSection } from "@/components/detail/Detail";
 import Siblings from "@/components/detail/Siblings";
-import { loadDetail } from "@/components/detail/parse";
 import { getOneHealthArticles, projectSiblings } from "../projects";
 import "@/components/detail/detail.css";
 import "../projets.css";
@@ -17,8 +16,7 @@ export const metadata: Metadata = {
 /* Aucune page « ONE HEALTH » n'existe sur ciapol.ci : la rubrique officielle
    est la liste des articles de la catégorie. */
 export default async function OneHealthPage() {
-  await loadPages();
-  const doc = loadDetail("projets-one-health");
+  const doc = await mustFiche("projects", "one-health");
   const articles = await getOneHealthArticles();
   const lead = articles[0];
 

@@ -3,15 +3,16 @@ import { getPayload, type Payload } from 'payload'
 import fs from 'fs'
 import path from 'path'
 import matter from 'gray-matter'
-import { editorConfigFactory } from '@payloadcms/richtext-lexical'
-import { markdownToLexical } from '../src/payload/import/importContent'
 import { splitPage } from '../src/lib/page-sections'
 
 /**
- * Reprise du texte des pages « Services » et « Projets » dans leurs fiches
- * structurées (collections Services et Projects), pour que l'administration
- * ne les montre plus vides. La page reste la source du site : relancer ce
- * script resynchronise les fiches depuis les pages, sans doublon d'image.
+ * Reprise des pages « Services » et « Projets » dans leurs fiches (collections
+ * Services et Projects) : le site ne lit plus que les fiches.
+ * - Une fiche absente est créée depuis sa page.
+ * - Une fiche qui a déjà du texte n'est JAMAIS écrasée : la reprise ne remplit
+ *   que les fiches vides, les modifications faites dans l'administration
+ *   restent intactes.
+ * - Les bannières ne sont téléversées que si elles manquent à la médiathèque.
  *   npx vitest run --config vitest.import.config.ts migrate-services-projects
  */
 try {
@@ -24,19 +25,6 @@ process.env.DATABASE_URI =
   process.env.DATABASE_URI || 'postgres://ciapol:ciapol_local@127.0.0.1:5433/ciapol'
 process.env.PAYLOAD_SECRET = process.env.PAYLOAD_SECRET || 'import-dev-secret'
 
-/* Sections qui ne sont pas du texte de la fiche : le hero (titre et bannière,
-   repris dans les champs), les cartes « Autres services » (liens entre fiches)
-   et les listes d'articles (rendues par le site, pas du texte de la fiche). */
-const SKIP = new Set([
-  'hero',
-  'bandeau-titre',
-  'autres-services',
-  'articles-recents',
-  'titre',
-  'articles',
-  'liste',
-])
-
 const TARGETS = [
   { collection: 'services' as const, prefix: 'services', slugs: ['cipomar', 'lce', 'unipol', 'sdiic', 'sdgsp-vae'] },
   { collection: 'projects' as const, prefix: 'projets', slugs: ['giamsuc', 'rno', 'one-health', 'ucp-lac-yakro', 'ccac'] },
@@ -48,7 +36,7 @@ function heroBg(markdown: string): string | null {
   return m ? m[1] : null
 }
 
-/** Image déjà dans la médiathèque (jamais retéléversée). */
+/** Image déjà dans la médiathèque, retrouvée par son nom de fichier. */
 async function mediaIdByPath(payload: Payload, absPath: string): Promise<number | string | null> {
   const { docs } = await payload.find({
     collection: 'media',
@@ -62,8 +50,8 @@ async function mediaIdByPath(payload: Payload, absPath: string): Promise<number 
 
 /**
  * Média de la médiathèque pour un fichier de public/. Les bannières ne sont
- * citées que dans un commentaire `<!-- bg: … -->` de la page : l'import
- * initial ne les avait donc pas téléversées. On les ajoute ici une seule fois.
+ * citées que dans un commentaire `<!-- bg: … -->` des pages : l'import initial
+ * ne les avait pas téléversées. On les ajoute ici une seule fois.
  */
 async function ensureMedia(payload: Payload, absPath: string, alt: string): Promise<number | string | null> {
   if (!fs.existsSync(absPath)) return null
@@ -79,53 +67,33 @@ async function ensureMedia(payload: Payload, absPath: string, alt: string): Prom
   return media.id
 }
 
+type Row = { id: number | string; sections?: unknown[] | null; mission?: string | null; cover?: unknown }
+
 it('reprend les pages Services et Projets dans leurs fiches', async () => {
   const { default: config } = await import('../src/payload.config')
   const payload = await getPayload({ config })
   const web = process.cwd()
   const pagesDir = path.join(web, 'content', 'pages')
   const publicDir = path.join(web, 'public')
-  const editorConfig = await editorConfigFactory.default({ config: payload.config })
-  const counts: Record<string, number> = {}
+  const abs = (p: string) => path.join(publicDir, p.replace(/^\//, ''))
+  const counts: Record<string, { total: number; created: number; filled: number; untouched: number }> = {}
 
   for (const target of TARGETS) {
-    const cache = new Map<string, string | number>()
+    const stat = { total: 0, created: 0, filled: 0, untouched: 0 }
 
     for (const slug of target.slugs) {
       const file = path.join(pagesDir, `${target.prefix}-${slug}.md`)
       const { data, content } = matter(fs.readFileSync(file, 'utf8').replace(/\r\n?/g, '\n'))
-      // Les lignes <!-- … --> sont des notes de relevé : jamais dans la fiche.
-      const text = splitPage(content)
-        .sections.filter((s) => !SKIP.has(s.name))
-        .map((s) => s.markdown.replace(/<!--[\s\S]*?-->/g, '').trim())
-        .filter(Boolean)
-        .join('\n\n')
-
+      // Sections reprises telles quelles : le site retrouve exactement sa page.
+      const sections = splitPage(content).sections.map((s) => ({
+        name: s.name,
+        marker: s.marker,
+        markdown: s.markdown,
+      }))
       const title = String(data.title || slug)
+      const mission = data.description ? String(data.description) : undefined
       const bg = heroBg(content) ?? (Array.isArray(data.images) ? String(data.images[0]) : '')
-      const abs = (p: string) => path.join(publicDir, p.replace(/^\//, ''))
-
-      // Images du texte : réutilisées depuis la médiathèque, jamais recréées.
-      const used = [...text.matchAll(/!\[[^\]]*\]\(\s*([^)\s]+)\s*\)/g)].map((m) => m[1])
-      for (const p of used) {
-        const file = abs(p)
-        if (cache.has(file)) continue
-        const id = await mediaIdByPath(payload, file)
-        if (id != null) cache.set(file, id)
-      }
-
       const coverId = bg ? await ensureMedia(payload, abs(bg), title) : null
-      const lexical = await markdownToLexical(payload, editorConfig, text, { publicDir, alt: title, cache })
-
-      const fields = {
-        title,
-        slug,
-        mission: data.description ? String(data.description) : undefined,
-        ...(coverId != null ? { cover: coverId } : {}),
-        content: lexical,
-        _status: 'published' as const,
-      }
-      const values = target.collection === 'services' ? { ...fields, acronym: title } : fields
 
       const existing = await payload.find({
         collection: target.collection,
@@ -134,31 +102,55 @@ it('reprend les pages Services et Projets dans leurs fiches', async () => {
         depth: 0,
         overrideAccess: true,
       })
+      const row = existing.docs[0] as Row | undefined
 
-      if (existing.docs[0]) {
-        await payload.update({
-          collection: target.collection,
-          id: existing.docs[0].id,
-          data: values,
-          overrideAccess: true,
-          context: { skipActivityLog: true },
-        })
-      } else {
+      if (!row) {
         await payload.create({
           collection: target.collection,
-          data: values,
+          data: {
+            title,
+            slug,
+            ...(target.collection === 'services' ? { acronym: title } : {}),
+            mission,
+            ...(coverId != null ? { cover: coverId } : {}),
+            sections,
+            _status: 'published',
+          },
           overrideAccess: true,
           context: { skipActivityLog: true },
         })
+        stat.created++
+        continue
       }
+
+      // Fiche déjà remplie : on n'y touche pas, l'administration fait foi.
+      if (row.sections?.length) {
+        stat.untouched++
+        continue
+      }
+
+      // Fiche vide : on la remplit, sans écraser un champ déjà saisi.
+      await payload.update({
+        collection: target.collection,
+        id: row.id,
+        data: {
+          sections,
+          ...(!row.mission && mission ? { mission } : {}),
+          ...(!row.cover && coverId != null ? { cover: coverId } : {}),
+        },
+        overrideAccess: true,
+        context: { skipActivityLog: true },
+      })
+      stat.filled++
     }
 
     const { totalDocs } = await payload.find({ collection: target.collection, limit: 0, overrideAccess: true })
-    counts[target.collection] = totalDocs
+    stat.total = totalDocs
+    counts[target.collection] = stat
   }
 
   console.log('FICHES', counts)
-  expect(counts.services).toBeGreaterThanOrEqual(5)
-  expect(counts.projects).toBeGreaterThanOrEqual(5)
+  expect(counts.services.total).toBeGreaterThanOrEqual(5)
+  expect(counts.projects.total).toBeGreaterThanOrEqual(5)
   await payload.db?.destroy?.()
 }, 900_000)

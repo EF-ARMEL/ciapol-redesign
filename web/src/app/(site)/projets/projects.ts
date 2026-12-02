@@ -1,7 +1,7 @@
 import "server-only";
-import { NAV } from "@/lib/nav";
 import { getArticleMetas, type ArticleMeta } from "@/lib/content";
-import { officialSentence } from "@/components/detail/parse";
+import { getFiches } from "@/lib/fiches";
+import { officialSentenceIn } from "@/components/detail/parse";
 import type { Unit } from "@/components/detail/UnitIndex";
 import type { Sibling } from "@/components/detail/Siblings";
 
@@ -23,38 +23,33 @@ export async function getOneHealthArticles(): Promise<ArticleMeta[]> {
   return out;
 }
 
-/* Les cinq projets du menu officiel, avec une phrase officielle et une image
-   issues de leur propre page. */
+/* Phrase officielle de chaque projet, reprise de sa fiche. Si le texte édité ne
+   la contient plus, la carte s'affiche sans citation. */
+const SENTENCES: Record<string, string> = {
+  rno: "Le Réseau National d’Observation de la qualité des eaux (RNO) est un outil",
+  giamsuc: "Le projet GIAMSUC est une initiative majeure",
+  ccac: "La Coalition pour le Climat et l’Air Pur (CCAC) est un partenariat volontaire",
+};
+
+/* Les cinq projets, lus dans leurs fiches (collection Projects). */
 export async function getProjects(): Promise<Unit[]> {
-  const nav = NAV.find((n) => n.href === "/projets/")?.children ?? [];
   const oh = (await getOneHealthArticles())[0];
-  const extra: Record<string, Partial<Unit>> = {
-    "/projets/rno/": {
-      sentence: officialSentence("projets-rno", "Le Réseau National d’Observation de la qualité des eaux (RNO) est un outil"),
-      img: { src: "/media/pages/projets-rno/img-1.jpg", alt: "" },
-    },
-    "/projets/giamsuc/": {
-      sentence: officialSentence("projets-giamsuc", "Le projet GIAMSUC est une initiative majeure"),
-      img: { src: "/media/pages/projets-giamsuc/dji-0679-scaled-1.jpg", alt: "" },
-    },
-    "/projets/one-health/": {
-      sentence: oh?.title,
-      img: oh?.cover ? { src: oh.cover, alt: "" } : undefined,
-    },
-    // La page officielle n'a pas d'image : photo de l'article officiel sur
-    // l'avancement des travaux de réhabilitation des lacs de Yamoussoukro.
-    "/projets/ucp-lac-yakro/": {
-      img: {
-        src: "/media/articles/etat-davancement-des-travaux-de-rehabilitation-des-lacs-de-yamoussoukro/329896696_699890515020566_7869837156099970463_n.jpg",
-        alt: "",
-      },
-    },
-    "/projets/ccac/": {
-      sentence: officialSentence("projets-ccac", "La Coalition pour le Climat et l’Air Pur (CCAC) est un partenariat volontaire"),
-      img: { src: "/media/pages/projets-ccac/abidjan-adobestock-106549160-scaled.jpeg", alt: "" },
-    },
-  };
-  return nav.map((n) => ({ code: n.code ?? n.label, name: n.label, href: n.href, ...extra[n.href] }));
+  return (await getFiches("projects")).map((f) => {
+    const quote = SENTENCES[f.slug];
+    // ONE HEALTH n'a pas de page à lui : sa carte reprend le premier article.
+    const cover = f.cover
+      ? { src: f.cover, alt: "" }
+      : f.slug === "one-health" && oh?.cover
+        ? { src: oh.cover, alt: "" }
+        : undefined;
+    return {
+      code: f.title,
+      name: f.mission ?? f.title,
+      sentence: f.slug === "one-health" ? oh?.title : quote ? officialSentenceIn(f.markdown, quote) : undefined,
+      href: `/projets/${f.slug}/`,
+      img: cover,
+    };
+  });
 }
 
 export async function projectSiblings(current: string): Promise<Sibling[]> {

@@ -1,6 +1,6 @@
 import "server-only";
 import { marked, type Token, type Tokens } from "marked";
-import { getPage, type Page } from "@/lib/content";
+import type { Page } from "@/lib/content";
 
 /* Découpe le Markdown officiel d'une page (web/content/pages/*.md) en blocs
    typés que le gabarit « détail » sait mettre en page : titres, paragraphes,
@@ -125,10 +125,9 @@ export type DetailDoc = {
   sections: Section[];
 };
 
-/* Charge une page à sections et renvoie le modèle « détail ». */
-export function loadDetail(slug: string): DetailDoc {
-  const page = getPage(slug);
-  if (!page) throw new Error(`Page introuvable : ${slug}`);
+/* Même modèle « détail » à partir d'une page déjà lue : les fiches Services et
+   Projets (src/lib/fiches.ts) passent par ici, avec les mêmes gabarits. */
+export function buildDetail(page: Page): DetailDoc {
   const sections: Section[] = page.sections.map((s) => ({
     name: s.name,
     id: slugify(s.name),
@@ -210,12 +209,13 @@ export function nestedGroups(markdown: string): { label: string; items: string[]
   return out;
 }
 
-/* Une phrase officielle exacte, vérifiée au build (jamais de texte inventé). */
-export function officialSentence(slug: string, startsWith: string): string {
-  const page = getPage(slug);
-  const text = (page?.markdown ?? "").replace(/<!--[\s\S]*?-->/g, "").replace(/\*\*/g, "");
+/* Une phrase officielle exacte, reprise d'un texte donné (jamais de texte inventé).
+   Les fiches éditées dans l'administration peuvent la perdre : la rubrique
+   s'affiche alors sans citation, plutôt que d'inventer ou de casser le build. */
+export function officialSentenceIn(markdown: string, startsWith: string): string | undefined {
+  const text = markdown.replace(/<!--[\s\S]*?-->/g, "").replace(/\*\*/g, "");
   const i = text.indexOf(startsWith);
-  if (i < 0) throw new Error(`Phrase officielle introuvable dans ${slug} : ${startsWith}`);
+  if (i < 0) return undefined;
   const rest = text.slice(i);
   const end = rest.search(/(?<=[.;:])\s|\n/);
   return (end < 0 ? rest : rest.slice(0, end)).replace(/\s*[;:]$/, "").trim();

@@ -1,11 +1,11 @@
-import { loadPages } from "@/lib/content";
+import { mustFiche } from "@/lib/fiches";
 import type { Metadata } from "next";
 import UnitDetail, { type SectionRender } from "@/components/detail/UnitDetail";
 import Blocks from "@/components/detail/Blocks";
 import { KnowPanel } from "@/components/detail/Detail";
 import StationLine from "@/components/detail/scenes/StationLine";
 import RnoMap from "@/components/detail/scenes/RnoMap";
-import { imagesIn, loadDetail, splitTitle, withoutImages, type Block } from "@/components/detail/parse";
+import { imagesIn, splitTitle, withoutImages, type Block } from "@/components/detail/parse";
 import { projectSiblings } from "../projects";
 import "@/components/detail/detail.css";
 import "../projets.css";
@@ -40,8 +40,7 @@ const knowWithStations: SectionRender = (s) => {
 };
 
 export default async function RnoPage() {
-  await loadPages();
-  const doc = loadDetail("projets-rno");
+  const doc = await mustFiche("projects", "rno");
   return (
     <div className="detail detail--project">
       <UnitDetail

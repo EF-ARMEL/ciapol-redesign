@@ -1,9 +1,10 @@
 import { loadPages } from "@/lib/content";
+import { mustFiche } from "@/lib/fiches";
 import type { Metadata } from "next";
 import Button from "@/components/ui/Button";
 import Blocks from "@/components/detail/Blocks";
 import { DetailBody, DetailSection, PhotoBand } from "@/components/detail/Detail";
-import { loadDetail, imagesIn } from "@/components/detail/parse";
+import { imagesIn } from "@/components/detail/parse";
 import GiamsucShell from "./GiamsucShell";
 import GiamsucPosts from "./GiamsucPosts";
 import { getGiamsucPosts, rubriques } from "./giamsuc";
@@ -18,7 +19,7 @@ export const metadata: Metadata = {
 
 export default async function GiamsucPage() {
   await loadPages();
-  const doc = loadDetail("projets-giamsuc");
+  const doc = await mustFiche("projects", "giamsuc");
   const hero = doc.page.sections.find((s) => s.name === "hero");
   const h1 = hero?.markdown.match(/^#\s+(.+)$/m)?.[1] ?? "GIAMSUC";
   const bgs = [...doc.page.markdown.matchAll(/<!--\s*bg:\s*(\S+)\s*-->/g)].map((m) => m[1]);

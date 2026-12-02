@@ -150,7 +150,7 @@ function toISO(d: unknown): string {
   return isNaN(date.getTime()) ? "1970-01-01T00:00:00Z" : date.toISOString();
 }
 
-function renderMarkdown(md: string): string {
+export function renderMarkdown(md: string): string {
   return postProcessHtml(marked.parse(md, { async: false }) as string);
 }
 

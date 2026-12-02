@@ -1,7 +1,7 @@
-import { makeContentCollection } from './makeContentCollection'
+import { makeFicheCollection } from './makeFicheCollection'
 
 /** Fiches des services du CIAPOL (LCE, CIPOMAR, SDGSP-VAE, SDIIC, UNIPOL…). */
-export const Services = makeContentCollection({
+export const Services = makeFicheCollection({
   slug: 'services',
   resource: 'services',
   labels: { singular: 'Service', plural: 'Services' },
@@ -9,6 +9,5 @@ export const Services = makeContentCollection({
     { name: 'acronym', type: 'text', label: 'Sigle' },
     { name: 'mission', type: 'textarea', label: 'Mission' },
     { name: 'cover', type: 'upload', relationTo: 'media', label: 'Bannière' },
-    { name: 'content', type: 'richText', label: 'Contenu' },
   ],
 })

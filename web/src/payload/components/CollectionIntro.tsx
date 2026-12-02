@@ -35,12 +35,12 @@ const INTROS: Record<string, IntroEntry> = {
   services: {
     eyebrow: 'Contenu du site',
     title: 'Fiches des services',
-    lead: 'Chaque service a sa fiche : sigle, mission, texte et bannière, repris de sa page publique. Le site affiche encore la page correspondante (rubrique Pages) : modifier la fiche ici ne change pas le site tant que la bascule n’est pas faite.',
+    lead: 'Chaque service a sa fiche : sigle, mission, texte et bannière. C’est elle que le site affiche sur /services/{adresse}/ : modifier son texte change la page publique.',
   },
   projects: {
     eyebrow: 'Contenu du site',
     title: 'Fiches des projets',
-    lead: 'Chaque projet a sa fiche : mission, texte et bannière, repris de sa page publique. Le site affiche encore la page correspondante (rubrique Pages) : modifier la fiche ici ne change pas le site tant que la bascule n’est pas faite.',
+    lead: 'Chaque projet a sa fiche : mission, texte et bannière. C’est elle que le site affiche sur /projets/{adresse}/ : modifier son texte change la page publique.',
   },
   submissions: {
     eyebrow: 'Terrain',

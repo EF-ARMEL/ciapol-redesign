@@ -1,9 +1,9 @@
 import ArticleCard from "@/components/ui/ArticleCard";
-import { getArticleMetas, loadPages } from "@/lib/content";
+import { getArticleMetas } from "@/lib/content";
+import { mustFiche } from "@/lib/fiches";
 import type { Metadata } from "next";
 import { DetailCta, DetailHero } from "@/components/detail/Detail";
 import Siblings from "@/components/detail/Siblings";
-import { loadDetail } from "@/components/detail/parse";
 import { NAV } from "@/lib/nav";
 import { projectSiblings } from "../projects";
 import "@/components/detail/detail.css";
@@ -18,8 +18,7 @@ export const metadata: Metadata = {
 /* Page officielle vide (bandeau seul, sous-titre recopié par erreur de la
    page RNO, non repris) : on le dit simplement et on oriente le lecteur. */
 export default async function UcpLacYakroPage() {
-  await loadPages();
-  const doc = loadDetail("projets-ucp-lac-yakro");
+  const doc = await mustFiche("projects", "ucp-lac-yakro");
   // Articles officiels consacrés aux lacs de Yamoussoukro (réhabilitation, suivi).
   const lakes = (await getArticleMetas()).filter((a) => /lacs?-de-yamoussoukro|13-lacs|treize-13-lacs/.test(a.slug));
   const label = NAV.flatMap((n) => n.children ?? []).find((c) => c.href === "/projets/ucp-lac-yakro/")?.label;

@@ -1,4 +1,4 @@
-import { loadPages } from "@/lib/content";
+import { getFiches, mustFiche } from "@/lib/fiches";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import UnitDetail, { altFor, type SectionRender } from "@/components/detail/UnitDetail";
@@ -12,7 +12,7 @@ import {
   cardsOf,
   groupBy,
   imagesIn,
-  loadDetail,
+
   nestedGroups,
   sectionOf,
   splitTitle,
@@ -26,15 +26,15 @@ type Slug = (typeof SLUGS)[number];
 
 export const dynamicParams = false;
 export async function generateStaticParams() {
-  await loadPages();
-  return SLUGS.map((slug) => ({ slug }));
+
+  return (await getFiches("services")).map((f) => ({ slug: f.slug }));
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
-  await loadPages();
+
   const { slug } = await params;
   if (!SLUGS.includes(slug as Slug)) return {};
-  const doc = loadDetail(`services-${slug}`);
+  const doc = await mustFiche("services", slug);
   return {
     title: `${doc.code} · ${doc.page.description ?? ""}`,
     description: `${doc.code}, ${doc.page.description}. Sous-direction du Centre Ivoirien Antipollution (CIAPOL).`,
@@ -141,10 +141,10 @@ const CONFIG: Record<Slug, { renders?: Record<string, SectionRender>; labels?: R
 };
 
 export default async function ServicePage({ params }: { params: Promise<{ slug: string }> }) {
-  await loadPages();
+
   const { slug } = await params;
   if (!SLUGS.includes(slug as Slug)) notFound();
-  const doc = loadDetail(`services-${slug}`);
+  const doc = await mustFiche("services", slug);
   const cfg = CONFIG[slug as Slug];
 
   /* Image de chaque carte « Autres services » : la bannière officielle portant
