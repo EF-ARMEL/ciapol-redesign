@@ -5,6 +5,11 @@ test.describe("menu mobile", () => {
 
   test("le tiroir ouvre une page puis se referme", async ({ page }) => {
     await page.goto("/");
+    // Le tiroir est un composant client : on attend l'hydratation (classe posée
+    // par le préchargeur) avant le premier clic, comme signaler.spec.ts.
+    await page.waitForFunction(() => document.documentElement.classList.contains("is-ready"), null, {
+      timeout: 20_000,
+    });
     await page.getByRole("button", { name: "Ouvrir le menu" }).click();
     const drawer = page.getByRole("dialog", { name: "Menu" });
     await expect(drawer).toBeVisible();
