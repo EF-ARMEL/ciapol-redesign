@@ -131,14 +131,36 @@
 }
 .acard__link:hover .acard__media::after { opacity: 0.3; }
 .acard__placeholder {
+  position: relative;
+  overflow: hidden;
   width: 100%;
   height: 100%;
   display: grid;
   place-items: center;
-  background: linear-gradient(150deg, var(--color-ciapol) 0%, var(--color-nuit) 100%);
-  color: color-mix(in srgb, #fff 18%, transparent);
-  font-size: 3rem;
+  background: linear-gradient(160deg, var(--color-ciapol) 0%, var(--color-nuit) 100%);
+  color: color-mix(in srgb, #fff 82%, transparent);
+  font-size: clamp(1.7rem, 1rem + 2vw, 2.6rem);
+  letter-spacing: 0.05em;
 }
+/* Article sans photo : les vagues de la maison remplacent l'image, la carte
+   reste dessinée (jamais un cadre cassé). */
+.acard__placeholder::before,
+.acard__placeholder::after {
+  content: "";
+  position: absolute;
+  left: -12%;
+  right: -12%;
+  bottom: -40%;
+  height: 72%;
+  border-radius: 48% 52% 0 0 / 100% 100% 0 0;
+  background: color-mix(in srgb, #fff 11%, transparent);
+}
+.acard__placeholder::after {
+  bottom: -30%;
+  border-radius: 56% 44% 0 0 / 100% 100% 0 0;
+  background: color-mix(in srgb, #fff 6%, transparent);
+}
+.acard__placeholder span { position: relative; }
 .acard__cat {
   position: absolute;
   left: 14px;

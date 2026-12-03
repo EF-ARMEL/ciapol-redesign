@@ -715,7 +715,7 @@
 
 /* UCP LAC YAKRO : le projet raconté par ses articles officiels. */
 .ucp__head { max-width: 62ch; margin-bottom: clamp(32px, 4vw, 56px); }
-.ucp__lead { margin-top: 18px; color: var(--color-ardoise); font-size: var(--text-lead); line-height: 1.55; }
+.ucp__lead { margin-top: 18px; color: var(--color-ardoise); font-size: var(--text-lead); font-weight: 500; line-height: 1.55; }
 .ucp__grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(20px, 2.6vw, 36px); }
 .ucp__grid > li:first-child { grid-column: span 2; grid-row: span 2; }
 @media (max-width: 1000px) { .ucp__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
