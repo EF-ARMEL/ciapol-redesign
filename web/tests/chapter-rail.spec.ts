@@ -1,0 +1,85 @@
+import { test, expect, type Page } from "./fixtures";
+
+/* Rail de chapitres des fiches : vertical, fixé au bord droit, il suit la
+   lecture sans jamais passer sous le texte et devient une file de pastilles
+   sur écran étroit. */
+const RAIL = ".dbody__bar";
+const LINK = ".toc--bar a";
+
+const railBox = async (page: Page) => {
+  const box = await page.locator(RAIL).boundingBox();
+  expect(box, "le rail doit être mesurable").not.toBeNull();
+  return box!;
+};
+
+const textRight = (page: Page) =>
+  page.evaluate(() => {
+    const blocks = [...document.querySelectorAll(".dbody__main p, .dbody__main h2, .dbody__main li")];
+    return Math.max(...blocks.map((b) => b.getBoundingClientRect().right));
+  });
+
+test.describe("rail de chapitres", () => {
+  test("il est vertical, visible et suit la lecture", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/services/cipomar/");
+    await expect(page.locator(RAIL)).toBeVisible();
+
+    const box = await railBox(page);
+
+    const links = page.locator(LINK);
+    const count = await links.count();
+    expect(count).toBeGreaterThan(1);
+    // Vertical : les chapitres s'empilent de haut en bas dans une même colonne.
+    const firstBox = (await links.first().boundingBox())!;
+    const lastBox = (await links.last().boundingBox())!;
+    expect(lastBox.y).toBeGreaterThan(firstBox.y + 10);
+    expect(Math.abs(lastBox.x - firstBox.x)).toBeLessThan(2);
+
+    // Fixé : il reste au même endroit après défilement.
+    const before = box.y;
+    await page.evaluate(() => window.scrollTo(0, 2400));
+    await expect.poll(() => railBox(page).then((b) => Math.abs(b.y - before))).toBeLessThan(2);
+
+    const last = links.nth(count - 1);
+    await last.click();
+    await expect(last).toHaveAttribute("aria-current", "location");
+
+    // Le premier chapitre redevient actif quand on remonte : c'est bien la
+    // lecture qui commande, pas le clic.
+    const first = links.first();
+    const name = await first.innerText();
+    await first.click();
+    await expect(page.locator(`${LINK}.is-active`)).toHaveText(name);
+    await expect(first).toHaveAttribute("aria-current", "location");
+  });
+
+  for (const width of [1440, 1200]) {
+    test(`aucun chevauchement du texte en ${width} px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto("/services/cipomar/");
+      const box = await railBox(page);
+      const right = await textRight(page);
+      expect(right).toBeLessThanOrEqual(box.x);
+    });
+  }
+
+  test("aucun chevauchement et pastilles de 24 px sur téléphone", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/services/cipomar/");
+    const box = await railBox(page);
+    const right = await textRight(page);
+    expect(right).toBeLessThanOrEqual(box.x);
+
+    const links = page.locator(LINK);
+    const count = await links.count();
+    expect(count).toBeGreaterThan(1);
+    for (let i = 0; i < count; i++) {
+      const dot = await links.nth(i).boundingBox();
+      expect(dot).not.toBeNull();
+      expect(dot!.width).toBeGreaterThanOrEqual(24);
+      expect(dot!.height).toBeGreaterThanOrEqual(24);
+    }
+    // Les libellés sont masqués, mais le nom accessible reste lisible.
+    await expect(links.first()).toHaveAccessibleName(/\S+/);
+  });
+});
