@@ -2,7 +2,7 @@
 # Le code est compilé ici, sans base de données ; les pages sont générées au démarrage
 # du conteneur, quand PostgreSQL est disponible (docker/start.mjs).
 
-FROM node:22-bookworm-slim AS base
+FROM node:22.18.0-bookworm-slim@sha256:752ea8a2f758c34002a0461bd9f1cee4f9a3c36d48494586f60ffce1fc708e0e AS base
 WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
 
