@@ -30,7 +30,9 @@ test.describe("page UCP LAC YAKRO", () => {
     expect(count).toBeGreaterThan(0);
     for (let i = 0; i < count; i++) {
       const cell = media.nth(i);
-      await cell.scrollIntoViewIfNeeded();
+      // Les cartes ont un léger parallaxe : on centre la carte sans attendre
+      // une stabilité que l'animation ne donne pas, puis on laisse charger.
+      await cell.evaluate((el) => el.scrollIntoView({ block: "center" }));
       const img = cell.locator("img");
       if ((await img.count()) > 0) {
         await expect
