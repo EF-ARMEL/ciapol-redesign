@@ -66,7 +66,8 @@ export default function Toc({ items, label = "Sur cette page" }: { items: TocIte
         const start = first.getBoundingClientRect().top + window.scrollY - window.innerHeight * 0.4;
         const end = last.getBoundingClientRect().bottom + window.scrollY - window.innerHeight * 0.6;
         const p = Math.min(1, Math.max(0, (window.scrollY - start) / Math.max(1, end - start)));
-        if (level.current) level.current.style.transform = `scaleX(${p})`;
+        // Le niveau d'eau est vertical (rail de chapitres) : il descend avec la lecture.
+        if (level.current) level.current.style.transform = `scaleY(${p})`;
       });
     };
     onScroll();
