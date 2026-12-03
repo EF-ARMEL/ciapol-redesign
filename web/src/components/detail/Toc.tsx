@@ -17,9 +17,36 @@ function readLine(goingDown = false) {
   return hdr + (bar ? bar.getBoundingClientRect().height + 8 : 0) + 24;
 }
 
+/* Ancre demandée avant l'hydratation : le navigateur y saute aussitôt, puis le
+   routeur de Next réécrit l'historique à l'hydratation (état du routeur) et
+   peut effacer le chapitre. On retient l'ancre à l'évaluation du module, puis
+   on la réaffirme au montage si elle a été perdue. */
+const entry =
+  typeof window === "undefined" ? null : { path: window.location.pathname, hash: window.location.hash };
+
 export default function Toc({ items, label = "Sur cette page" }: { items: TocItem[]; label?: string }) {
   const [active, setActive] = useState(items[0]?.id);
   const level = useRef<HTMLSpanElement>(null);
+  const hashLock = useRef<number | undefined>(undefined);
+
+  // Réaffirme le chapitre après la réécriture d'historique du routeur.
+  const holdHash = (id: string) => {
+    const lock = () => {
+      if (window.location.hash !== `#${id}`) history.replaceState(null, "", `#${id}`);
+    };
+    lock();
+    window.clearTimeout(hashLock.current);
+    hashLock.current = window.setTimeout(lock, 800);
+  };
+
+  useEffect(() => {
+    const hash = entry?.hash;
+    if (!hash || entry?.path !== window.location.pathname) return;
+    const id = hash.slice(1);
+    if (!items.some((i) => i.id === id)) return;
+    // La réécriture du routeur passe avant les effets de montage.
+    if (window.location.hash !== hash) history.replaceState(null, "", hash);
+  }, [items]);
 
   useEffect(() => {
     const els = items.map((i) => document.getElementById(i.id)).filter((e): e is HTMLElement => !!e);
@@ -47,6 +74,7 @@ export default function Toc({ items, label = "Sur cette page" }: { items: TocIte
     return () => {
       window.removeEventListener("scroll", onScroll);
       cancelAnimationFrame(raf);
+      window.clearTimeout(hashLock.current);
     };
   }, [items]);
 
@@ -73,7 +101,7 @@ export default function Toc({ items, label = "Sur cette page" }: { items: TocIte
         });
       glide(2, 1.2);
     } else window.scrollTo({ top: target() });
-    history.replaceState(null, "", `#${id}`);
+    holdHash(id);
     const h = el.querySelector<HTMLElement>("h2, h3");
     if (h) {
       h.setAttribute("tabindex", "-1");
