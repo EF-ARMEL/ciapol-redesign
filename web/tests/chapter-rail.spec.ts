@@ -1,4 +1,5 @@
-import { test, expect, type Page } from "./fixtures";
+import type { Page } from "@playwright/test";
+import { test, expect } from "./fixtures";
 
 /* Rail de chapitres des fiches : vertical, fixé au bord droit, il suit la
    lecture sans jamais passer sous le texte et devient une file de pastilles
