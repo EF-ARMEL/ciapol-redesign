@@ -1,13 +1,13 @@
-﻿# Site CIAPOL complet : base PostgreSQL + site (Next.js et administration Payload).
+# Site CIAPOL complet : base PostgreSQL + site (Next.js et administration Payload).
 #
-# Lancer tout le site (machine neuve ou hÃ©bergement) :
-#   1. copier .env.docker.example en .env et y mettre un PAYLOAD_SECRET long et alÃ©atoire ;
+# Lancer tout le site (machine neuve ou hébergement) :
+#   1. copier .env.docker.example en .env et y mettre un PAYLOAD_SECRET long et aléatoire ;
 #   2. docker compose up -d --build
-#   3. ouvrir http://localhost:3000 ; crÃ©er le compte administrateur sur /admin.
-# Au premier dÃ©marrage, la base est remplie avec le contenu livrÃ© (docker/seed) et les
-# images sont prÃ©parÃ©es : compter quelques minutes. Les suivants prennent environ une minute.
+#   3. ouvrir http://localhost:3000 ; créer le compte administrateur sur /admin.
+# Au premier démarrage, la base est remplie avec le contenu livré (docker/seed) et les
+# images sont préparées : compter quelques minutes. Les suivants prennent environ une minute.
 #
-# DÃ©veloppement : seule la base est utile (npm run db:up), le site tourne avec npm run dev.
+# Développement : seule la base est utile (npm run db:up), le site tourne avec npm run dev.
 services:
   postgres:
     image: postgres:17-alpine@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73
@@ -18,11 +18,11 @@ services:
       POSTGRES_USER: ciapol
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ciapol_local}
     ports:
-      # AccÃ¨s depuis le poste uniquement (dÃ©veloppement) ; le site passe par le rÃ©seau interne.
+      # Accès depuis le poste uniquement (développement) ; le site passe par le réseau interne.
       - '127.0.0.1:5433:5432'
     volumes:
       - ciapol-pgdata:/var/lib/postgresql/data
-      # Contenu de dÃ©part, chargÃ© seulement quand la base est vide (premier dÃ©marrage).
+      # Contenu de départ, chargé seulement quand la base est vide (premier démarrage).
       - ./docker/seed/ciapol.sql.gz:/docker-entrypoint-initdb.d/ciapol.sql.gz:ro
     healthcheck:
       test: ['CMD-SHELL', 'pg_isready -U ciapol -d ciapol']
@@ -39,7 +39,7 @@ services:
         condition: service_healthy
     environment:
       DATABASE_URI: postgres://ciapol:${POSTGRES_PASSWORD:-ciapol_local}@postgres:5432/ciapol
-      # Obligatoire (vÃ©rifiÃ© au dÃ©marrage du site) : Ã  mettre dans web/.env.
+      # Obligatoire (vérifié au démarrage du site) : à mettre dans web/.env.
       PAYLOAD_SECRET: ${PAYLOAD_SECRET:-}
       # Notification des formulaires : facultative (voir .env.docker.example).
       SMTP_HOST: ${SMTP_HOST:-}
@@ -52,10 +52,9 @@ services:
     ports:
       - '${SITE_PORT:-3000}:3000'
     volumes:
-      # Images tÃ©lÃ©versÃ©es dans l'administration : conservÃ©es entre deux redÃ©marrages.
+      # Images téléversées dans l'administration : conservées entre deux redémarrages.
       - ciapol-media:/data/media
 
 volumes:
   ciapol-pgdata:
   ciapol-media:
-
