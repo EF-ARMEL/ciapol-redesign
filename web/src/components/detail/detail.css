@@ -644,7 +644,10 @@
   border: 0;
   box-shadow: none;
   pointer-events: none;
+  transition: opacity 0.35s var(--ease-out-expo), visibility 0.35s;
 }
+/* Fiche terminée (carrousel, appel, pied de page) : le rail des chapitres s'efface. */
+.dbody__bar.is-out { opacity: 0; visibility: hidden; }
 .dbody__bar .shell { width: auto; margin: 0; padding: 0; }
 .toc--bar { pointer-events: auto; }
 .toc--bar .toc__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }

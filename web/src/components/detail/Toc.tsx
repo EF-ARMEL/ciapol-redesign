@@ -68,6 +68,13 @@ export default function Toc({ items, label = "Sur cette page" }: { items: TocIte
         const p = Math.min(1, Math.max(0, (window.scrollY - start) / Math.max(1, end - start)));
         // Le niveau d'eau est vertical (rail de chapitres) : il descend avec la lecture.
         if (level.current) level.current.style.transform = `scaleY(${p})`;
+        // Le rail est fixé au milieu de la fenêtre : il appartient aux chapitres,
+        // donc il s'efface dès que la fiche se termine. Sinon il restait collé
+        // par-dessus le carrousel, l'appel à l'action et le pied de page.
+        const bar = document.querySelector<HTMLElement>(".dbody__bar");
+        const body = document.querySelector<HTMLElement>(".dbody");
+        if (bar && body)
+          bar.classList.toggle("is-out", body.getBoundingClientRect().bottom < window.innerHeight / 2);
       });
     };
     onScroll();

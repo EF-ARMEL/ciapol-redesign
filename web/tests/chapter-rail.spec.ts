@@ -83,4 +83,16 @@ test.describe("rail de chapitres", () => {
     // Les libellés sont masqués, mais le nom accessible reste lisible.
     await expect(links.first()).toHaveAccessibleName(/\S+/);
   });
+
+  test("il s'efface à la fin de la fiche, avant le pied de page", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/services/cipomar/");
+    // Bas de page réel : la touche Fin (Lenis reprend un window.scrollTo, et la
+    // molette n'existe pas sur WebKit mobile).
+    await page.keyboard.press("End");
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+    // Le rail ne doit plus flotter par-dessus le carrousel, l'appel et le footer.
+    await expect(page.locator(RAIL)).toBeHidden();
+    await expect(page.locator("footer")).toBeVisible();
+  });
 });
