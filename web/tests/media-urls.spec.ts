@@ -22,9 +22,12 @@ test("les photos des autres projets se chargent sans redirection", async ({ page
 
   await expect
     .poll(() =>
-      page
-        .locator(".sibs__item img")
-        .evaluateAll((imgs) => imgs.every((img) => img.complete && img.naturalWidth > 0)),
+      page.locator(".sibs__item img").evaluateAll((imgs) =>
+        imgs.every((img) => {
+          const image = img as HTMLImageElement;
+          return image.complete && image.naturalWidth > 0;
+        }),
+      ),
     )
     .toBe(true);
   expect(redirected).toEqual([]);

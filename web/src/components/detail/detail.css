@@ -380,7 +380,9 @@
 .procs__card { padding: clamp(24px, 3.4vw, 48px); border-radius: var(--radius-card); background: var(--color-blanc); }
 .procs__card:nth-child(2) { background: var(--color-nuit); color: var(--color-ciapol-100); }
 .procs__card:nth-child(2) .procs__title { color: #fff; }
-.procs__card:nth-child(2) .rows__item { color: #fff; }
+/* Carte sombre : les listes sont devenues des tuiles blanches, leur texte doit
+   donc rester foncé (il était blanc sur blanc, donc invisible). */
+.procs__card:nth-child(2) .rows__item { color: var(--color-encre); }
 .procs__card:nth-child(2) .rows__item::before { background: var(--color-ciapol-300); }
 .procs__card:nth-child(2) .prose-ciapol { color: var(--color-ciapol-100); }
 .procs__title { font-size: var(--text-h3); color: var(--color-nuit); }
