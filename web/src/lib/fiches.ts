@@ -3,6 +3,7 @@ import { cache } from "react";
 import { getPayload } from "payload";
 import payloadConfig from "@payload-config";
 import { joinPage } from "./page-sections";
+import { mediaSrc } from "./media";
 import { buildDetail, type DetailDoc, type DetailSource } from "@/components/detail/parse";
 
 /* Les pages /services/{slug}/ et /projets/{slug}/ lisent leur fiche (collections
@@ -73,7 +74,7 @@ export const getFiches = cache(async (collection: FicheKind): Promise<Fiche[]> =
         title: row.title ? String(row.title) : row.slug,
         acronym: row.acronym ? String(row.acronym) : undefined,
         mission: row.mission ? String(row.mission) : undefined,
-        cover: row.cover && typeof row.cover === "object" && row.cover.url ? row.cover.url : undefined,
+        cover: row.cover && typeof row.cover === "object" ? mediaSrc(row.cover.url) : undefined,
         markdown: joinPage({ intro: "", sections }),
         sections,
       };

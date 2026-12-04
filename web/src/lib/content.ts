@@ -4,6 +4,7 @@ import path from "node:path";
 import matter from "gray-matter";
 import { marked } from "marked";
 import { cache } from "react";
+import { mediaSrc } from "./media";
 import { getPayload } from "payload";
 import payloadConfig from "@payload-config";
 import { splitPage, joinPage } from "./page-sections";
@@ -188,7 +189,10 @@ type ArticleRow = {
   content?: SerializedEditorState | null;
 };
 
-const mediaUrl = (m: unknown) => (m && typeof m === "object" && (m as MediaDoc).url ? String((m as MediaDoc).url) : undefined);
+const mediaUrl = (m: unknown) =>
+  m && typeof m === "object" && (m as MediaDoc).url
+    ? mediaSrc(String((m as MediaDoc).url))
+    : undefined;
 
 /* Images du texte : même balisage que l'ancien Markdown (<p><img></p>), avec
    l'adresse d'origine du média, pour que le gabarit les reconnaisse (galerie). */
