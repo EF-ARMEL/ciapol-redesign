@@ -23,5 +23,16 @@ export function prepareBody(html: string, images: string[], cover?: string) {
   const gallery = (canMove ? [...moved, ...notInBody] : notInBody).filter(
     (s, i, a) => a.indexOf(s) === i && s !== cover,
   );
-  return { html: canMove ? stripped : html, gallery };
+
+  /* La couverture est déjà affichée en tête de l'article : une image du corps
+     identique à la couverture est retirée, sinon elle apparaît deux fois (cas
+     des articles qui n'ont qu'une image, l'affiche). */
+  const withoutCover = (source: string) =>
+    cover
+      ? source.replace(IMG_ONLY_P, (whole, inner: string) => {
+          const srcs = [...inner.matchAll(SRC)].map((m) => m[1]);
+          return srcs.length && srcs.every((s) => s === cover) ? "" : whole;
+        })
+      : source;
+  return { html: withoutCover(canMove ? stripped : html), gallery };
 }
