@@ -657,6 +657,9 @@
 .toc--bar .toc__rail { top: 0; bottom: 0; width: 2px; background: color-mix(in srgb, var(--color-ciapol) 18%, transparent); }
 .toc--bar .toc__level { transform-origin: top; background: var(--color-ciapol); }
 .toc--bar ol { flex-direction: column; gap: 2px; padding: 0; align-items: flex-start; }
+/* Toutes les étiquettes ont la même graisse : le chapitre actif change de
+   couleur et de fond, pas de largeur (le rail ne se décalait plus à chaque
+   changement de chapitre). */
 .toc--bar a {
   min-height: 32px;
   padding: 0 12px;
@@ -664,6 +667,7 @@
   white-space: nowrap;
   gap: 8px;
   font-size: 0.84rem;
+  font-weight: 600;
   color: var(--color-ardoise);
   background: color-mix(in srgb, var(--color-papier) 84%, transparent);
   -webkit-backdrop-filter: blur(6px);
@@ -674,6 +678,18 @@
 /* Le rail occupe une gouttière à droite : le texte ne passe plus dessous. */
 @media (min-width: 1101px) {
   .dbody__main { padding-right: clamp(150px, 13vw, 200px); }
+
+  /* Les étiquettes restent dans la gouttière : un titre de chapitre long
+     passe à la ligne au lieu de recouvrir le contenu. Le rail est aligné à
+     droite, donc ses bords ne bougent pas d'un chapitre à l'autre. */
+  .toc--bar ol { align-items: flex-end; }
+  .toc--bar a {
+    max-width: clamp(128px, 11vw, 180px);
+    white-space: normal;
+    text-align: left;
+    line-height: 1.25;
+    padding: 6px 12px;
+  }
 }
 @media (max-width: 1100px) {
   .dbody__main { padding-right: 30px; }
