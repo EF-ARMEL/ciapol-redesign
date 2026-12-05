@@ -42,11 +42,18 @@
 }
 
 /* Grille des vidéos d'articles : 3 colonnes décalées. */
+/* Les cartes se centrent quand la dernière rangée est incomplète (5 vidéos
+   pour 3 colonnes) : plus de grand trou vide à droite. */
 .vid-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: clamp(40px, 5vw, 72px) clamp(20px, 2.4vw, 36px);
-  align-items: start;
+  align-items: flex-start;
+}
+.vid-grid > li {
+  flex: 0 0 calc((100% - 2 * clamp(20px, 2.4vw, 36px)) / 3);
+  max-width: calc((100% - 2 * clamp(20px, 2.4vw, 36px)) / 3);
 }
 .vid-card--offset { padding-top: clamp(32px, 5vw, 80px); }
 .vid-card__body { display: flex; flex-direction: column; gap: 10px; margin-top: 18px; }
@@ -58,11 +65,14 @@
 }
 .vid-card__title a:hover span, .vid-card__title a:focus-visible span { background-size: 100% 2px; }
 @media (max-width: 1024px) {
-  .vid-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .vid-grid > li {
+    flex-basis: calc((100% - clamp(20px, 2.4vw, 36px)) / 2);
+    max-width: calc((100% - clamp(20px, 2.4vw, 36px)) / 2);
+  }
   .vid-card--offset { padding-top: 0; }
 }
 @media (max-width: 600px) {
-  .vid-grid { grid-template-columns: minmax(0, 1fr); }
+  .vid-grid > li { flex-basis: 100%; max-width: 100%; }
 }
 
 /* Vidéo hors YouTube : simple lien sortant sur la vignette. */
