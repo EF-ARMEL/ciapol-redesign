@@ -218,6 +218,10 @@ function richTextToHtml(data: SerializedEditorState | null | undefined): string 
 }
 
 function toMeta(row: ArticleRow): ArticleMeta {
+  // Sans couverture choisie dans l'administration, la première photo de
+  // l'article sert de vignette : la carte n'affiche plus une tuile « CIAPOL »
+  // qui ressemble à une image qui ne charge pas.
+  const coverMedia = row.cover ?? (row.images ?? [])[0];
   return {
     slug: row.slug,
     title: row.title || "Sans titre",
@@ -228,8 +232,8 @@ function toMeta(row: ArticleRow): ArticleMeta {
     categories: row.categories?.length ? row.categories : ["Non classé"],
     tags: row.tags ?? [],
     excerpt: row.excerpt ?? "",
-    cover: mediaUrl(row.cover),
-    coverRatio: ratioOf(row.cover),
+    cover: mediaUrl(coverMedia),
+    coverRatio: ratioOf(coverMedia),
     images: (row.images ?? []).map(mediaUrl).filter((u): u is string => Boolean(u)),
     videos: (row.videos ?? []).map((v) => v.url).filter(Boolean),
     documents: (row.documents ?? []).map((d) => ({ label: d.label, url: d.url })),
