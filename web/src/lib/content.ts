@@ -164,6 +164,11 @@ function postProcessHtml(input: string): string {
   html = html.replace(/<a href="(https?:\/\/[^"]+)"/g, '<a href="$1" target="_blank" rel="noopener noreferrer"');
   // Images : chargement différé.
   html = html.replace(/<img /g, '<img loading="lazy" decoding="async" ');
+  // Reste du blog WordPress : « Étiquettes:[LIBELLÉ](https://ciapol.ci/tag/…) »
+  // collé à la fin du texte. Les étiquettes sont déjà dans le champ « tags »
+  // de l'administration : on retire la ligne, pour qu'aucun lien du texte ne
+  // renvoie sur l'ancien site.
+  html = html.replace(/<p>\s*Étiquettes?\s*:[\s\S]*?<\/p>/gi, "");
   return html;
 }
 
