@@ -15,8 +15,11 @@ RUN npm ci --no-audit --no-fund
 FROM base AS build
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
+# Compilation avec webpack (et non Turbopack) : elle tient dans la mémoire
+# limitée de la machine de build (2 Go sous WSL ici), à résultat identique.
 RUN DATABASE_URI=postgres://build:build@127.0.0.1:1/build PAYLOAD_SECRET=build \
-    node node_modules/next/dist/bin/next build --experimental-build-mode=compile
+    NODE_OPTIONS=--max-old-space-size=1400 \
+    node node_modules/next/dist/bin/next build --webpack --experimental-build-mode=compile
 
 FROM base AS run
 ENV NODE_ENV=production \

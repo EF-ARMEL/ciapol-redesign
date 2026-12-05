@@ -7,6 +7,7 @@
  * Écrit en Node (et non en shell) pour ne pas dépendre des fins de ligne Windows.
  */
 import { spawnSync, spawn } from 'node:child_process'
+import fs from 'node:fs'
 
 const run = (cmd, args) => {
   const r = spawnSync(cmd, args, { stdio: 'inherit' })
@@ -23,7 +24,27 @@ if (!process.env.PAYLOAD_SECRET || process.env.PAYLOAD_SECRET.length < 32) {
 
 run('node', ['docker/seed-media.mjs'])
 console.log('Génération des pages du site (environ une minute)…')
-run('node', ['node_modules/next/dist/bin/next', 'build', '--experimental-build-mode=generate'])
+// Next 16 renomme « .next/server/proxy.js » en « middleware.js » après la
+// génération des pages. L'image contient déjà « middleware.js » (compilé) et donc
+// plus de « proxy.js » : on rétablit la source du renommage, sans quoi la
+// génération se termine en erreur (ENOENT).
+const serverDir = '.next/server'
+if (fs.existsSync(serverDir)) {
+  for (const name of fs.readdirSync(serverDir)) {
+    if (!name.startsWith('middleware')) continue
+    const target = `${serverDir}/${name.replace(/^middleware/, 'proxy')}`
+    if (!fs.existsSync(target)) fs.copyFileSync(`${serverDir}/${name}`, target)
+  }
+}
+
+// Même outil de compilation que l'image (webpack, peu gourmand en mémoire) :
+// mélanger webpack (image) et Turbopack (ici) produisait des pages en erreur.
+run('node', [
+  'node_modules/next/dist/bin/next',
+  'build',
+  '--webpack',
+  '--experimental-build-mode=generate',
+])
 
 const server = spawn('node', ['node_modules/next/dist/bin/next', 'start', '-p', process.env.PORT || '3000'], {
   stdio: 'inherit',
