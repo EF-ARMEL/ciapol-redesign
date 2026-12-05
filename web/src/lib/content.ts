@@ -174,6 +174,7 @@ function postProcessHtml(input: string): string {
 
 type MediaDoc = { url?: string | null; alt?: string | null; mimeType?: string | null; filename?: string | null; width?: number | null; height?: number | null };
 type ArticleRow = {
+  id?: number;
   slug: string;
   title: string;
   publishedDate?: string | null;
@@ -253,6 +254,13 @@ async function cms() {
   return getPayload({ config: await payloadConfig });
 }
 
+/* Première image du texte enrichi : elle sert de vignette aux actualités qui
+   n'ont ni couverture ni galerie, pour qu'aucune carte n'affiche une tuile
+   vide à la place d'une photo. */
+function firstUpload(html: string): string | undefined {
+  return html.match(/<img[^>]+src="([^"]+)"/)?.[1];
+}
+
 /** Toutes les actualités publiées, sans leur texte (listes, accueil, filtres). */
 export const getArticleMetas = cache(async (): Promise<ArticleMeta[]> => {
   const payload = await cms();
@@ -269,7 +277,29 @@ export const getArticleMetas = cache(async (): Promise<ArticleMeta[]> => {
     overrideAccess: true,
     draft: false,
   });
-  return (docs as unknown as ArticleRow[]).map(toMeta);
+  const rows = docs as unknown as ArticleRow[];
+  const metas = rows.map(toMeta);
+
+  // Quelques actualités n'ont pas de couverture ni de galerie : leur photo est
+  // dans le texte. On ne relit le texte que pour celles-là (jamais les 130).
+  const bare = rows.filter((r) => !mediaUrl(r.cover) && !(r.images ?? []).length && r.id);
+  if (bare.length) {
+    const { docs: withText } = await payload.find({
+      collection: "articles",
+      where: { id: { in: bare.map((r) => r.id as number) } },
+      pagination: false,
+      depth: 1,
+      select: { content: true },
+      overrideAccess: true,
+      draft: false,
+    });
+    for (const row of withText as unknown as ArticleRow[]) {
+      const url = firstUpload(richTextToHtml(row.content));
+      const meta = metas.find((m) => m.slug === row.slug);
+      if (url && meta) meta.cover = url;
+    }
+  }
+  return metas;
 });
 
 /** Une actualité publiée avec son texte en HTML. */
