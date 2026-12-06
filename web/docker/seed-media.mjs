@@ -1,8 +1,9 @@
 /**
- * Premier démarrage : remplit le dossier des images du CMS (MEDIA_DIR) à partir de
+ * À chaque démarrage : complète le dossier des images du CMS (MEDIA_DIR) à partir de
  * docker/seed/media-manifest.json : copie de l'original (public/ ou media-extra/)
  * puis calcul des versions réduites aux dimensions enregistrées en base.
- * Ne fait rien si le dossier a déjà été rempli (fichier témoin .seeded).
+ * Les fichiers déjà présents sont ignorés : une image ajoutée au manifeste après
+ * le premier démarrage est donc reprise au démarrage suivant (et non plus jamais).
  */
 import fs from 'node:fs'
 import path from 'node:path'
@@ -13,10 +14,10 @@ const marker = path.join(dir, '.seeded')
 const manifestFile = 'docker/seed/media-manifest.json'
 
 fs.mkdirSync(dir, { recursive: true })
-if (fs.existsSync(marker) || !fs.existsSync(manifestFile)) process.exit(0)
+if (!fs.existsSync(manifestFile)) process.exit(0)
 
 const manifest = JSON.parse(fs.readFileSync(manifestFile, 'utf8'))
-console.log(`Images du CMS : préparation de ${manifest.length} fichiers (premier démarrage seulement)…`)
+console.log(`Images du CMS : vérification de ${manifest.length} fichiers…`)
 
 let done = 0
 for (const item of manifest) {
