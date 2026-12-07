@@ -142,7 +142,7 @@
   background: var(--color-ciapol-50);
 }
 .know--img { grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr); grid-template-rows: 1fr; align-items: stretch; }
-@media (min-width: 901px) { .know--img .know__media { position: sticky; top: calc(var(--header-h, 76px) + 16px); max-height: min(72vh, 600px); } }
+@media (min-width: 901px) { .know--img .know__media { position: sticky; top: calc(var(--header-h, 76px) + 16px); } }
 .know__kicker { font-size: 1rem; }
 .know__body { margin-top: 22px; color: var(--color-encre); font-size: 1.1rem; line-height: 1.75; }
 .know__body > * + * { margin-top: 1.1em; }
