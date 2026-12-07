@@ -4,41 +4,25 @@ import Link from "next/link";
 import { useEffect } from "react";
 import "./not-found.css";
 
-const RELOAD_KEY = "ciapol:erreur-rechargement";
-const RELOAD_COOLDOWN_MS = 10_000;
+const CLE = "ciapol:erreur-rechargement";
+const ECHEANCE_MS = 10_000;
 
-/* Échecs transitoires : chunk JS de l'ancienne version après un redémarrage du
-   site, ou serveur momentanément injoignable. Ces cas se règlent par un simple
-   rechargement, sans intervention de l'internaute. */
-const isTransientFailure = (error: Error) =>
-  /ChunkLoadError|Loading chunk|dynamically imported module|Importing a module script failed|Failed to fetch|NetworkError|Load failed/i.test(
-    `${error.name ?? ""} ${error.message ?? ""}`,
-  );
+/* Échec passager : chunk JS de l'ancienne version, serveur momentanément
+   injoignable. Un rechargement suffit, sans intervention de l'internaute. */
+const PASSAGER = /ChunkLoadError|Loading chunk|dynamically imported module|Importing a module script failed|Failed to fetch|NetworkError|Load failed/i;
 
 /* Erreur inattendue dans une page du site public. Même habillage que la 404,
    avec un bouton pour retenter le rendu (reset) et un retour à l'accueil. */
 export default function SiteError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   useEffect(() => {
-    if (!isTransientFailure(error)) return;
+    if (!PASSAGER.test(`${error.name ?? ""} ${error.message ?? ""}`)) return;
 
-    // Un seul rechargement automatique par tranche de dix secondes : si le
-    // serveur est réellement en panne, l'écran reste affiché au lieu de
-    // recharger en boucle.
-    let lastAttempt = 0;
-    try {
-      lastAttempt = Number(window.sessionStorage.getItem(RELOAD_KEY) ?? 0);
-    } catch {
-      // sessionStorage indisponible (navigation privée stricte) : on recharge.
-    }
+    // Une seule tentative par tranche de dix secondes : si la panne est réelle,
+    // l'écran reste affiché au lieu de recharger en boucle.
+    const derniere = Number(sessionStorage.getItem(CLE) ?? 0);
+    if (Date.now() - derniere < ECHEANCE_MS) return;
 
-    if (Number.isFinite(lastAttempt) && Date.now() - lastAttempt < RELOAD_COOLDOWN_MS) return;
-
-    try {
-      window.sessionStorage.setItem(RELOAD_KEY, String(Date.now()));
-    } catch {
-      // Idem : sans stockage, le rechargement reste la bonne réponse.
-    }
-
+    sessionStorage.setItem(CLE, String(Date.now()));
     window.location.reload();
   }, [error]);
 
