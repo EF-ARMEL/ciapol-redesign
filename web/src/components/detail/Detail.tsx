@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+﻿import type { ReactNode } from "react";
 import PageHero from "@/components/ui/PageHero";
 import Button from "@/components/ui/Button";
 import Breadcrumb, { type Crumb } from "@/components/ui/Breadcrumb";
@@ -96,17 +96,16 @@ export function DetailHero({
 /* Corps de page : barre de chapitres collée sous l'en-tête (elle suit la
    lecture et se remplit comme un niveau d'eau), contenu sur toute la largeur. */
 export function DetailBody({ toc, children, tocLabel }: { toc: TocItem[]; children: ReactNode; tocLabel?: string }) {
+  const hasToc = toc.length >= 2;
   return (
-    <div className={`surface dbody ${toc.length < 2 ? "dbody--solo" : ""}`}>
-      {toc.length >= 2 ? (
-        <div className="dbody__bar">
-          <div className="shell">
-            <Toc items={toc} label={tocLabel ?? "Chapitres"} />
-          </div>
-        </div>
-      ) : null}
-      <div className="shell dbody__grid">
+    <div className={`surface dbody ${!hasToc ? "dbody--solo" : ""}`}>
+      <div className={`shell dbody__grid ${hasToc ? "dbody__grid--toc" : ""}`}>
         <div className="dbody__main">{children}</div>
+        {hasToc ? (
+          <aside className="dbody__bar" aria-label="Chapitres">
+            <Toc items={toc} label={tocLabel ?? "Chapitres"} />
+          </aside>
+        ) : null}
       </div>
     </div>
   );
@@ -184,9 +183,9 @@ export function KnowPanel({ id, title = "Bon à savoir", children, image, media 
       {media ? (
         <div className="know__custom">{media}</div>
       ) : image ? (
-        <ImageReveal className="know__media" from="bottom">
+        <div className="know__media">
           <img src={image.src} alt={image.alt} loading="lazy" decoding="async" />
-        </ImageReveal>
+        </div>
       ) : null}
     </section>
   );

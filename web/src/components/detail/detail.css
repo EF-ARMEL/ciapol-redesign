@@ -9,6 +9,18 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
 }
+
+/* Avec sommaire : grille principale + goutiere rail a droite */
+@media (min-width: 1101px) {
+  .dbody__grid--toc {
+    grid-template-columns: minmax(0, 1fr) clamp(140px, 13vw, 190px);
+    gap: 0 clamp(24px, 2vw, 40px);
+    align-items: start;
+  }
+}
+@media (max-width: 1100px) {
+  .dbody__grid--toc .dbody__main { padding-right: 24px; }
+}
 .dbody__main { min-width: 0; display: flex; flex-direction: column; gap: clamp(88px, 11vw, 168px); }
 
 .toc__label { font-weight: 600; color: var(--color-encre); font-size: 0.95rem; margin-bottom: 16px; }
@@ -633,18 +645,15 @@
    de haut en bas Ã  la lecture. */
 .dbody__bar {
   position: sticky;
-  right: auto;
   top: calc(var(--hdr-bottom, 76px) + 16px);
-  transform: none;
+  align-self: start;
   z-index: 2;
-  align-self: flex-start;
   background: none;
   border: 0;
   box-shadow: none;
   pointer-events: none;
   transition: opacity 0.35s var(--ease-out-expo), visibility 0.35s;
 }
-/* Fiche terminÃ©e (carrousel, appel, pied de page) : le rail des chapitres s'efface. */
 .dbody__bar.is-out { opacity: 0; visibility: hidden; }
 .dbody__bar .shell { width: auto; margin: 0; padding: 0; }
 .toc--bar { pointer-events: auto; }
@@ -671,14 +680,9 @@
 }
 .toc--bar a.is-active { background: var(--color-ciapol); color: #fff; }
 .toc--bar a:not(.is-active):hover { background: var(--color-ciapol-50); color: var(--color-ciapol); }
-/* Le rail occupe une gouttiÃ¨re Ã  droite : le texte ne passe plus dessous. */
+/* Rail dans sa colonne : les etiquettes s'alignent a gauche dans la goutiere */
 @media (min-width: 1101px) {
-  .dbody__main { padding-right: clamp(150px, 13vw, 200px); }
-
-  /* Les Ã©tiquettes restent dans la gouttiÃ¨re : un titre de chapitre long
-     passe Ã  la ligne au lieu de recouvrir le contenu. Le rail est alignÃ© Ã 
-     droite, donc ses bords ne bougent pas d'un chapitre Ã  l'autre. */
-  .toc--bar ol { align-items: flex-end; }
+  .toc--bar ol { align-items: flex-start; }
   .toc--bar a {
     max-width: clamp(128px, 11vw, 180px);
     white-space: normal;
@@ -687,12 +691,16 @@
     padding: 6px 12px;
   }
 }
+/* Ecrans etroits : le rail se fixe a droite en pastilles */
 @media (max-width: 1100px) {
-  .dbody__main { padding-right: 30px; }
+  .dbody__bar {
+    position: fixed;
+    right: 4px;
+    top: calc(var(--hdr-bottom, 76px) + 16px);
+    z-index: 10;
+  }
 }
-/* Ã‰crans Ã©troits : le rail devient une file de pastilles, sans texte. */
 @media (max-width: 1100px) {
-  .dbody__bar { right: 4px; }
   .toc--bar .toc__track { padding-left: 0; }
   .toc--bar .toc__rail { display: none; }
   .toc--bar ol { align-items: center; gap: 0; }
