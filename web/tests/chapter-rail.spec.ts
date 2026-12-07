@@ -95,4 +95,31 @@ test.describe("rail de chapitres", () => {
     await expect(page.locator(RAIL)).toBeHidden();
     await expect(page.locator("footer")).toBeVisible();
   });
+
+  test('le sommaire ne chevauche ni le contenu ni le footer', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/services/cipomar/');
+
+    await expect(page.locator(RAIL)).toBeVisible();
+    const rb = await page.locator(RAIL).boundingBox();
+    expect(rb).not.toBeNull();
+
+    // Bord droit du contenu doit etre a gauche du sommaire.
+    const contentRight = await page.evaluate(() => {
+      const blocks = [...document.querySelectorAll('.dbody__main p, .dbody__main h2, .dbody__main li')];
+      return blocks.length ? Math.max(...blocks.map(b => b.getBoundingClientRect().right)) : 0;
+    });
+    expect(contentRight).toBeLessThanOrEqual(rb!.x + 4);
+
+    // Le sommaire ne doit pas chevaucher le footer.
+    await page.keyboard.press('End');
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+    const footer = await page.locator('footer').boundingBox();
+    expect(footer).not.toBeNull();
+    const hidden = await page.locator(RAIL).isHidden();
+    if (!hidden) {
+      const rb2 = await page.locator(RAIL).boundingBox();
+      expect(rb2!.y + rb2!.height).toBeLessThanOrEqual(footer!.y + 4);
+    }
+  });
 });
