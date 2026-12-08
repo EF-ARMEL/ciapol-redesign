@@ -77,6 +77,32 @@
   margin: 0;
 }
 
+/* Actions secondaires de l’en-tête : mêmes pilules creuses que le site, pour
+   former un trio lisible avec l’action principale. */
+.cw-actions .cw-actions__link {
+  padding: 10px 18px;
+  border: 1px solid var(--theme-elevation-200);
+  border-radius: 999px;
+  color: var(--theme-elevation-800);
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    border-color 220ms var(--ciapol-ease),
+    background-color 220ms var(--ciapol-ease),
+    color 220ms var(--ciapol-ease);
+}
+
+.cw-actions .cw-actions__link::after {
+  display: none;
+}
+
+.cw-actions .cw-actions__link:hover,
+.cw-actions .cw-actions__link:focus-visible {
+  border-color: var(--ciapol-encre);
+  background: var(--ciapol-encre);
+  color: #ffffff;
+}
+
 .cw-actions__link {
   position: relative;
   color: var(--ciapol-bleu);
@@ -122,11 +148,26 @@
   min-width: 0;
 }
 
+/* Titres de bloc : petites capitales précédées d’un tiret lagune, comme les
+   surtîtres du site. Le contenu garde la vedette, pas les étiquettes. */
 .cw-section-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   margin: 0;
-  font-size: 1.05rem;
+  font-size: 0.78rem;
   font-weight: 700;
-  color: var(--theme-elevation-1000);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--theme-elevation-550);
+}
+
+.cw-section-title::before {
+  content: '';
+  flex: none;
+  width: 22px;
+  height: 2px;
+  background: var(--ciapol-lagune);
 }
 
 /* ---------- À la une ---------- */
@@ -217,6 +258,7 @@
 }
 
 .cw-figure {
+  position: relative;
   display: flex;
   flex-direction: column-reverse;
   justify-content: flex-end;
@@ -232,6 +274,25 @@
 
 .cw-figure:hover {
   background: var(--theme-elevation-50);
+}
+
+/* Filet lagune qui se déploie au survol : le chiffre répond sans changer de place. */
+.cw-figure::after {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--ciapol-lagune);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 320ms var(--ciapol-ease);
+}
+
+.cw-figure:hover::after,
+.cw-figure:focus-visible::after {
+  transform: scaleX(1);
 }
 
 .cw-figure__value {

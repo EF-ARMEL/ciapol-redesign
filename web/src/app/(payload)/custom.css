@@ -206,6 +206,20 @@ textarea:focus-visible,
   box-shadow: 0 0 0 1px rgba(25, 167, 201, 0.35);
 }
 
+/* ---------- Barre supérieure ---------- */
+
+/* Elle porte le fil d’Ariane et le compte : un filet suffit à la détacher du
+   contenu, sans ajouter une troisième teinte de fond. */
+.app-header {
+  border-bottom: 1px solid var(--theme-elevation-150);
+}
+
+.app-header__bg {
+  background: color-mix(in srgb, var(--theme-elevation-0) 88%, transparent);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
 /* ---------- Navigation latérale ---------- */
 
 .nav {
@@ -243,12 +257,6 @@ textarea:focus-visible,
   height: auto;
   /* Le PNG a un fond blanc : il se fond dans le fond papier. */
   mix-blend-mode: multiply;
-}
-
-.ciapol-login-intro {
-  margin: 0 0 24px;
-  text-align: center;
-  color: var(--theme-elevation-600);
 }
 
 .ciapol-icon {
@@ -678,30 +686,305 @@ textarea:focus-visible,
   font-weight: 600;
 }
 
-/* ---------- Connexion ---------- */
+/* ---------- Connexion ----------
+   Page d’entrée : panneau de marque sombre à gauche, formulaire sur papier à
+   droite. Même vocabulaire que le site (lagune, encre, typo d’affiche) ; sur
+   téléphone, le bandeau de marque passe au-dessus du formulaire. */
 
-/* La porte d’entrée suit le même langage que les fiches. */
-.login .field-type:not(.checkbox) .field-label,
-.login .field-type:not(.checkbox) .label {
-  margin-bottom: 6px;
+.login {
+  position: relative;
+  isolation: isolate;
+}
+
+.login.template-minimal {
+  display: block;
+  min-height: 100svh;
+  padding: 0;
+  background: var(--theme-bg);
+}
+
+/* Panneau peint derrière le logo et le texte de présentation. */
+.login::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 44%;
+  z-index: -1;
+  background:
+    radial-gradient(120% 80% at 6% 0%, color-mix(in srgb, var(--ciapol-lagune) 30%, transparent), transparent 58%),
+    radial-gradient(90% 70% at 96% 100%, color-mix(in srgb, var(--ciapol-bleu) 42%, transparent), transparent 62%),
+    linear-gradient(158deg, var(--ciapol-abysse) 0%, #04122c 55%, #060f1c 100%);
+}
+
+/* Filet lumineux entre les deux zones. */
+.login::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 44%;
+  width: 1px;
+  z-index: -1;
+  background: linear-gradient(
+    180deg,
+    transparent,
+    color-mix(in srgb, var(--ciapol-lagune) 55%, transparent),
+    transparent
+  );
+}
+
+/* Le logo et le texte forment un seul groupe, centré verticalement dans le
+   panneau : deux rangées souples au-dessus et en dessous. */
+.login .template-minimal__wrap {
+  display: grid;
+  grid-template-columns: 44% minmax(0, 1fr);
+  grid-template-rows: 1fr auto auto 1fr;
+  width: 100%;
+  max-width: none;
+  min-height: 100svh;
+  margin: 0;
+  padding: 0;
+}
+
+.login__brand {
+  grid-column: 1;
+  grid-row: 2;
+  align-self: end;
+  padding: 0 clamp(28px, 4vw, 64px);
+}
+
+/* Le PNG du logo a un fond blanc : sur le panneau sombre, il devient une
+   pastille claire, comme la capsule de l’en-tête du site. */
+.login__brand .ciapol-logo {
+  width: clamp(176px, 15vw, 224px);
+  padding: 16px 20px;
+  border-radius: 14px;
+  background: #ffffff;
+  mix-blend-mode: normal;
+  box-shadow: 0 30px 60px -40px rgba(0, 0, 0, 0.85);
+}
+
+.ciapol-login-intro {
+  grid-column: 1;
+  grid-row: 3;
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 18px;
+  padding: 34px clamp(28px, 4vw, 64px) 0;
+  color: #ffffff;
+}
+
+.ciapol-login-intro__eyebrow {
+  margin: 0;
   font-size: 0.72rem;
   font-weight: 600;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: var(--theme-elevation-500);
+  color: color-mix(in srgb, var(--ciapol-lagune) 70%, #ffffff);
+}
+
+.ciapol-login-intro__title {
+  margin: 0;
+  font-family: var(--ciapol-display, 'Arial Narrow', Impact, sans-serif);
+  font-weight: 400;
+  font-size: clamp(2.4rem, 3.4vw, 3.4rem);
+  line-height: 0.95;
+  letter-spacing: 0.005em;
+  text-transform: uppercase;
+  color: #ffffff;
+}
+
+.ciapol-login-intro__title-line {
+  display: block;
+  color: color-mix(in srgb, #ffffff 60%, var(--ciapol-lagune));
+}
+
+.ciapol-login-intro__lead {
+  margin: 0;
+  max-width: 34ch;
+  font-size: 0.98rem;
+  line-height: 1.5;
+  color: color-mix(in srgb, #ffffff 72%, transparent);
+}
+
+.ciapol-login-intro__site {
+  margin-top: 6px;
+  padding-bottom: 3px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #ffffff;
+  text-decoration: none;
+  border-bottom: 1px solid color-mix(in srgb, #ffffff 35%, transparent);
+  transition:
+    border-color 200ms var(--ciapol-ease),
+    color 200ms var(--ciapol-ease);
+}
+
+.ciapol-login-intro__site:hover {
+  color: var(--ciapol-orange);
+  border-color: var(--ciapol-orange);
+}
+
+.login__form {
+  grid-column: 2;
+  grid-row: 1 / span 4;
+  align-self: center;
+  justify-self: center;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: min(430px, calc(100% - 48px));
+  padding: clamp(28px, 3vw, 40px);
+  background: var(--theme-elevation-0);
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: 20px;
+  box-shadow: 0 40px 80px -60px rgba(11, 18, 32, 0.45);
+}
+
+.login__form__inputWrap {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.login .field-type {
+  gap: 8px;
+}
+
+.login .field-type:not(.checkbox) .field-label,
+.login .field-type:not(.checkbox) .label {
+  margin: 0;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--theme-elevation-550);
+}
+
+.login .field-type .required {
+  margin-left: 4px;
+  color: var(--ciapol-orange);
 }
 
 .login .field-type input[type='email'],
 .login .field-type input[type='password'] {
+  height: 50px;
+  padding: 0 16px;
+  font-size: 1rem;
+  border: 1px solid var(--theme-elevation-250);
   border-radius: 12px;
-  border-color: var(--theme-elevation-250);
   background-color: var(--theme-elevation-0);
+  transition:
+    border-color 200ms var(--ciapol-ease),
+    box-shadow 200ms var(--ciapol-ease);
 }
 
 .login .field-type input[type='email']:focus,
 .login .field-type input[type='password']:focus {
   border-color: var(--ciapol-bleu);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--ciapol-bleu) 14%, transparent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--ciapol-lagune) 22%, transparent);
+}
+
+.login__form > a {
+  align-self: flex-end;
+  margin-top: -6px;
+  font-size: 0.84rem;
+  color: var(--theme-elevation-600);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.login__form > a:hover {
+  color: var(--ciapol-bleu);
+}
+
+.login .form-submit {
+  margin-top: 4px;
+}
+
+.login .form-submit .btn {
+  width: 100%;
+  min-height: 52px;
+  justify-content: center;
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+/* Téléphone et tablette : bandeau de marque au-dessus, formulaire en dessous. */
+@media (max-width: 1023px) {
+  .login::before,
+  .login::after {
+    display: none;
+  }
+
+  .login .template-minimal__wrap {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto auto;
+  }
+
+  .login__brand {
+    grid-column: 1;
+    grid-row: 1;
+    display: flex;
+    justify-content: center;
+    padding: 30px 24px 26px;
+    background: linear-gradient(160deg, var(--ciapol-abysse), #06131f);
+    border-bottom: 1px solid color-mix(in srgb, var(--ciapol-lagune) 35%, transparent);
+  }
+
+  .login__brand .ciapol-logo {
+    width: 168px;
+    box-shadow: none;
+  }
+
+  .ciapol-login-intro {
+    grid-column: 1;
+    grid-row: 2;
+    align-items: center;
+    gap: 10px;
+    padding: 26px 24px 4px;
+    text-align: center;
+    color: var(--theme-elevation-900);
+  }
+
+  .ciapol-login-intro__eyebrow {
+    color: var(--ciapol-bleu);
+  }
+
+  .ciapol-login-intro__title {
+    font-size: clamp(1.9rem, 8vw, 2.4rem);
+    color: var(--theme-elevation-1000);
+  }
+
+  .ciapol-login-intro__title-line {
+    color: var(--theme-elevation-700);
+  }
+
+  .ciapol-login-intro__lead {
+    color: var(--theme-elevation-600);
+  }
+
+  .ciapol-login-intro__site {
+    color: var(--ciapol-bleu);
+    border-color: color-mix(in srgb, var(--ciapol-bleu) 35%, transparent);
+  }
+
+  .login__form {
+    grid-column: 1;
+    grid-row: 3;
+    align-self: start;
+    width: 100%;
+    padding: 22px 24px 48px;
+    background: none;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
 }
 
 /* Date figée d’un message reçu : elle se lit comme du texte, en encre. */
