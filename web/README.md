@@ -1,113 +1,149 @@
-# Site du CIAPOL (refonte)
+# Site du CIAPOL - refonte
 
-Refonte du site officiel du Centre Ivoirien Antipollution, avec une **administration** pour modifier les actualités, les pages et les images sans toucher au code.
+Site officiel du Centre Ivoirien Antipollution : un site public et une administration pour modifier actualites, pages et images sans toucher au code.
+Stack : **Next.js 16**, **Payload CMS 3** (administration sur /admin), **PostgreSQL 17**, TypeScript, Tailwind v4, GSAP, Lenis.
 
-- Stack : Next.js 16, React 19, TypeScript, Payload CMS 3 (administration sur `/admin`), PostgreSQL 17, Tailwind v4, GSAP, Lenis
-- Règles de design et de contenu : **[DESIGN.md](DESIGN.md), à lire avant de toucher au code**
+---
 
-## Lancer le site avec Docker (installation, hébergement)
+## Prerequis
 
-Seul prérequis : **Docker** (Docker Desktop sur Windows ou macOS, Docker Engine sur un serveur Linux). Rien d'autre à installer : Node.js, la base et toutes les dépendances sont dans les conteneurs.
+| Outil | Version minimale | Verification |
+|---|---|---|
+| Docker Desktop | toute version recente | docker --version |
+| Node.js | 22 | node --version |
+| npm | 10 | npm --version |
 
-```bash
-cd web
-cp .env.docker.example .env      # puis mettre une longue chaîne aléatoire dans PAYLOAD_SECRET
-docker compose up -d --build
-```
+---
 
-- Site : http://localhost:3000. Administration : http://localhost:3000/admin.
-- **Premier démarrage** (quelques minutes) : la base est remplie avec tout le contenu (130 actualités, 26 pages, 1243 images), les images sont préparées, puis les pages sont générées. Suivre l'avancement avec `docker compose logs -f site`.
-- **Premier passage sur `/admin`** : aucun compte n'est livré. Payload propose de créer le compte administrateur.
-- Démarrages suivants : environ une minute (génération des pages). Le contenu et les images téléversées sont conservés dans les volumes `ciapol-pgdata` et `ciapol-media`.
+## Lancer le projet avec Docker
 
-| Commande | Rôle |
-| --- | --- |
-| `docker compose up -d --build` | Construire et lancer (ou mettre à jour après un `git pull`) |
-| `docker compose logs -f site` | Suivre le démarrage et les erreurs du site |
-| `docker compose stop` | Arrêter, sans rien perdre |
-| `docker compose down -v` | **Tout effacer** (base et images téléversées comprises) |
+Seul Docker est necessaire pour faire tourner le site.
 
-Sur un serveur, placer un proxy HTTPS (Caddy, Nginx…) devant le port 3000 et changer `POSTGRES_PASSWORD` dans `.env` **avant le premier démarrage**.
+**1. Recuperer le code**
 
-**Sauvegarder** : la base avec `docker compose exec postgres pg_dump -U ciapol ciapol > sauvegarde.sql`, les images en copiant le volume `ciapol-media`.
+Telecharger ou cloner le depot, puis ouvrir un terminal dans le dossier web.
 
-## Développer
+**2. Creer le fichier de variables**
 
-Prérequis : Node.js 22 et Docker (pour la base).
+Copier .env.docker.example en .env :
 
-```bash
-cd web
-npm install
-cp .env.example .env.local      # adresse de la base, PAYLOAD_SECRET
-npm run db:up                    # PostgreSQL seul, sur le port 5433
-npm run migrate                  # crée ou met à jour les tables
-npm run dev                      # http://localhost:3000
-```
+    cp .env.docker.example .env
 
-Une base de développement vide se remplit avec `docker compose down -v` puis `npm run db:up` (le contenu livré est chargé au premier démarrage).
+Ouvrir .env et renseigner PAYLOAD_SECRET (obligatoire, au moins 32 caracteres).
+Pour en generer une :
 
-| Commande | Rôle |
-| --- | --- |
-| `npm run dev` | Serveur de développement |
-| `npm run build` puis `npx next start` | Version de production locale |
-| `npm run db:up` / `npm run db:down` | Démarrer / arrêter PostgreSQL |
-| `npm run migrate` | Appliquer les migrations en attente |
-| `npm run migrate:create` | Créer une migration après un changement de collection (`MIGRATION_NAME=…`) |
-| `npm run migrate:status` | État des migrations |
-| `npm run docker:seed` | Mettre à jour le contenu livré (`docker/seed/`) depuis la base locale |
-| `npm run typecheck` / `npm run lint` / `npm run deadcode` | Types, lint, code mort |
-| `npm run test:cms` | Tests du CMS (Vitest, bases SQLite temporaires) |
-| `npm test` | Tests de parcours Playwright sur la version de production (`npm run build` avant) |
+    node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"
 
-Première fois pour les tests : `npx playwright install chromium webkit`. Les tests d'écriture dans le CMS demandent `DEV_ADMIN_EMAIL` et `DEV_ADMIN_PASSWORD` dans `.env.local` ; sans eux, ils sont ignorés.
+Variables a renseigner (sans mot de passe reel) :
 
-**Tout vérifier avant de livrer.** `npm run check` enchaîne les cinq contrôles : types (`typecheck`), lint, code mort (`knip`), build de production, puis tests de parcours Playwright sur ce build. Il faut la base démarrée (`npm run db:up`) et, pour les tests de parcours, un compte local dans `.env.local`. Les mêmes étapes tournent sur chaque envoi de code (`.github/workflows/verification.yml`), sans Playwright : la CI compile sans base, comme l'image Docker.
+    PAYLOAD_SECRET=mettre-ici-la-cle-generee
+    POSTGRES_PASSWORD=ciapol_local
+    SITE_PORT=3000
+    SMTP_HOST=
+    SMTP_PORT=587
+    SMTP_SECURE=false
+    SMTP_USER=
+    SMTP_PASS=
+    SMTP_FROM=site@ciapol.ci
+    MAIL_TO=courrier@ciapol.ci
 
-**Migrations.** Avec PostgreSQL, le schéma vient uniquement de `src/migrations`. Après avoir modifié une collection : `npm run migrate:create`, relire le fichier créé, puis `npm run migrate`. En production, les migrations en attente s'appliquent seules au démarrage. La CLI `payload` plante avec Next 16 : les scripts passent par Vitest.
+**3. Lancer**
 
-## Où sont les choses
+    docker compose up -d --build
 
-```
-src/app/(site)/       Le site public : une route par dossier (page.tsx + son .css)
-src/app/(payload)/    L'administration Payload (/admin) et son thème (custom.css…)
-src/payload/          Collections (actualités, pages, médias, comptes), droits, hooks, composants de l'admin
-src/migrations/       Migrations PostgreSQL versionnées
-src/lib/              Lecture du contenu depuis le CMS (content.ts), découpage des pages en sections
-src/components/       Blocs réutilisables du site
-src/motion/           Animations : lagune WebGL, rideau de transition, défilement Lenis, primitives GSAP
-public/media/         Images d'origine (aussi la source des images du CMS au premier démarrage Docker)
-content/              Contenu d'origine en Markdown (source de l'import initial)
-docker/               Démarrage du conteneur, contenu livré (seed/)
-scripts/              Import, migrations, copie SQLite → PostgreSQL, préparation du contenu livré
-tests/                Tests Playwright
-```
+Suivre le demarrage (quelques minutes la premiere fois) :
 
-## Modifier le contenu
+    docker compose logs -f site
 
-Tout se fait dans l'administration (`/admin`) :
-- **Actualités** : créer, modifier, publier. Le site est mis à jour dès la publication.
-- **Pages** : la liste est fixe (chaque page a sa mise en page codée). On modifie le texte section par section, en Markdown ; « Insérer une image » ouvre la médiathèque.
-- **Messages reçus** : signalements de pollution et messages du formulaire de contact, enregistrés par le site. On y suit le traitement (nouveau, en cours, traité, écarté) ; la suppression est réservée au super-admin.
+**4. Ouvrir**
 
-## Points à connaître avant de modifier
+- Site public : http://localhost:3000
+- Administration : http://localhost:3000/admin
 
-**Animations.** Elles reposent sur trois outils qui interagissent :
-- **Lagune WebGL** (`src/motion/Lagoon.tsx`) : elle mesure ses propres images par seconde. Si l'appareil est trop lent, elle passe en qualité réduite, puis s'arrête et laisse un fond statique (classe `lagoon-off`).
-- **Lenis** (`src/motion/SmoothScroll.tsx`) : il prend en charge le défilement. Pour défiler par code, utiliser `getLenis()?.scrollTo(y)` avec une **valeur en pixels**. Si on lui passe un élément, Lenis retire aussi `scroll-margin-top` et `scroll-padding-top`, et la cible tombe trop bas.
-- **En-tête qui se replie** : sa hauteur est publiée dans la variable CSS `--hdr-bottom`. Les barres collées (chapitres des fiches) s'en servent.
-- **Mouvement réduit** : tout doit fonctionner sous `prefers-reduced-motion` (animations coupées, contenu visible).
+---
 
-**Navigation.** Les liens internes passent par `TransitionLink`, qui déclenche le rideau d'eau (`PageCurtain`). Un clic sur la page courante émet l'événement `ciapol:same-page` : l'en-tête referme alors son menu.
+## Creer le premier compte administrateur
 
-**URL.** `trailingSlash: true` : toutes les URL finissent par `/`.
+Au premier passage sur /admin, Payload affiche un formulaire Creer votre compte.
+Renseigner un e-mail et un mot de passe. Ce compte est le seul a avoir tous les droits.
+Aucun compte n'est livre avec le projet : chaque installation cree le sien.
 
-**Formulaires.** Le contact et le signalement sont reçus par le site : la route `/api/formulaires/…` vérifie l'origine de la demande, borne la taille, filtre les robots (champ leurre, délai de saisie, limite d'envois), valide chaque champ côté serveur, enregistre le message dans la rubrique **Messages reçus** de l'administration, puis prévient les services par courriel.
+---
 
-**Notification des formulaires.** L'envoi du courriel d'alerte utilise le serveur SMTP du Centre, réglé par `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` et `MAIL_TO` (adresses séparées par des virgules). Sans ces variables, tout fonctionne sauf l'alerte : la fiche indique « Notification : non configurée », et les messages restent consultables dans l'administration. Un échec d'envoi est conservé sur la fiche (« Échec » + détail).
+## Tests Playwright (optionnel)
 
-**TypeScript.**
-- `typescript` pointe vers `@typescript/typescript6`, la compatibilité 6.0 dont ESLint a besoin.
-- Le compilateur 7 est installé sous `@typescript/native` : c'est lui que lancent `tsc` et `npm run typecheck`.
-- Ne pas « corriger » ce double alias.
+70 tests automatises verifient la navigation, les pages, la securite et les formulaires.
 
-**Images.** `<img>` est utilisé volontairement, les médias sont compressés en amont (`scripts/optimize-media.mjs`).
+Installer les navigateurs de test (une seule fois) :
+
+    npx playwright install chromium
+
+Lancer les tests (la base Docker doit tourner) :
+
+    npm test
+
+Les tests ouvrent Chromium le temps du lancement, puis le ferment. Ils ne tournent pas en arriere-plan.
+
+---
+
+## Machines avec peu de RAM (Windows, 8 Go)
+
+Docker utilise WSL2 qui peut consommer jusqu'a la moitie de la RAM.
+Pour le limiter a 2 Go, creer ou modifier C:\Users\<votre-nom>\.wslconfig :
+
+    [wsl2]
+    memory=2GB
+
+Appliquer : wsl --shutdown, puis relancer Docker Desktop.
+Les tests Playwright demandent environ 2,5 Go libres : fermer le navigateur avant de les lancer.
+
+---
+
+## Commandes utiles
+
+| Commande | Role |
+|---|---|
+| docker compose up -d --build | Lancer ou mettre a jour apres un git pull |
+| docker compose logs -f site | Suivre les logs du site |
+| docker compose stop | Arreter sans rien perdre |
+| docker compose down -v | Tout effacer (base et images comprises) |
+| npm run dev | Developpement local (Node requis, base Docker) |
+| npm run build | Build de production |
+| npm run typecheck | Verifier les types TypeScript |
+| npm run lint | Verifier le code |
+| npm test | Tests Playwright |
+
+---
+
+## Problemes courants
+
+**Le site ne demarre pas / PAYLOAD_SECRET manquant**
+Le fichier .env est absent ou PAYLOAD_SECRET est vide. Verifier et relancer docker compose up -d --build.
+
+**Premier demarrage tres long**
+Normal : la base est remplie avec 130 actualites, 26 pages et 1243 images. Compter 5 a 10 minutes.
+
+**Port 3000 deja utilise**
+Changer SITE_PORT=3001 dans .env, puis docker compose up -d --build.
+
+**Tests Playwright qui plantent**
+Pas assez de RAM libre. Fermer Chrome et les autres logiciels, puis relancer.
+
+**docker compose introuvable**
+Utiliser docker-compose (avec tiret) si Docker Desktop est une ancienne version.
+
+**Postgres ne repond pas sur 5433**
+Le conteneur demarre encore. Attendre, puis docker compose ps : statut healthy attendu.
+
+---
+
+## Organisation du code
+
+    src/app/(site)/       Pages publiques
+    src/app/(payload)/    Administration Payload
+    src/payload/          Collections, droits, hooks
+    src/migrations/       Migrations PostgreSQL
+    src/components/       Blocs reutilisables
+    src/motion/           Animations (lagune WebGL, Lenis, GSAP)
+    tests/                Tests Playwright
+    docker/               Conteneur et contenu livre
