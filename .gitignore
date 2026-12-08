@@ -9,3 +9,4 @@ node_modules
 
 # Captures de travail de Playwright MCP
 .playwright-mcp/
+.freebuff
