@@ -3,7 +3,7 @@ import config from '@payload-config'
 import '@payloadcms/next/css'
 import type { ServerFunctionClient } from 'payload'
 import { handleServerFunctions, RootLayout } from '@payloadcms/next/layouts'
-import { Anton } from 'next/font/google'
+import { Fraunces, Inter } from 'next/font/google'
 import React from 'react'
 
 import { importMap } from './admin/importMap'
@@ -13,9 +13,11 @@ import './nav.css'
 import './views.css'
 import './fields.css'
 
-// Police de titre du site public, hébergée localement par Next (aucun appel externe à l'exécution).
-const anton = Anton({ subsets: ['latin'], weight: '400', display: 'swap' })
-const fontVars = `:root{--ciapol-display:${anton.style.fontFamily};}`
+// Polices de la direction « Lagune » : Fraunces (titres) et Inter (interface),
+// hébergées localement par Next (aucun appel externe à l'exécution).
+const fraunces = Fraunces({ subsets: ['latin'], weight: ['400', '600'], display: 'swap' })
+const inter = Inter({ subsets: ['latin'], display: 'swap' })
+const fontVars = `:root{--ciapol-display:${fraunces.style.fontFamily};--ciapol-body:${inter.style.fontFamily};}`
 
 type Args = { children: React.ReactNode }
 

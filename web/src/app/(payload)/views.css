@@ -11,12 +11,12 @@
 /* ---------- En-tête de liste ---------- */
 
 .list-header__title {
-  font-family: var(--ciapol-display, 'Arial Narrow', Impact, sans-serif);
+  font-family: var(--ciapol-display, Georgia, serif);
   font-weight: 400;
   font-size: clamp(2.2rem, 1.6rem + 1.8vw, 3.2rem);
   line-height: 1;
   letter-spacing: 0.005em;
-  color: var(--theme-elevation-1000);
+  color: var(--lagune-text);
 }
 
 .list-header__title-and-actions {
@@ -27,40 +27,95 @@
 /* « Créer » devient le bouton principal de la page : la pilule encre du
    bouton « Signaler une pollution » du site, orange au survol. */
 .list-create-new-doc__create-new-button.btn {
-  background: var(--ciapol-encre);
+  background: var(--lagune-primary);
   color: #ffffff;
-  border-radius: 999px;
+  border-radius: var(--lagune-radius-control);
   padding-inline: 20px;
 }
 
 .list-create-new-doc__create-new-button.btn:hover {
-  background: var(--ciapol-orange);
-  color: var(--ciapol-encre);
+  background: var(--lagune-primary-hover);
+  color: #ffffff;
 }
 
 /* ---------- Recherche et filtres ---------- */
 
 .search-bar {
-  background: var(--theme-elevation-0);
-  border: 1px solid var(--theme-elevation-150);
-  border-radius: var(--style-radius-l);
-  padding: 6px 8px 6px 14px;
-  transition: border-color 200ms var(--ciapol-ease);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 12px;
+  background: var(--lagune-surface);
+  border: 1px solid var(--lagune-border);
+  border-radius: var(--lagune-radius-control);
+  transition: border-color 200ms var(--ciapol-ease), box-shadow 200ms var(--ciapol-ease);
 }
 
 .search-bar:focus-within {
-  border-color: var(--ciapol-lagune);
+  border-color: var(--lagune-primary);
+  box-shadow: var(--lagune-ring);
+}
+
+.search-bar > svg.icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--lagune-muted);
+}
+
+.search-filter {
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 .search-filter__input {
+  width: 100%;
+  min-height: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
   background: transparent;
+  box-shadow: none;
+  font-size: 1rem;
+}
+
+.search-filter__input:focus {
+  border: 0;
+  box-shadow: none;
+  outline: none;
+}
+
+.search-bar__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+/* Petits écrans : la recherche garde sa place, les filtres passent dessous. */
+@media (max-width: 768px) {
+  .search-bar {
+    flex-wrap: wrap;
+    padding: 8px 12px;
+  }
+
+  .search-filter {
+    flex: 1 1 140px;
+  }
+
+  .search-bar__actions {
+    flex: 1 1 100%;
+    justify-content: flex-end;
+  }
 }
 
 .list-controls .pill--style-light {
   background: transparent;
-  box-shadow: inset 0 0 0 1px var(--theme-elevation-200);
-  border-radius: var(--style-radius-m);
-  color: var(--theme-elevation-800);
+  box-shadow: inset 0 0 0 1px var(--lagune-border);
+  border-radius: var(--lagune-radius-control);
+  color: var(--lagune-text);
 }
 
 .list-controls .pill--style-light:hover {
@@ -72,21 +127,21 @@
 
 .collection-list .table {
   margin-top: 8px;
-  background: var(--theme-elevation-0);
-  border: 1px solid var(--theme-elevation-150);
-  border-radius: var(--style-radius-l);
+  background: var(--lagune-surface);
+  border: 1px solid var(--lagune-border);
+  border-radius: var(--lagune-radius-card);
   overflow: auto;
 }
 
 .collection-list .table thead th {
   padding-block: 12px;
-  background: var(--theme-elevation-50);
-  border-bottom: 1px solid var(--theme-elevation-150);
-  color: var(--theme-elevation-500);
-  font-size: 0.72rem;
+  background: var(--lagune-surface);
+  border-bottom: 1px solid var(--lagune-border);
+  color: var(--lagune-muted);
+  font-size: 0.8125rem;
   font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  text-transform: none;
 }
 
 .collection-list .table tbody tr {
@@ -99,11 +154,11 @@
 }
 
 .collection-list .table tbody tr + tr td {
-  border-top: 1px solid var(--theme-elevation-100);
+  border-top: 1px solid var(--lagune-sep);
 }
 
 .collection-list .table tbody tr:hover {
-  background: var(--theme-elevation-50);
+  background: var(--lagune-hover);
 }
 
 .collection-list .table td {
@@ -114,7 +169,7 @@
 /* Le titre est le lien vers la fiche : lisible, sans soulignement permanent. */
 .collection-list .table td.cell-title a,
 .collection-list .table td:nth-child(2) a {
-  color: var(--theme-elevation-1000);
+  color: var(--lagune-text);
   font-weight: 600;
   text-decoration: none;
 }
@@ -125,7 +180,7 @@
 }
 
 .collection-list .table td.cell-_status {
-  color: var(--theme-elevation-600);
+  color: var(--lagune-muted);
 }
 
 /* Statut de publication en pastille, comme les statuts des Messages reçus. */
@@ -149,36 +204,36 @@
 }
 
 .collection-list .table td.cell-_status > span.selected--published {
-  color: #0b7a44;
-  background: color-mix(in srgb, var(--ciapol-salubre) 13%, #ffffff);
+  color: var(--lagune-success);
+  background: var(--lagune-success-bg);
 }
 
 .collection-list .table td.cell-_status > span.selected--draft {
-  color: #8a5a00;
-  background: color-mix(in srgb, #e0a100 16%, #ffffff);
+  color: var(--lagune-warning);
+  background: var(--lagune-warning-bg);
 }
 
 /* Pagination : mêmes pastilles rondes que le reste. */
 .page-controls button,
 .page-controls .btn {
-  border-radius: 999px;
+  border-radius: var(--lagune-radius-control);
 }
 
 /* ---------- Panneau latéral (ex. ajout d'un média depuis une page) ---------- */
 
 .drawer__blur-bg {
-  background: rgba(4, 23, 58, 0.28);
+  background: rgba(27, 42, 36, 0.5);
   backdrop-filter: blur(2px);
 }
 
 .drawer__content {
-  background: var(--theme-elevation-50);
-  border-left: 1px solid var(--theme-elevation-150);
-  box-shadow: -24px 0 48px -32px rgba(4, 23, 58, 0.35);
+  background: var(--lagune-surface);
+  border-left: 1px solid var(--lagune-border);
+  box-shadow: -24px 0 48px -32px rgba(27, 42, 36, 0.35);
 }
 
 .doc-drawer__header-text {
-  font-family: var(--ciapol-display, 'Arial Narrow', Impact, sans-serif);
+  font-family: var(--ciapol-display, Georgia, serif);
   font-weight: 400;
   font-size: 2rem;
   line-height: 1.05;
@@ -210,9 +265,9 @@
   place-items: center;
   min-height: 220px;
   padding: 32px 24px;
-  background: var(--theme-elevation-0);
-  border: 1.5px dashed color-mix(in srgb, var(--ciapol-bleu) 35%, var(--theme-elevation-200));
-  border-radius: var(--style-radius-l);
+  background: var(--lagune-surface);
+  border: 1.5px dashed var(--lagune-border);
+  border-radius: var(--lagune-radius-card);
   transition:
     background-color 220ms var(--ciapol-ease),
     border-color 220ms var(--ciapol-ease);
@@ -220,8 +275,8 @@
 
 .file-field .dropzone.dropzoneStyle--default:hover,
 .file-field .dropzone.dragging {
-  background: color-mix(in srgb, var(--ciapol-lagune) 7%, var(--theme-elevation-0));
-  border-color: var(--ciapol-lagune);
+  background: var(--lagune-primary-soft);
+  border-color: var(--lagune-primary);
 }
 
 .file-field__dropzoneContent {
@@ -238,7 +293,7 @@
   width: 44px;
   height: 44px;
   margin-bottom: 4px;
-  background: var(--ciapol-bleu);
+  background: var(--lagune-primary);
   -webkit-mask: var(--ico-upload) center / contain no-repeat;
   mask: var(--ico-upload) center / contain no-repeat;
   transition: transform 320ms var(--ciapol-ease);
@@ -251,7 +306,7 @@
 /* Formats acceptés, sous le texte (mêmes types que la collection Médias). */
 .file-field__dropzoneContent::after {
   content: 'Images (JPG, PNG, WebP…) ou PDF';
-  color: var(--theme-elevation-500);
+  color: var(--lagune-muted);
   font-size: 0.875rem;
 }
 
@@ -262,21 +317,21 @@
 
 .file-field__dropzoneButtons .btn {
   margin: 0;
-  background: var(--ciapol-bleu);
-  color: #fcfdff;
-  border-radius: var(--style-radius-m);
+  background: var(--lagune-primary);
+  color: #ffffff;
+  border-radius: var(--lagune-radius-control);
   padding-inline: 16px;
-  min-height: 38px;
+  min-height: 44px;
 }
 
 .file-field__dropzoneButtons .btn:hover {
-  background: var(--ciapol-abysse);
-  color: #fcfdff;
+  background: var(--lagune-primary-hover);
+  color: #ffffff;
 }
 
 .file-field__dragAndDropText {
   margin: 0;
-  color: var(--theme-elevation-700);
+  color: var(--lagune-text);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -302,11 +357,11 @@
 }
 
 .doc-controls__meta > .doc-controls__list-item:only-child > .doc-controls__value:only-child {
-  font-family: var(--ciapol-display, 'Arial Narrow', Impact, sans-serif);
+  font-family: var(--ciapol-display, Georgia, serif);
   font-weight: 400;
   font-size: 1.75rem;
   line-height: 1.1;
-  color: var(--theme-elevation-1000);
+  color: var(--lagune-text);
 }
 
 /* ---------- Sections d'une page ---------- */

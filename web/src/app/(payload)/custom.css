@@ -1,177 +1,351 @@
 /*
- * Thème de l'administration CIAPOL.
- * Outil de travail : clair, lisible, aux couleurs du site public
- * (papier bleuté, encre, bleu CIAPOL, lagune pour le focus).
- * Les styles de Payload sont dans @layer payload-default : ces règles hors couche
- * l'emportent sans !important.
+ * Thème de l'administration CIAPOL — direction artistique « LAGUNE ».
+ * Clair, éditorial, institutionnel, aéré.
+ *
+ * Tous les jetons de couleur, de rayon et de police sont déclarés une seule
+ * fois dans le bloc `:root` ci-dessous. Le reste des feuilles ne lit que des
+ * variables : aucune couleur en dur ailleurs.
+ *
+ * Le CSS de Payload vit dans @layer payload-default. Les règles de ce fichier
+ * sont hors couche : elles l'emportent sans !important.
  */
 
+/* ==========================================================================
+   JETONS
+   ========================================================================== */
+
 :root {
-  --ciapol-bleu: #003f8c;
-  --ciapol-abysse: #062456;
-  --ciapol-lagune: #19a7c9;
-  --ciapol-salubre: #0f9d58;
-  --ciapol-alerte: #d93025;
-  /* Repris du site public : le bouton « Signaler une pollution ». */
-  --ciapol-encre: #0b1220;
-  --ciapol-orange: #f77f00;
-  --ciapol-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  /* Surfaces et bordures */
+  --lagune-bg: #f6f2e9;
+  --lagune-surface: #ffffff;
+  --lagune-border: #e3dccb;
+  --lagune-sep: #eee8da;
+  --lagune-hover: #faf7f0;
+
+  /* Texte */
+  --lagune-text: #1b2a24;
+  --lagune-muted: #5b6b63;
+  --lagune-placeholder: #66766e;
+
+  /* Primaire */
+  --lagune-primary: #1f5c45;
+  --lagune-primary-hover: #194b38;
+  --lagune-primary-soft: #e4efe8;
+
+  /* Statuts */
+  --lagune-success: #1f5c45;
+  --lagune-success-bg: #e4efe8;
+  --lagune-warning: #7a4a06;
+  --lagune-warning-bg: #f6e7c8;
+  --lagune-info: #1d4f73;
+  --lagune-info-bg: #dce9f2;
+  --lagune-danger: #a32a1c;
+  --lagune-danger-bg: #fbe9e5;
+
+  /* Divers */
+  --lagune-selection: #cfe3d7;
+  --lagune-scrollbar: #c9c1ad;
+  --lagune-radius-card: 14px;
+  --lagune-radius-control: 10px;
+  --lagune-radius-pill: 999px;
+  --lagune-ring: 0 0 0 3px rgba(31, 92, 69, 0.25);
+  --lagune-ease: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Polices (posées par layout.tsx, valeurs de repli ici). */
+  --ciapol-display: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --ciapol-body: 'Inter', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
+
+  /* Alias historiques : les feuilles nav/dashboard/views/fields lisent ces noms. */
+  --ciapol-bleu: var(--lagune-primary);
+  --ciapol-abysse: var(--lagune-primary-hover);
+  --ciapol-lagune: var(--lagune-primary);
+  --ciapol-salubre: var(--lagune-success);
+  --ciapol-alerte: var(--lagune-danger);
+  --ciapol-encre: var(--lagune-text);
+  --ciapol-orange: var(--lagune-primary-hover);
+  --ciapol-ease: var(--lagune-ease);
 }
 
-/* Échelle de gris teintée vers l'encre du site (jamais de noir ni de blanc purs). */
+/* Échelle de gris teintée crème/vert (jamais de noir ni de blanc purs). */
 html[data-theme='light'] {
-  --theme-elevation-0: #fcfdff;
-  --theme-elevation-50: #f6f8fb;
-  --theme-elevation-100: #eef2f7;
-  --theme-elevation-150: #e6ebf2;
-  --theme-elevation-200: #d9e0ea;
-  --theme-elevation-250: #cdd5e1;
-  --theme-elevation-300: #bcc6d4;
-  --theme-elevation-350: #a9b4c5;
-  --theme-elevation-400: #96a2b4;
-  --theme-elevation-450: #8390a3;
-  --theme-elevation-500: #6b7789;
-  --theme-elevation-550: #5d6a7d;
-  --theme-elevation-600: #505d70;
-  --theme-elevation-650: #455265;
-  --theme-elevation-700: #3d4a5c;
-  --theme-elevation-750: #313d4e;
-  --theme-elevation-800: #253141;
-  --theme-elevation-850: #1b2535;
-  --theme-elevation-900: #141c2a;
-  --theme-elevation-950: #0f1622;
-  --theme-elevation-1000: #0b1220;
+  --theme-elevation-0: #ffffff;
+  --theme-elevation-50: #f6f2e9;
+  --theme-elevation-100: #eee8da;
+  --theme-elevation-150: #e3dccb;
+  --theme-elevation-200: #d8cfbd;
+  --theme-elevation-250: #c9c1ad;
+  --theme-elevation-300: #b7ae99;
+  --theme-elevation-350: #a69d88;
+  --theme-elevation-400: #928a77;
+  --theme-elevation-450: #837b69;
+  --theme-elevation-500: #736c5c;
+  --theme-elevation-550: #5f6a62;
+  --theme-elevation-600: #4c5a52;
+  --theme-elevation-650: #414d46;
+  --theme-elevation-700: #38423b;
+  --theme-elevation-750: #2f3933;
+  --theme-elevation-800: #27312b;
+  --theme-elevation-850: #202923;
+  --theme-elevation-900: #1b2a24;
+  --theme-elevation-950: #141f1a;
+  --theme-elevation-1000: #0f1814;
 
-  --theme-bg: var(--theme-elevation-50);
-  --theme-input-bg: var(--theme-elevation-0);
-  --theme-text: var(--theme-elevation-900);
-  --theme-border-color: var(--theme-elevation-200);
+  --theme-bg: var(--lagune-bg);
+  --theme-input-bg: var(--lagune-surface);
+  --theme-text: var(--lagune-text);
+  --theme-border-color: var(--lagune-border);
+  --theme-overlay: rgba(27, 42, 36, 0.5);
 
-  --theme-success-500: var(--ciapol-salubre);
-  --theme-error-500: var(--ciapol-alerte);
+  --theme-success-50: var(--lagune-success-bg);
+  --theme-success-100: #d6e7dd;
+  --theme-success-500: var(--lagune-success);
+  --theme-warning-50: var(--lagune-warning-bg);
+  --theme-warning-100: #f0ddb4;
+  --theme-warning-500: var(--lagune-warning);
+  --theme-info-50: var(--lagune-info-bg);
+  --theme-info-500: var(--lagune-info);
+  --theme-error-50: var(--lagune-danger-bg);
+  --theme-error-100: #f6d9d4;
+  --theme-error-500: var(--lagune-danger);
 
-  --style-radius-s: 6px;
-  --style-radius-m: 8px;
-  --style-radius-l: 12px;
+  --style-radius-s: 10px;
+  --style-radius-m: 10px;
+  --style-radius-l: var(--lagune-radius-card);
 
-  --font-body: 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  --font-body: var(--ciapol-body);
+  --font-serif: var(--ciapol-display);
 }
 
-/* ---------- Taille du texte ---------- */
-/* Payload part de 13 px (12 px sur mobile) : trop petit pour un outil de travail quotidien.
-   Tout Payload est en rem : l'interface entière grandit d'environ 15 %. */
+/* ==========================================================================
+   BASE
+   ========================================================================== */
+
 html {
   font-size: 15px;
-  line-height: 23px;
+  line-height: 1.5;
+  scrollbar-width: thin;
+  scrollbar-color: var(--lagune-scrollbar) transparent;
 }
 
 @media (max-width: 768px) {
   html {
-    font-size: 14px;
-    line-height: 21px;
+    font-size: 15px;
+    line-height: 1.5;
   }
 }
 
-/* ---------- Boutons ---------- */
+body {
+  font-family: var(--ciapol-body);
+  color: var(--lagune-text);
+  background: var(--lagune-bg);
+  -webkit-font-smoothing: antialiased;
+}
 
-/* Action principale : la pilule encre du bouton « Signaler une pollution »,
-   avec le même niveau d’eau orange au survol. */
-.btn--style-primary {
-  --bg-color: var(--ciapol-encre);
-  --color: #fcfdff;
-  --hover-bg: var(--ciapol-encre);
-  --hover-color: #ffffff;
-  position: relative;
-  min-height: 44px;
-  padding: 0 24px;
-  border: 0;
+::selection {
+  background: var(--lagune-selection);
+  color: var(--lagune-text);
+}
+
+::-moz-selection {
+  background: var(--lagune-selection);
+  color: var(--lagune-text);
+}
+
+/* Barres de défilement fines. */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--lagune-scrollbar);
   border-radius: 999px;
-  background-color: var(--ciapol-encre);
-  color: #ffffff;
+}
+
+/* Titres éditoriaux. */
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--ciapol-display);
   font-weight: 600;
-  letter-spacing: -0.005em;
-  overflow: hidden;
-  isolation: isolate;
-  box-shadow: none;
-  transition:
-    background-color 220ms var(--ciapol-ease),
-    transform 220ms var(--ciapol-ease);
+  letter-spacing: -0.01em;
+  color: var(--lagune-text);
 }
 
-/* Le niveau d’eau : l’orange du site remonte par le bas. */
-.btn--style-primary::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: 50% 50% 0 0;
-  background: var(--ciapol-orange);
-  transform: translateY(105%);
-  transition:
-    transform 600ms var(--ciapol-ease),
-    border-radius 600ms var(--ciapol-ease);
+h1 {
+  font-size: clamp(1.75rem, 1.2rem + 2.2vw, 2.625rem);
+  line-height: 1.1;
+}
+h2 {
+  font-size: clamp(1.35rem, 1.1rem + 1vw, 1.75rem);
+  line-height: 1.2;
+}
+h3 {
+  font-size: 1.3125rem;
+  line-height: 1.3;
+}
+h4 {
+  font-size: 1.125rem;
+  line-height: 1.35;
 }
 
-.btn--style-primary:not(.btn--disabled):hover::before,
-.btn--style-primary:not(.btn--disabled):focus-visible::before {
-  transform: none;
-  border-radius: 0;
+a {
+  color: var(--lagune-primary);
+}
+a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
-.btn--style-primary:not(.btn--disabled):hover {
-  background-color: var(--ciapol-encre);
-  color: #ffffff;
-}
-
-/* Bouton en attente : un contour, pas une dalle grise illisible. */
-.btn--style-primary.btn--disabled {
-  background-color: transparent;
-  color: var(--theme-elevation-450);
-  box-shadow: inset 0 0 0 1.5px var(--theme-elevation-200);
-}
-
-/* Actions secondaires : même pilule, en contour. */
-.btn--style-secondary {
-  min-height: 44px;
-  padding: 0 22px;
-  border-radius: 999px;
-  background-color: transparent;
-  color: var(--ciapol-bleu);
-  box-shadow: inset 0 0 0 1.5px var(--ciapol-bleu);
-  transition:
-    background-color 220ms var(--ciapol-ease),
-    transform 220ms var(--ciapol-ease);
-}
-
-.btn--style-secondary:not(.btn--disabled):hover {
-  background-color: color-mix(in srgb, var(--ciapol-bleu) 8%, transparent);
-  color: var(--ciapol-abysse);
-  box-shadow: inset 0 0 0 1.5px var(--ciapol-abysse);
-}
-
-.btn:not(.btn--disabled):active {
-  transform: scale(0.97);
-}
-
-/* Focus clavier visible tout de suite, contraste suffisant sur papier. */
+/* Focus visible au clavier, partout. */
+:focus-visible,
 .btn:focus-visible,
 a:focus-visible,
 input:focus-visible,
 textarea:focus-visible,
+select:focus-visible,
 [role='combobox']:focus-visible {
-  outline: 2px solid var(--ciapol-lagune);
+  outline: 2px solid var(--lagune-primary);
   outline-offset: 2px;
 }
 
-/* ---------- Chargement dans le bouton cliqué ---------- */
-/* L'attribut data-ciapol-busy est posé par BusyButtons (composant client). */
+/* ==========================================================================
+   BOUTONS
+   ========================================================================== */
 
+.btn {
+  min-height: 44px;
+  padding: 0 20px;
+  border: 1px solid transparent;
+  border-radius: var(--lagune-radius-control);
+  font-family: var(--ciapol-body);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0;
+  text-decoration: none;
+  box-shadow: none;
+  transition:
+    background-color 200ms var(--lagune-ease),
+    border-color 200ms var(--lagune-ease),
+    color 200ms var(--lagune-ease);
+}
+
+.btn__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Primaire */
+.btn--style-primary {
+  --bg-color: var(--lagune-primary);
+  --color: #ffffff;
+  --hover-bg: var(--lagune-primary-hover);
+  --hover-color: #ffffff;
+  background: var(--lagune-primary);
+  border-color: var(--lagune-primary);
+  color: #ffffff;
+}
+.btn--style-primary::before {
+  display: none;
+}
+.btn--style-primary:not(.btn--disabled):hover {
+  background: var(--lagune-primary-hover);
+  border-color: var(--lagune-primary-hover);
+  color: #ffffff;
+}
+
+/* Secondaire */
+.btn--style-secondary {
+  --bg-color: transparent;
+  --color: var(--lagune-primary);
+  --hover-bg: var(--lagune-primary-soft);
+  --hover-color: var(--lagune-primary);
+  background: var(--lagune-surface);
+  border: 1px solid var(--lagune-primary);
+  color: var(--lagune-primary);
+}
+.btn--style-secondary:not(.btn--disabled):hover {
+  background: var(--lagune-primary-soft);
+  border-color: var(--lagune-primary);
+  color: var(--lagune-primary);
+}
+
+/* Tertiaire (texte) */
+.btn--style-tertiary,
+.btn--style-none {
+  background: transparent;
+  border-color: transparent;
+  color: var(--lagune-primary);
+  padding-inline: 8px;
+}
+.btn--style-tertiary:hover,
+.btn--style-none:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Danger */
+.btn--style-danger {
+  background: var(--lagune-danger);
+  border-color: var(--lagune-danger);
+  color: #ffffff;
+}
+.btn--style-danger:not(.btn--disabled):hover {
+  background: #8c2317;
+  border-color: #8c2317;
+  color: #ffffff;
+}
+
+/* Désactivé */
+.btn--disabled,
+.btn[disabled],
+.btn:disabled {
+  background: #efebe0;
+  border-color: #efebe0;
+  color: #7a857f;
+  cursor: not-allowed;
+  box-shadow: none;
+  opacity: 1;
+}
+
+/* Taille */
+.btn--size-small {
+  min-height: 38px;
+  padding: 0 14px;
+  font-size: 0.875rem;
+}
+.btn--size-large {
+  min-height: 48px;
+  padding: 0 26px;
+}
+
+.btn:not(.btn--disabled):active {
+  transform: scale(0.98);
+}
+
+/* Bouton-icône : zone 44x44. */
+.btn--icon,
+.icon-button {
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  display: inline-grid;
+  place-items: center;
+  border-radius: var(--lagune-radius-control);
+}
+
+/* Chargement dans le bouton cliqué (BusyButtons). */
 .btn[data-ciapol-busy='true'] {
   position: relative;
   color: transparent !important;
   pointer-events: none;
 }
-
 .btn[data-ciapol-busy='true']::after {
   content: '';
   position: absolute;
@@ -181,148 +355,367 @@ textarea:focus-visible,
   height: 1.05em;
   border-radius: 50%;
   border: 2px solid currentColor;
-  border-color: #fcfdff #fcfdff transparent transparent;
+  border-color: #ffffff #ffffff transparent transparent;
   animation: ciapol-spin 700ms linear infinite;
 }
-
 .btn:not(.btn--style-primary)[data-ciapol-busy='true']::after {
-  border-color: var(--ciapol-bleu) var(--ciapol-bleu) transparent transparent;
+  border-color: var(--lagune-primary) var(--lagune-primary) transparent transparent;
 }
-
 @keyframes ciapol-spin {
   to {
     transform: rotate(1turn);
   }
 }
 
-/* ---------- Barre de progression entre les pages ---------- */
-
+/* Barre de progression entre les pages. */
 .progress-bar {
   height: 3px;
 }
-
 .progress-bar__progress {
-  background-color: var(--ciapol-bleu);
-  box-shadow: 0 0 0 1px rgba(25, 167, 201, 0.35);
-}
-
-/* ---------- Barre supérieure ---------- */
-
-/* Elle porte le fil d’Ariane et le compte : un filet suffit à la détacher du
-   contenu, sans ajouter une troisième teinte de fond. */
-.app-header {
-  border-bottom: 1px solid var(--theme-elevation-150);
-}
-
-.app-header__bg {
-  background: color-mix(in srgb, var(--theme-elevation-0) 88%, transparent);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
-}
-
-/* ---------- Navigation latérale ---------- */
-
-.nav {
-  background-color: var(--theme-elevation-0);
-  border-right: 1px solid var(--theme-elevation-150);
-}
-
-.nav a[aria-current='page'],
-.nav .nav__link.active {
-  color: var(--ciapol-bleu);
-}
-
-/* ---------- Tableau de bord : cartes à plat, trait fin ---------- */
-
-.card {
-  background-color: var(--theme-elevation-0);
-  border: 1px solid var(--theme-elevation-150);
-  box-shadow: none;
-  transition:
-    border-color 220ms var(--ciapol-ease),
-    transform 220ms var(--ciapol-ease);
-}
-
-.card:hover {
-  border-color: var(--ciapol-bleu);
-  transform: translateY(-2px);
-}
-
-/* ---------- Logo CIAPOL ---------- */
-
-.ciapol-logo {
-  display: block;
-  width: 168px;
-  max-width: 100%;
-  height: auto;
-  /* Le PNG a un fond blanc : il se fond dans le fond papier. */
-  mix-blend-mode: multiply;
-}
-
-.ciapol-icon {
-  display: block;
-  width: 30px;
-  height: auto;
-  mix-blend-mode: multiply;
-}
-
-/* ---------- Moins d'animation si demandé ---------- */
-
-@media (prefers-reduced-motion: reduce) {
-  .btn,
-  .card,
-  .btn--style-primary,
-  .btn--style-primary::before,
-  .btn--style-secondary {
-    transition: none;
-  }
-
-  .card:hover,
-  .btn:not(.btn--disabled):active {
-    transform: none;
-  }
-
-  .btn[data-ciapol-busy='true']::after {
-    animation-duration: 1800ms;
-  }
+  background-color: var(--lagune-primary);
 }
 
 /* ==========================================================================
-   Bandeau commun des listes et pastilles de suivi (CollectionIntro, Messages reçus)
-   Même langage que le tableau de bord : papier bleuté, filets fins, pastilles.
+   CHAMPS DE FORMULAIRE
    ========================================================================== */
 
-/* ---------- Bandeau au-dessus de la liste ---------- */
+.field-type .field-label,
+.field-type .label,
+.field-label,
+.label {
+  font-family: var(--ciapol-body);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--lagune-text);
+}
+
+.field-description,
+.field-type .field-description {
+  font-size: 0.8125rem;
+  color: var(--lagune-muted);
+}
+
+.field-type input[type='text'],
+.field-type input[type='email'],
+.field-type input[type='password'],
+.field-type input[type='number'],
+.field-type input[type='search'],
+.field-type input[type='date'],
+.field-type input[type='datetime-local'],
+.field-type input[type='url'],
+.field-type input[type='tel'],
+.field-type textarea,
+.field-type select,
+.search-filter__input,
+.rs__control {
+  min-height: 44px;
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid #7c8c83;
+  border-radius: var(--lagune-radius-control);
+  background: var(--lagune-surface);
+  color: var(--lagune-text);
+  font-family: var(--ciapol-body);
+  font-size: 1rem;
+  box-shadow: none;
+  transition:
+    border-color 160ms var(--lagune-ease),
+    box-shadow 160ms var(--lagune-ease);
+}
+
+@media (min-width: 769px) {
+  .field-type input,
+  .field-type textarea,
+  .field-type select,
+  .search-filter__input {
+    font-size: 0.9375rem;
+  }
+}
+
+.field-type input::placeholder,
+.field-type textarea::placeholder,
+.search-filter__input::placeholder {
+  color: var(--lagune-placeholder);
+  opacity: 1;
+}
+
+.field-type textarea {
+  height: auto;
+  min-height: 120px;
+  padding: 12px 14px;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.field-type input:hover,
+.field-type textarea:hover,
+.field-type select:hover,
+.rs__control:hover {
+  border-color: var(--lagune-muted);
+}
+
+.field-type input:focus,
+.field-type textarea:focus,
+.field-type select:focus,
+.rs__control--is-focused,
+.search-filter__input:focus {
+  border-color: var(--lagune-primary);
+  box-shadow: var(--lagune-ring);
+  outline: none;
+}
+
+.field-type input:disabled,
+.field-type textarea:disabled,
+.field-type select:disabled,
+.field-type input[readonly],
+.field-type textarea[readonly] {
+  background: #efebe0;
+  color: var(--lagune-muted);
+  cursor: not-allowed;
+}
+
+/* Erreur */
+.field-type.error input,
+.field-type.error textarea,
+.field-type.error .rs__control {
+  border-color: var(--lagune-danger);
+}
+.field-type .field-error,
+.field-error {
+  color: var(--lagune-danger);
+  font-size: 0.8125rem;
+}
+
+/* Cases à cocher, boutons radio, interrupteurs : accent vert. */
+input[type='checkbox'],
+input[type='radio'] {
+  accent-color: var(--lagune-primary);
+  width: 18px;
+  height: 18px;
+}
+.checkbox-input,
+.radio-input {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* ==========================================================================
+   TABLEAUX ET LISTES
+   ========================================================================== */
+
+.collection-list .table,
+.table-wrap {
+  background: var(--lagune-surface);
+  border: 1px solid var(--lagune-border);
+  border-radius: var(--lagune-radius-card);
+  overflow: auto;
+}
+
+.table-wrap thead th,
+.collection-list .table thead th {
+  padding: 12px 16px;
+  background: var(--lagune-surface);
+  border-bottom: 1px solid var(--lagune-border);
+  color: var(--lagune-muted);
+  font-family: var(--ciapol-body);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+
+.table-wrap tbody tr,
+.collection-list .table tbody tr {
+  background: transparent;
+  transition: background-color 140ms var(--lagune-ease);
+}
+.table-wrap tbody tr:nth-child(odd),
+.collection-list .table tbody tr:nth-child(odd) {
+  background: transparent;
+}
+.table-wrap tbody tr + tr td,
+.collection-list .table tbody tr + tr td {
+  border-top: 1px solid var(--lagune-sep);
+}
+.table-wrap tbody tr:hover,
+.collection-list .table tbody tr:hover {
+  background: var(--lagune-hover);
+}
+.table-wrap tbody td,
+.collection-list .table td {
+  padding: 14px 16px;
+  vertical-align: middle;
+}
+
+.table-wrap tbody td a,
+.collection-list .table td a {
+  color: var(--lagune-text);
+  font-weight: 500;
+  text-decoration: none;
+}
+.table-wrap tbody td a:hover,
+.collection-list .table td a:hover {
+  color: var(--lagune-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Statut de publication en pastille. */
+.cell-_status > span,
+.collection-list .table td.cell-_status > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: var(--lagune-radius-pill);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.cell-_status > span::before,
+.collection-list .table td.cell-_status > span::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.cell-_status > span.selected--published,
+.collection-list .table td.cell-_status > span.selected--published {
+  color: var(--lagune-success);
+  background: var(--lagune-success-bg);
+}
+.cell-_status > span.selected--draft,
+.collection-list .table td.cell-_status > span.selected--draft {
+  color: var(--lagune-warning);
+  background: var(--lagune-warning-bg);
+}
+
+/* Pagination */
+.page-controls button,
+.page-controls .btn,
+.paginator .btn {
+  border-radius: var(--lagune-radius-control);
+}
+
+/* ==========================================================================
+   ONGLETS
+   ========================================================================== */
+
+.doc-tabs__tabs {
+  gap: 4px;
+  border-bottom: 1px solid var(--lagune-border);
+}
+.doc-tabs__tabs .doc-tab {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 0;
+  color: var(--lagune-muted);
+  font-weight: 500;
+}
+.doc-tabs__tabs .doc-tab:hover {
+  color: var(--lagune-primary);
+}
+.doc-tabs__tabs .doc-tab--active,
+.doc-tabs__tabs .doc-tab[aria-selected='true'] {
+  color: var(--lagune-primary);
+  font-weight: 600;
+  box-shadow: inset 0 -2px 0 var(--lagune-primary);
+}
+
+/* ==========================================================================
+   MODALES, TIROIRS, NOTIFICATIONS
+   ========================================================================== */
+
+.payload__modal-container,
+.modal,
+.drawer__content,
+.doc-drawer {
+  background: var(--lagune-surface);
+  border-radius: var(--lagune-radius-card);
+  box-shadow: 0 24px 48px -32px rgba(27, 42, 36, 0.35);
+}
+.drawer__content {
+  border-left: 1px solid var(--lagune-border);
+}
+.drawer__blur-bg,
+.payload__modal-item::before {
+  background: rgba(27, 42, 36, 0.5);
+}
+
+.payload-toast,
+.toast {
+  border-radius: var(--lagune-radius-control);
+  border: 1px solid var(--lagune-border);
+  background: var(--lagune-surface);
+  color: var(--lagune-text);
+}
+.payload-toast--success {
+  border-color: var(--lagune-success);
+  background: var(--lagune-success-bg);
+  color: var(--lagune-success);
+}
+.payload-toast--error {
+  border-color: var(--lagune-danger);
+  background: var(--lagune-danger-bg);
+  color: var(--lagune-danger);
+}
+.payload-toast--warning {
+  border-color: var(--lagune-warning);
+  background: var(--lagune-warning-bg);
+  color: var(--lagune-warning);
+}
+
+/* ==========================================================================
+   EN-TÊTE ET CORPS
+   ========================================================================== */
+
+.app-header {
+  border-bottom: 1px solid var(--lagune-border);
+}
+.app-header__bg {
+  background: var(--lagune-surface);
+}
+.template-default__wrap {
+  background: var(--lagune-bg);
+}
+
+/* ==========================================================================
+   BANDEAU COMMUN DES LISTES (CollectionIntro)
+   ========================================================================== */
 
 .cs-intro {
-  margin: 0 0 26px;
+  margin: 0 0 24px;
   padding: clamp(20px, 2.4vw, 30px);
-  border: 1px solid var(--theme-elevation-150);
-  border-radius: 14px;
-  background: linear-gradient(180deg, #ffffff, var(--theme-elevation-50));
+  border: 1px solid var(--lagune-border);
+  border-radius: var(--lagune-radius-card);
+  background: var(--lagune-surface);
 }
 
 .cs-intro__eyebrow {
   margin: 0 0 8px;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 600;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--ciapol-bleu);
+  color: var(--lagune-primary);
 }
 
 .cs-intro__title {
   margin: 0 0 10px;
-  font-size: 1.32rem;
-  line-height: 1.25;
-  letter-spacing: -0.01em;
-  color: var(--theme-elevation-900);
+  font-family: var(--ciapol-display);
+  font-weight: 600;
+  font-size: clamp(1.4rem, 1.2rem + 0.8vw, 1.85rem);
+  line-height: 1.2;
+  color: var(--lagune-text);
 }
 
 .cs-intro__lead {
   margin: 0;
   max-width: 72ch;
-  color: var(--theme-elevation-650);
+  color: var(--lagune-muted);
 }
 
 .cs-legend {
@@ -331,36 +724,32 @@ textarea:focus-visible,
   gap: 14px 22px;
   margin: 22px 0 0;
   padding: 18px 0 0;
-  border-top: 1px solid var(--theme-elevation-150);
+  border-top: 1px solid var(--lagune-sep);
   list-style: none;
 }
-
 .cs-legend__item {
   display: flex;
   flex-direction: column;
   gap: 6px;
   align-items: flex-start;
 }
-
 .cs-legend__hint {
-  font-size: 0.82rem;
-  color: var(--theme-elevation-500);
+  font-size: 0.8125rem;
+  color: var(--lagune-muted);
 }
 
-/* ---------- Pastilles et badges ---------- */
-
+/* Pastilles */
 .cs-pill {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   padding: 3px 10px;
-  border-radius: 999px;
-  font-size: 0.78rem;
+  border-radius: var(--lagune-radius-pill);
+  font-size: 0.8125rem;
   font-weight: 600;
   line-height: 1.6;
   white-space: nowrap;
 }
-
 .cs-pill::before {
   content: '';
   width: 7px;
@@ -368,44 +757,37 @@ textarea:focus-visible,
   border-radius: 50%;
   background: currentColor;
 }
-
 .cs-pill--nouveau {
-  color: #0a4a9e;
-  background: color-mix(in srgb, var(--ciapol-bleu) 10%, #ffffff);
+  color: var(--lagune-info);
+  background: var(--lagune-info-bg);
 }
-
 .cs-pill--en-cours {
-  color: #8a5a00;
-  background: color-mix(in srgb, #e0a100 16%, #ffffff);
+  color: var(--lagune-warning);
+  background: var(--lagune-warning-bg);
 }
-
 .cs-pill--traite {
-  color: #0b7a44;
-  background: color-mix(in srgb, var(--ciapol-salubre) 13%, #ffffff);
+  color: var(--lagune-success);
+  background: var(--lagune-success-bg);
 }
-
 .cs-pill--ecarte {
-  color: var(--theme-elevation-600);
-  background: var(--theme-elevation-100);
+  color: var(--lagune-muted);
+  background: var(--lagune-sep);
 }
 
 .cs-kind {
-  font-size: 0.74rem;
+  font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--theme-elevation-600);
+  color: var(--lagune-muted);
 }
-
 .cs-kind--signalement {
-  color: #a3430b;
+  color: var(--lagune-warning);
 }
-
 .cs-pollution {
   font-weight: 500;
-  color: var(--theme-elevation-900);
+  color: var(--lagune-text);
 }
-
 .cs-ref {
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.02em;
@@ -413,10 +795,10 @@ textarea:focus-visible,
   white-space: nowrap;
 }
 
-/* ---------- Fiche : le message se lit, il ne se saisit pas ---------- */
+/* ==========================================================================
+   FICHE : champs reçus en lecture
+   ========================================================================== */
 
-/* Les champs reçus du site sont en lecture seule : on retire la boîte de saisie
-   pour qu’ils se lisent comme un texte, et gardent la typographie du site. */
 .collection-edit--submissions .field-type.text input:disabled,
 .collection-edit--submissions .field-type.text input[readonly],
 .collection-edit--submissions .field-type.email input:disabled,
@@ -429,32 +811,28 @@ textarea:focus-visible,
   border-radius: 0;
   background: transparent;
   box-shadow: none;
-  color: var(--theme-elevation-900);
-  -webkit-text-fill-color: var(--theme-elevation-900);
+  color: var(--lagune-text);
+  -webkit-text-fill-color: var(--lagune-text);
   opacity: 1;
   font-size: 1rem;
   line-height: 1.6;
 }
-
 .collection-edit--submissions .field-type.textarea textarea:disabled,
 .collection-edit--submissions .field-type.textarea textarea[readonly] {
   min-height: 0;
   resize: none;
   max-width: 72ch;
 }
-
-/* Date de constat figée : même traitement que les textes. */
 .collection-edit--submissions .date-time-field input:disabled,
 .collection-edit--submissions .date-time-field input[readonly] {
   padding-left: 0;
-  /* Le sélecteur de date impose son fond dans sa propre couche : on le neutralise. */
   border: 0 !important;
   background: transparent !important;
   box-shadow: none;
   opacity: 1;
+  color: var(--lagune-text);
+  -webkit-text-fill-color: var(--lagune-text);
 }
-
-/* Listes déroulantes figées (type, pollution, alerte) : même traitement, en texte. */
 .collection-edit--submissions .rs__control--is-disabled {
   background: transparent;
   border-color: transparent;
@@ -462,534 +840,224 @@ textarea:focus-visible,
   padding-left: 0;
   opacity: 1;
 }
-
 .collection-edit--submissions .rs__control--is-disabled .rs__single-value {
-  color: var(--theme-elevation-900);
+  color: var(--lagune-text);
 }
-
 .collection-edit--submissions .field-type:not(.checkbox) .field-label,
 .collection-edit--submissions .field-type:not(.checkbox) .label {
   margin-bottom: 6px;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 600;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--theme-elevation-500);
+  color: var(--lagune-muted);
 }
-
 .collection-edit--submissions .field-description {
   max-width: 72ch;
-  color: var(--theme-elevation-500);
+  color: var(--lagune-muted);
 }
-
-/* Les zones de saisie en lecture seule perdent aussi leur fond gris. */
 .collection-edit--submissions .textarea-outer {
   padding: 0;
   border: 0;
   background: transparent;
 }
-
-/* Le statut est le seul champ modifiable : il garde une allure de bouton. */
 .collection-edit--submissions .field-type.select .rs__control:not(.rs__control--is-disabled) {
-  border-radius: 999px;
-  border-color: var(--theme-elevation-200);
-  min-height: 42px;
+  border-radius: var(--lagune-radius-control);
+  border-color: var(--lagune-border);
+  min-height: 44px;
 }
 
 /* ==========================================================================
-   Toutes les rubriques : le langage du site public
-   Champs arrondis sur papier, libellés en petites capitales, tableaux à filets
-   fins et pastilles de statut (les boutons pilules sont définis plus haut).
+   CONNEXION
    ========================================================================== */
-
-/* ---------- Champs ---------- */
-
-/* Libellés en petites capitales, comme la fiche « Messages reçus ». */
-.collection-edit .field-type:not(.checkbox) .field-label,
-.collection-edit .field-type:not(.checkbox) .label,
-.global-edit .field-type:not(.checkbox) .field-label,
-.global-edit .field-type:not(.checkbox) .label {
-  margin-bottom: 6px;
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--theme-elevation-500);
-}
-
-/* Champs modifiables : boîte arrondie sur papier, anneau bleu au focus.
-   Les champs figés (Messages reçus) gardent leur lecture en texte. */
-.collection-edit .field-type input[type='text']:not([readonly]):not(:disabled),
-.collection-edit .field-type input[type='email']:not([readonly]):not(:disabled),
-.collection-edit .field-type input[type='password']:not([readonly]):not(:disabled),
-.collection-edit .field-type input[type='number']:not([readonly]):not(:disabled),
-.collection-edit .field-type textarea:not([readonly]):not(:disabled),
-.collection-edit .field-type .rs__control:not(.rs__control--is-disabled),
-.global-edit .field-type textarea:not([readonly]):not(:disabled) {
-  border-radius: 12px;
-  border-color: var(--theme-elevation-250);
-  background-color: var(--theme-elevation-0);
-  transition:
-    border-color 200ms var(--ciapol-ease),
-    box-shadow 200ms var(--ciapol-ease);
-}
-
-.collection-edit .field-type input[type='text']:not([readonly]):focus,
-.collection-edit .field-type input[type='email']:not([readonly]):focus,
-.collection-edit .field-type input[type='password']:not([readonly]):focus,
-.collection-edit .field-type input[type='number']:not([readonly]):focus,
-.collection-edit .field-type textarea:not([readonly]):focus,
-.collection-edit .field-type .rs__control:not(.rs__control--is-disabled):focus-within,
-.global-edit .field-type textarea:not([readonly]):focus {
-  border-color: var(--ciapol-bleu);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--ciapol-bleu) 14%, transparent);
-}
-
-.collection-edit .field-description {
-  max-width: 72ch;
-  color: var(--theme-elevation-500);
-}
-
-/* ---------- Onglets de fiche en pastilles ---------- */
-
-.doc-tabs__tabs {
-  gap: 4px;
-  margin: 0;
-  padding: 0;
-}
-
-.doc-tabs__tabs .doc-tab {
-  padding: 0 14px;
-  border-radius: 999px;
-  color: var(--theme-elevation-600);
-  font-weight: 600;
-}
-
-.doc-tabs__tabs .doc-tab:hover {
-  background: var(--theme-elevation-100);
-  color: var(--ciapol-bleu);
-}
-
-/* ---------- Listes ---------- */
-
-.table-wrap thead th {
-  padding-top: 12px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid var(--theme-elevation-200);
-  background: var(--theme-elevation-50);
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--theme-elevation-500);
-}
-
-.table-wrap tbody tr {
-  border-bottom: 1px solid var(--theme-elevation-100);
-}
-
-.table-wrap tbody tr:hover {
-  background: var(--theme-elevation-50);
-}
-
-.table-wrap tbody td {
-  vertical-align: middle;
-}
-
-.table-wrap tbody td a {
-  color: var(--theme-elevation-900);
-  font-weight: 500;
-  text-decoration: none;
-}
-
-.table-wrap tbody td a:hover {
-  color: var(--ciapol-bleu);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-/* Statut de publication en pastille, comme les statuts des Messages reçus. */
-.cell-_status > span {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 3px 10px;
-  border-radius: 999px;
-  font-size: 0.78rem;
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.cell-_status > span::before {
-  content: '';
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: currentColor;
-}
-
-.cell-_status > span.selected--published {
-  color: #0b7a44;
-  background: color-mix(in srgb, var(--ciapol-salubre) 13%, #ffffff);
-}
-
-.cell-_status > span.selected--draft {
-  color: #8a5a00;
-  background: color-mix(in srgb, #e0a100 16%, #ffffff);
-}
-
-/* Pagination : mêmes pastilles rondes que le reste. */
-.page-controls button,
-.page-controls .btn {
-  border-radius: 999px;
-}
-
-/* ---------- En-tête de fiche ---------- */
-
-/* S’il n’y a qu’un seul onglet (« Éditer » seul, sans « Versions »), la barre
-   d’onglets n’apporte rien : on la retire pour ne pas laisser de blanc sous le titre. */
-.doc-tabs:not(:has(.doc-tab:nth-child(2))) {
-  display: none;
-}
-
-.doc-header__title {
-  font-size: 1.9rem;
-  line-height: 1.15;
-  letter-spacing: -0.02em;
-}
-
-/* Les repères de la fiche (statut, dates) en petites capitales discrètes. */
-.doc-controls__meta {
-  gap: 4px 18px;
-}
-
-.doc-controls__label {
-  font-size: 0.72rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--theme-elevation-500);
-}
-
-.doc-controls__value {
-  font-weight: 600;
-}
-
-/* Repères de statut dans la fiche (statut, dates) : libellés discrets. */
-.doc-controls__status .status__label {
-  font-size: 0.72rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--theme-elevation-500);
-}
-
-.doc-controls__status .status__value {
-  font-weight: 600;
-}
-
-/* ---------- Connexion ----------
-   Page d’entrée : panneau de marque sombre à gauche, formulaire sur papier à
-   droite. Même vocabulaire que le site (lagune, encre, typo d’affiche) ; sur
-   téléphone, le bandeau de marque passe au-dessus du formulaire. */
 
 .login {
   position: relative;
   isolation: isolate;
 }
-
 .login.template-minimal {
   display: block;
-  min-height: 100svh;
+  min-height: 100dvh;
   padding: 0;
-  background: var(--theme-bg);
+  background: var(--lagune-bg);
 }
-
-/* Panneau peint derrière le logo et le texte de présentation. */
-.login::before {
-  content: '';
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: 44%;
-  z-index: -1;
-  background:
-    radial-gradient(120% 80% at 6% 0%, color-mix(in srgb, var(--ciapol-lagune) 30%, transparent), transparent 58%),
-    radial-gradient(90% 70% at 96% 100%, color-mix(in srgb, var(--ciapol-bleu) 42%, transparent), transparent 62%),
-    linear-gradient(158deg, var(--ciapol-abysse) 0%, #04122c 55%, #060f1c 100%);
-}
-
-/* Filet lumineux entre les deux zones. */
+.login::before,
 .login::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 44%;
-  width: 1px;
-  z-index: -1;
-  background: linear-gradient(
-    180deg,
-    transparent,
-    color-mix(in srgb, var(--ciapol-lagune) 55%, transparent),
-    transparent
-  );
+  display: none;
 }
 
-/* Le logo et le texte forment un seul groupe, centré verticalement dans le
-   panneau : deux rangées souples au-dessus et en dessous. */
 .login .template-minimal__wrap {
   display: grid;
-  grid-template-columns: 44% minmax(0, 1fr);
-  grid-template-rows: 1fr auto auto 1fr;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  place-items: center;
+  align-content: center;
+  gap: 28px;
   width: 100%;
   max-width: none;
-  min-height: 100svh;
+  min-height: 100dvh;
   margin: 0;
-  padding: 0;
+  padding: clamp(24px, 6vw, 64px);
 }
 
 .login__brand {
-  grid-column: 1;
-  grid-row: 2;
-  align-self: end;
-  padding: 0 clamp(28px, 4vw, 64px);
+  display: flex;
+  justify-content: center;
+  padding: 0;
 }
 
-/* Le PNG du logo a un fond blanc : sur le panneau sombre, il devient une
-   pastille claire, comme la capsule de l’en-tête du site. */
 .login__brand .ciapol-logo {
-  width: clamp(176px, 15vw, 224px);
-  padding: 16px 20px;
-  border-radius: 14px;
-  background: #ffffff;
-  mix-blend-mode: normal;
-  box-shadow: 0 30px 60px -40px rgba(0, 0, 0, 0.85);
+  width: clamp(168px, 18vw, 210px);
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  mix-blend-mode: multiply;
+  box-shadow: none;
 }
 
 .ciapol-login-intro {
-  grid-column: 1;
-  grid-row: 3;
-  align-self: start;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 18px;
-  padding: 34px clamp(28px, 4vw, 64px) 0;
-  color: #ffffff;
+  align-items: center;
+  gap: 10px;
+  padding: 0;
+  text-align: center;
+  color: var(--lagune-text);
 }
-
 .ciapol-login-intro__eyebrow {
   margin: 0;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 600;
-  letter-spacing: 0.22em;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: color-mix(in srgb, var(--ciapol-lagune) 70%, #ffffff);
+  color: var(--lagune-primary);
 }
-
 .ciapol-login-intro__title {
   margin: 0;
-  font-family: var(--ciapol-display, 'Arial Narrow', Impact, sans-serif);
-  font-weight: 400;
-  font-size: clamp(2.4rem, 3.4vw, 3.4rem);
-  line-height: 0.95;
-  letter-spacing: 0.005em;
-  text-transform: uppercase;
-  color: #ffffff;
+  font-family: var(--ciapol-display);
+  font-weight: 600;
+  font-size: clamp(1.5rem, 1.1rem + 1.8vw, 2.25rem);
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  color: var(--lagune-text);
 }
-
 .ciapol-login-intro__title-line {
   display: block;
-  color: color-mix(in srgb, #ffffff 60%, var(--ciapol-lagune));
+  color: var(--lagune-primary);
 }
-
 .ciapol-login-intro__lead {
   margin: 0;
-  max-width: 34ch;
-  font-size: 0.98rem;
+  max-width: 42ch;
+  font-size: 0.9375rem;
   line-height: 1.5;
-  color: color-mix(in srgb, #ffffff 72%, transparent);
+  color: var(--lagune-muted);
 }
-
 .ciapol-login-intro__site {
   margin-top: 6px;
-  padding-bottom: 3px;
-  font-size: 0.82rem;
+  font-size: 0.875rem;
   font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: #ffffff;
+  color: var(--lagune-primary);
   text-decoration: none;
-  border-bottom: 1px solid color-mix(in srgb, #ffffff 35%, transparent);
-  transition:
-    border-color 200ms var(--ciapol-ease),
-    color 200ms var(--ciapol-ease);
+  border-bottom: 1px solid transparent;
+  transition: border-color 200ms var(--lagune-ease);
 }
-
 .ciapol-login-intro__site:hover {
-  color: var(--ciapol-orange);
-  border-color: var(--ciapol-orange);
+  border-color: var(--lagune-primary);
 }
 
 .login__form {
-  grid-column: 2;
-  grid-row: 1 / span 4;
-  align-self: center;
-  justify-self: center;
   display: flex;
   flex-direction: column;
   gap: 20px;
-  width: min(430px, calc(100% - 48px));
-  padding: clamp(28px, 3vw, 40px);
-  background: var(--theme-elevation-0);
-  border: 1px solid var(--theme-elevation-150);
-  border-radius: 20px;
-  box-shadow: 0 40px 80px -60px rgba(11, 18, 32, 0.45);
+  width: min(420px, 100%);
+  padding: clamp(24px, 3vw, 36px);
+  background: var(--lagune-surface);
+  border: 1px solid var(--lagune-border);
+  border-radius: var(--lagune-radius-card);
+  box-shadow: 0 24px 48px -40px rgba(27, 42, 36, 0.45);
 }
-
 .login__form__inputWrap {
   display: flex;
   flex-direction: column;
   gap: 18px;
 }
-
 .login .field-type {
   gap: 8px;
 }
-
 .login .field-type:not(.checkbox) .field-label,
 .login .field-type:not(.checkbox) .label {
   margin: 0;
-  font-size: 0.72rem;
+  font-size: 0.875rem;
   font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--theme-elevation-550);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--lagune-text);
 }
-
 .login .field-type .required {
   margin-left: 4px;
-  color: var(--ciapol-orange);
+  color: var(--lagune-danger);
 }
-
 .login .field-type input[type='email'],
 .login .field-type input[type='password'] {
-  height: 50px;
-  padding: 0 16px;
+  height: 44px;
+  padding: 0 14px;
   font-size: 1rem;
-  border: 1px solid var(--theme-elevation-250);
-  border-radius: 12px;
-  background-color: var(--theme-elevation-0);
-  transition:
-    border-color 200ms var(--ciapol-ease),
-    box-shadow 200ms var(--ciapol-ease);
+  border: 1px solid #7c8c83;
+  border-radius: var(--lagune-radius-control);
+  background: var(--lagune-surface);
 }
-
 .login .field-type input[type='email']:focus,
 .login .field-type input[type='password']:focus {
-  border-color: var(--ciapol-bleu);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--ciapol-lagune) 22%, transparent);
+  border-color: var(--lagune-primary);
+  box-shadow: var(--lagune-ring);
+  outline: none;
 }
-
 .login__form > a {
   align-self: flex-end;
   margin-top: -6px;
-  font-size: 0.84rem;
-  color: var(--theme-elevation-600);
+  font-size: 0.875rem;
+  color: var(--lagune-muted);
   text-decoration: underline;
   text-underline-offset: 4px;
 }
-
 .login__form > a:hover {
-  color: var(--ciapol-bleu);
+  color: var(--lagune-primary);
 }
-
 .login .form-submit {
   margin-top: 4px;
 }
-
 .login .form-submit .btn {
   width: 100%;
-  min-height: 52px;
+  min-height: 44px;
   justify-content: center;
-  font-size: 0.95rem;
-  font-weight: 600;
-  letter-spacing: 0.01em;
 }
 
-/* Téléphone et tablette : bandeau de marque au-dessus, formulaire en dessous. */
-@media (max-width: 1023px) {
-  .login::before,
-  .login::after {
-    display: none;
-  }
-
-  .login .template-minimal__wrap {
-    grid-template-columns: 1fr;
-    grid-template-rows: auto auto auto;
-  }
-
-  .login__brand {
-    grid-column: 1;
-    grid-row: 1;
-    display: flex;
-    justify-content: center;
-    padding: 30px 24px 26px;
-    background: linear-gradient(160deg, var(--ciapol-abysse), #06131f);
-    border-bottom: 1px solid color-mix(in srgb, var(--ciapol-lagune) 35%, transparent);
-  }
-
-  .login__brand .ciapol-logo {
-    width: 168px;
-    box-shadow: none;
-  }
-
-  .ciapol-login-intro {
-    grid-column: 1;
-    grid-row: 2;
-    align-items: center;
-    gap: 10px;
-    padding: 26px 24px 4px;
-    text-align: center;
-    color: var(--theme-elevation-900);
-  }
-
-  .ciapol-login-intro__eyebrow {
-    color: var(--ciapol-bleu);
-  }
-
-  .ciapol-login-intro__title {
-    font-size: clamp(1.9rem, 8vw, 2.4rem);
-    color: var(--theme-elevation-1000);
-  }
-
-  .ciapol-login-intro__title-line {
-    color: var(--theme-elevation-700);
-  }
-
-  .ciapol-login-intro__lead {
-    color: var(--theme-elevation-600);
-  }
-
-  .ciapol-login-intro__site {
-    color: var(--ciapol-bleu);
-    border-color: color-mix(in srgb, var(--ciapol-bleu) 35%, transparent);
-  }
-
-  .login__form {
-    grid-column: 1;
-    grid-row: 3;
-    align-self: start;
-    width: 100%;
-    padding: 22px 24px 48px;
-    background: none;
-    border: 0;
-    border-radius: 0;
-    box-shadow: none;
+/* Sur téléphone, les champs restent à 16 px : pas de zoom automatique. */
+@media (max-width: 768px) {
+  .field-type input,
+  .field-type textarea,
+  .field-type select,
+  .search-filter__input,
+  .login .field-type input[type='email'],
+  .login .field-type input[type='password'] {
+    font-size: 16px;
   }
 }
 
-/* Date figée d’un message reçu : elle se lit comme du texte, en encre. */
-.collection-edit--submissions .date-time-field input:disabled,
-.collection-edit--submissions .date-time-field input[readonly] {
-  color: var(--theme-elevation-900);
-  -webkit-text-fill-color: var(--theme-elevation-900);
+@media (prefers-reduced-motion: reduce) {
+  .btn,
+  .field-type input,
+  .field-type textarea,
+  .field-type select,
+  .table-wrap tbody tr,
+  .collection-list .table tbody tr {
+    transition: none;
+  }
+  .btn:not(.btn--disabled):active {
+    transform: none;
+  }
+  .btn[data-ciapol-busy='true']::after {
+    animation-duration: 1800ms;
+  }
 }

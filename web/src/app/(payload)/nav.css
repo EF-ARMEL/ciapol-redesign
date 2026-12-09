@@ -60,8 +60,8 @@ body {
 
 .nav {
   --nav-padding-block-start: 12px;
-  background: var(--theme-elevation-0);
-  border-right: 1px solid var(--theme-elevation-150);
+  background: var(--lagune-surface);
+  border-right: 1px solid var(--lagune-border);
 }
 
 .nav__wrap {
@@ -84,7 +84,7 @@ body {
   /* Laisse la place au bouton de fermeture du menu, en haut à gauche. */
   padding-left: 40px;
   padding-bottom: 18px;
-  border-bottom: 1px solid var(--theme-elevation-150);
+  border-bottom: 1px solid var(--lagune-border);
 }
 
 .cn-brand__logo {
@@ -99,14 +99,14 @@ body {
 }
 
 .cn-brand__name {
-  font-family: var(--ciapol-display, 'Arial Narrow', Impact, sans-serif);
-  font-size: 1.45rem;
+  font-family: var(--ciapol-display, Georgia, serif);
+  font-size: 1.5rem;
   letter-spacing: 0.01em;
-  color: var(--theme-elevation-1000);
+  color: var(--lagune-text);
 }
 
 .cn-brand__sub {
-  color: var(--theme-elevation-600);
+  color: var(--lagune-muted);
   font-size: 0.8125rem;
 }
 
@@ -115,11 +115,11 @@ body {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 14px;
-  border-radius: var(--style-radius-m);
-  background: var(--ciapol-bleu);
-  color: #fcfdff;
+  border-radius: var(--lagune-radius-control);
+  background: var(--lagune-primary);
+  color: #ffffff;
   font-weight: 600;
   text-decoration: none;
   transition:
@@ -137,8 +137,8 @@ body {
 }
 
 .cn-write:hover {
-  background: var(--ciapol-abysse);
-  color: #fcfdff;
+  background: var(--lagune-primary-hover);
+  color: #ffffff;
 }
 
 .cn-write:active {
@@ -155,13 +155,13 @@ body {
 .nav-group__toggle {
   width: 100%;
   padding: 6px 8px 6px 10px;
-  color: var(--theme-elevation-500);
+  color: var(--lagune-muted);
 }
 
 .nav-group__label {
   font-size: 0.8125rem;
   font-weight: 600;
-  color: var(--theme-elevation-500);
+  color: var(--lagune-muted);
 }
 
 /* ---------- Liens ---------- */
@@ -172,10 +172,10 @@ body {
   align-items: center;
   gap: 10px;
   width: 100%;
-  min-height: 38px;
-  padding: 0 10px;
-  border-radius: var(--style-radius-m);
-  color: var(--theme-elevation-800);
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: var(--lagune-radius-control);
+  color: var(--lagune-text);
   text-decoration: none;
   transition:
     background-color 180ms var(--ciapol-ease),
@@ -202,8 +202,8 @@ body {
 }
 
 .nav a.nav__link:hover {
-  background: var(--theme-elevation-50);
-  color: var(--theme-elevation-1000);
+  background: var(--lagune-hover);
+  color: var(--lagune-text);
 }
 
 .nav a.nav__link:hover::before {
@@ -213,8 +213,8 @@ body {
 /* Page en cours (Payload ajoute l'indicateur) : surface bleutée et trait CIAPOL. */
 .nav .nav__link:has(.nav__link-indicator),
 .nav .nav__link.is-current {
-  background: color-mix(in srgb, var(--ciapol-bleu) 9%, transparent);
-  color: var(--ciapol-bleu);
+  background: var(--lagune-primary-soft);
+  color: var(--lagune-primary);
   font-weight: 600;
 }
 
@@ -233,7 +233,7 @@ body {
   width: 3px;
   height: auto;
   border-radius: 0 3px 3px 0;
-  background: var(--ciapol-bleu);
+  background: var(--lagune-primary);
 }
 
 #nav-articles { --ico: var(--ico-articles); }
@@ -248,7 +248,7 @@ body {
 
 .cn-site {
   margin-top: 8px;
-  border-top: 1px solid var(--theme-elevation-150);
+  border-top: 1px solid var(--lagune-border);
   border-radius: 0 !important;
   padding-top: 4px !important;
 }
@@ -258,14 +258,14 @@ body {
 .nav__controls {
   width: 100%;
   padding-top: 12px;
-  border-top: 1px solid var(--theme-elevation-150);
+  border-top: 1px solid var(--lagune-border);
 }
 
 .nav__log-out {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  color: var(--theme-elevation-600);
+  color: var(--lagune-muted);
   text-decoration: none;
 }
 
