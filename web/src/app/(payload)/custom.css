@@ -239,6 +239,18 @@ select:focus-visible,
     color 200ms var(--lagune-ease);
 }
 
+/* Aucun soulignement dans un bouton, ni au survol ni au clavier.
+   La règle `a:hover` plus haut ne doit pas gagner sur les boutons-liens
+   (« Créer », « Ajouter un média »…). */
+.btn:hover,
+.btn:focus,
+.btn:focus-visible,
+.btn:active,
+.btn:hover .btn__label,
+.btn:focus .btn__label {
+  text-decoration: none;
+}
+
 .btn__label {
   display: inline-flex;
   align-items: center;
@@ -291,10 +303,11 @@ select:focus-visible,
   color: var(--lagune-primary);
   padding-inline: 8px;
 }
-.btn--style-tertiary:hover,
-.btn--style-none:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
+.btn--style-tertiary:not(.btn--disabled):hover,
+.btn--style-none:not(.btn--disabled):hover {
+  background: var(--lagune-primary-soft);
+  color: var(--lagune-primary);
+  text-decoration: none;
 }
 
 /* Danger */
