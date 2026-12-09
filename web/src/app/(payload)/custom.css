@@ -765,6 +765,23 @@ input[type='radio'] {
 .app-header {
   border-bottom: 1px solid var(--lagune-border);
 }
+
+/* Logo du fil d'Ariane (« Accueil » du menu) : Payload le coince dans
+   16 px, où il est illisible. On lui donne 28 px et on cale l'image dedans. */
+.step-nav .step-nav__home {
+  width: 28px;
+  height: 28px;
+  flex: none;
+}
+
+.step-nav .step-nav__home img,
+.step-nav .ciapol-icon {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+}
 .app-header__bg {
   background: var(--lagune-surface);
 }
