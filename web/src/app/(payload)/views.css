@@ -356,6 +356,31 @@
   visibility: hidden;
 }
 
+/* Téléphone : la barre d'actions passe sur deux lignes au lieu de couper le
+   bouton principal derrière un défilement horizontal. */
+@media (max-width: 640px) {
+  .doc-controls__controls-wrapper {
+    height: auto;
+    min-height: var(--doc-controls-height);
+    padding-block: 8px;
+  }
+
+  .doc-controls__controls {
+    flex-wrap: wrap;
+    width: 100%;
+    overflow: visible;
+    row-gap: 8px;
+  }
+
+  .doc-controls__controls::after {
+    display: none;
+  }
+
+  .doc-controls__controls .btn {
+    flex: 1 1 100%;
+  }
+}
+
 .doc-controls__meta > .doc-controls__list-item:only-child > .doc-controls__value:only-child {
   font-family: var(--ciapol-display, Georgia, serif);
   font-weight: 400;

@@ -153,8 +153,12 @@ body {
 }
 
 .nav-group__toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   width: 100%;
-  padding: 6px 8px 6px 10px;
+  min-height: 44px;
+  padding: 0 8px 0 10px;
   color: var(--lagune-muted);
 }
 

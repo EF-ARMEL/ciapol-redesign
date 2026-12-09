@@ -217,6 +217,9 @@ select:focus-visible,
    ========================================================================== */
 
 .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   min-height: 44px;
   padding: 0 20px;
   border: 1px solid transparent;
@@ -224,9 +227,11 @@ select:focus-visible,
   font-family: var(--ciapol-body);
   font-size: 0.9375rem;
   font-weight: 600;
-  line-height: 1;
+  line-height: 1.2;
   letter-spacing: 0;
+  text-align: center;
   text-decoration: none;
+  vertical-align: middle;
   box-shadow: none;
   transition:
     background-color 200ms var(--lagune-ease),
@@ -237,7 +242,10 @@ select:focus-visible,
 .btn__label {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
+  line-height: inherit;
+  text-align: center;
 }
 
 /* Primaire */
@@ -313,9 +321,9 @@ select:focus-visible,
   opacity: 1;
 }
 
-/* Taille */
+/* Taille : la petite garde aussi 44px de haut. */
 .btn--size-small {
-  min-height: 38px;
+  min-height: 44px;
   padding: 0 14px;
   font-size: 0.875rem;
 }
@@ -328,16 +336,67 @@ select:focus-visible,
   transform: scale(0.98);
 }
 
-/* Bouton-icône : zone 44x44. */
-.btn--icon,
-.icon-button {
+/* Bouton-icône seule : carré 44x44, symbole centré.
+   Ne pas viser .btn--icon seul : il sert aussi aux boutons icône + texte. */
+.btn--icon-only,
+.icon-button,
+.btn--icon.icon-button {
   width: 44px;
   height: 44px;
+  min-width: 44px;
   min-height: 44px;
   padding: 0;
   display: inline-grid;
   place-items: center;
   border-radius: var(--lagune-radius-control);
+}
+
+.btn--round {
+  border-radius: 999px;
+}
+
+/* Contrôles compacts : même hauteur de 44px que les boutons.
+   Pas de « display » ici : Payload masque le bouton mobile en desktop. */
+.nav-toggler {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  text-align: center;
+  border-radius: var(--lagune-radius-control);
+  color: var(--lagune-text);
+}
+
+.nav-toggler:hover {
+  background: var(--lagune-hover);
+}
+
+.list-controls .pill,
+.search-bar .pill,
+.list-controls .popup-button,
+.per-page .popup-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding-inline: 14px;
+  border-radius: var(--lagune-radius-control);
+}
+
+/* Flèches de tri de l'en-tête de tableau. */
+.sort-column__button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  min-height: 44px;
+  padding: 2px 0;
+  color: var(--lagune-muted);
+}
+
+.sort-column__button.sort-column--active {
+  color: var(--lagune-primary);
 }
 
 /* Chargement dans le bouton cliqué (BusyButtons). */
@@ -598,6 +657,24 @@ input[type='radio'] {
 .page-controls .btn,
 .paginator .btn {
   border-radius: var(--lagune-radius-control);
+}
+
+/* Numéros et flèches de page : cible de 44px, contenu centré. */
+.paginator button,
+.paginator .btn,
+.paginator .clickable-arrow {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+.paginator__page,
+.paginator .clickable-arrow {
+  width: auto;
+  height: auto;
 }
 
 /* ==========================================================================

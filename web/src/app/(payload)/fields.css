@@ -17,6 +17,24 @@
   margin: 0;
 }
 
+/* Bouton « … » des en-têtes de bloc : la cible tactile fait 44px,
+   le symbole reste compact dans la ligne. */
+.array-field__header-action .popup-button,
+.clipboard-action__popup .popup-button {
+  position: relative;
+}
+
+.array-field__header-action .popup-button::before,
+.clipboard-action__popup .popup-button::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 44px;
+  height: 44px;
+  transform: translate(-50%, -50%);
+}
+
 .section-images__add .btn__label {
   display: inline-flex;
   align-items: center;
