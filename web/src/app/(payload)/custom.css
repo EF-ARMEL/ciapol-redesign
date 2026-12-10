@@ -766,6 +766,23 @@ input[type='radio'] {
   border-bottom: 1px solid var(--lagune-border);
 }
 
+/* Payload donne width: 100 % au fil d'Ariane, qui pousse alors le bouton de
+   compte hors de l'écran sur mobile. On le laisse prendre la place restante
+   et se couper dans son cadre ; le dernier maillon finit par des points. */
+.app-header__step-nav-wrapper {
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.app-header__step-nav-wrapper > .step-nav {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+
+
 /* Logo du fil d'Ariane (« Accueil » du menu) : Payload le coince dans
    16 px, où il est illisible. L'image source est un logotype large (200 × 137),
    donc on élargit la cible et on garde l'image entière. */
@@ -784,6 +801,18 @@ input[type='radio'] {
   .step-nav .step-nav__home {
     width: 76px;
     height: 52px;
+  }
+}
+
+/* Sous 360 px, le logo de 64 px ne laisse plus de place au nom de la page :
+   on le réduit un peu et on resserre l'espacement du fil. */
+@media (max-width: 360px) {
+  .step-nav {
+    gap: 4px;
+  }
+  .step-nav .step-nav__home {
+    width: 52px;
+    height: 36px;
   }
 }
 
