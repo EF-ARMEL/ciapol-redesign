@@ -797,7 +797,9 @@ input[type='radio'] {
   flex: none;
 }
 
-@media (min-width: 769px) {
+/* L'en-tête ne mesure que 55 px jusqu'à 1024 px : le grand logo y touchait
+   les bords. Il n'est agrandi qu'à partir de 1025 px, où l'en-tête fait 65 px. */
+@media (min-width: 1025px) {
   .step-nav .step-nav__home {
     width: 76px;
     height: 52px;
