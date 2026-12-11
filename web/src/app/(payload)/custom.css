@@ -804,6 +804,25 @@ input[type='radio'] {
   }
 }
 
+/* Sur téléphone, le fil d'Ariane réservait 20 px pour un dégradé de fin qui
+   n'apparaît jamais : en le retirant, le sélecteur du tableau de bord affiche
+   son libellé entier (« Tableau de b… » à 390 px) sans pousser le compte.
+   Le sélecteur garde sa hauteur mais perd un peu de marge intérieure. */
+@media (max-width: 768px) {
+  .step-nav::after {
+    display: none;
+  }
+  .step-nav {
+    gap: 6px;
+  }
+  .dashboard-breadcrumb-select .rs__control {
+    padding: 0 10px;
+    /* Le chevron reste sur la même ligne que le libellé : il passait sous
+       le texte quand la place manquait (320–360 px). */
+    flex-wrap: nowrap;
+  }
+}
+
 /* Sous 360 px, le logo de 64 px ne laisse plus de place au nom de la page :
    on le réduit un peu et on resserre l'espacement du fil. */
 @media (max-width: 360px) {
