@@ -823,6 +823,18 @@ input[type='radio'] {
   }
 }
 
+/* Sous 380 px, le libellé « Tableau de bord » perdait encore ses dernières
+   lettres : on resserre le fil et la marge du sélecteur de 4 px de chaque
+   côté, sans toucher au bouton de compte. */
+@media (max-width: 380px) {
+  .step-nav {
+    gap: 4px;
+  }
+  .dashboard-breadcrumb-select .rs__control {
+    padding: 0 8px;
+  }
+}
+
 /* Sous 360 px, le logo de 64 px ne laisse plus de place au nom de la page :
    on le réduit un peu et on resserre l'espacement du fil. */
 @media (max-width: 360px) {
@@ -832,6 +844,11 @@ input[type='radio'] {
   .step-nav .step-nav__home {
     width: 52px;
     height: 36px;
+  }
+  /* 360 px est la largeur la plus juste : 4 px de marge intérieure en moins
+     font tenir le libellé entier. */
+  .dashboard-breadcrumb-select .rs__control {
+    padding: 0 6px;
   }
 }
 
