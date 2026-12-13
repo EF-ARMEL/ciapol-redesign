@@ -735,27 +735,33 @@ input[type='radio'] {
   background: rgba(27, 42, 36, 0.5);
 }
 
-.payload-toast,
-.toast {
+/* Payload nomme la pastille « payload-toast-item » et sa variante
+   « toast-success » : les règles visaient « payload-toast », qui n'existe pas,
+   et les notifications restaient au style par défaut. */
+.payload-toast-container .payload-toast-item {
   border-radius: var(--lagune-radius-control);
   border: 1px solid var(--lagune-border);
   background: var(--lagune-surface);
   color: var(--lagune-text);
+  box-shadow: 0 18px 32px -24px rgba(27, 42, 36, 0.35);
 }
-.payload-toast--success {
+.payload-toast-item.toast-success {
   border-color: var(--lagune-success);
   background: var(--lagune-success-bg);
   color: var(--lagune-success);
 }
-.payload-toast--error {
+.payload-toast-item.toast-error {
   border-color: var(--lagune-danger);
   background: var(--lagune-danger-bg);
   color: var(--lagune-danger);
 }
-.payload-toast--warning {
+.payload-toast-item.toast-warning {
   border-color: var(--lagune-warning);
   background: var(--lagune-warning-bg);
   color: var(--lagune-warning);
+}
+.payload-toast-item .toast-title {
+  font-weight: 600;
 }
 
 /* ==========================================================================
