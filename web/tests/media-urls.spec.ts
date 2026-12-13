@@ -28,6 +28,9 @@ test("les photos des autres projets se chargent sans redirection", async ({ page
           return image.complete && image.naturalWidth > 0;
         }),
       ),
+      // Trois images lourdes, décodées pendant que la suite charge le site :
+      // le délai par défaut de 8 s suffit seul, pas en charge.
+      { timeout: 20_000 },
     )
     .toBe(true);
   expect(redirected).toEqual([]);

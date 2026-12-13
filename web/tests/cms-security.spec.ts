@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { supprimerArticle } from "./suppression";
 
 /* Garde-fous de sécurité côté site public :
    - sans session, les routes Payload privées restent fermées (403) ;
@@ -86,9 +87,6 @@ test("un titre contenant </script> ne casse ni la page ni le JSON-LD", async ({ 
     expect(article.headline).toBe(title.slice(0, 110));
     expect(parsed.some((b) => b["@type"] === "BreadcrumbList"), "BreadcrumbList absent du JSON-LD").toBeTruthy();
   } finally {
-    if (id !== undefined) {
-      const removed = await request.delete(`/api/articles/${id}`, { headers: auth });
-      expect(removed.ok(), "suppression de l'actualité d'essai").toBeTruthy();
-    }
+    if (id !== undefined) await supprimerArticle(request, auth, id);
   }
 });

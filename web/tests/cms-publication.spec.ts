@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { supprimerArticle } from "./suppression";
 
 /* Le site public suit le CMS : une actualité publiée dans l'administration
    apparaît sur le site, sa modification est reprise, sa suppression la retire.
@@ -48,8 +49,8 @@ test("publier, modifier puis supprimer une actualité met le site à jour", asyn
     }).toPass({ timeout: 20_000 });
 
     // 3. Suppression : la fiche disparaît (404).
-    const removed = await request.delete(`/api/articles/${id}`, { headers: auth });
-    expect(removed.ok()).toBeTruthy();
+    if (id === undefined) throw new Error("identifiant de l'actualité d'essai manquant");
+    await supprimerArticle(request, auth, id);
     id = undefined;
     await expect(async () => {
       const res = await page.goto(`/actualites/${slug}/`);
@@ -57,7 +58,7 @@ test("publier, modifier puis supprimer une actualité met le site à jour", asyn
     }).toPass({ timeout: 20_000 });
   } finally {
     // Ne jamais laisser l'actualité d'essai en base si une étape échoue.
-    if (id !== undefined) await request.delete(`/api/articles/${id}`, { headers: auth });
+    if (id !== undefined) await supprimerArticle(request, auth, id);
   }
 });
 

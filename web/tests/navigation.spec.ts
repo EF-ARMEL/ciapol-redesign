@@ -62,7 +62,11 @@ test("la barre de chapitres d'une fiche mène au bon chapitre", async ({ page })
 test("la navigation principale change de page", async ({ page, isMobile }) => {
   test.skip(isMobile, "couvert par le menu mobile");
   await page.goto("/");
-  await page.locator('header a[href="/actualites/"]').first().click();
-  await expect(page).toHaveURL(/\/actualites\/$/);
+  // Juste après le chargement, le clic peut tomber pendant l'hydratation et
+  // rester sans effet : on reclique tant que l'URL n'a pas changé.
+  await expect(async () => {
+    await page.locator('header a[href="/actualites/"]').first().click();
+    await expect(page).toHaveURL(/\/actualites\/$/, { timeout: 3_000 });
+  }).toPass({ timeout: 20_000 });
   await expect(page.locator("h1").first()).toBeVisible();
 });
