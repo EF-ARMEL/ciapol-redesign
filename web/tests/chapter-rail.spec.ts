@@ -25,21 +25,40 @@ test.describe("rail de chapitres", () => {
     await page.goto("/services/cipomar/");
     await expect(page.locator(RAIL)).toBeVisible();
 
-    const box = await railBox(page);
+    await railBox(page);
 
     const links = page.locator(LINK);
     const count = await links.count();
     expect(count).toBeGreaterThan(1);
     // Vertical : les chapitres s'empilent de haut en bas dans une même colonne.
-    const firstBox = (await links.first().boundingBox())!;
-    const lastBox = (await links.last().boundingBox())!;
-    expect(lastBox.y).toBeGreaterThan(firstBox.y + 10);
-    expect(Math.abs(lastBox.x - firstBox.x)).toBeLessThan(2);
+    // La mesure attend que la colonne soit placée : au tout premier chargement,
+    // la feuille de style arrive parfois après la première peinture et les liens
+    // sont encore mesurés à leur position de repli.
+    const colonne = async () => {
+      const firstBox = (await links.first().boundingBox())!;
+      const lastBox = (await links.last().boundingBox())!;
+      return { dy: lastBox.y - firstBox.y, dx: Math.abs(lastBox.x - firstBox.x) };
+    };
+    await expect.poll(async () => (await colonne()).dy, { timeout: 3_000 }).toBeGreaterThan(10);
+    await expect.poll(async () => (await colonne()).dx, { timeout: 3_000 }).toBeLessThan(2);
 
-    // Fixé : il reste au même endroit après défilement.
-    const before = box.y;
+    // Collé : le rail vit dans le flux, se place sous le hero puis se fige à la
+    // distance fixée par le CSS, `top: calc(--hdr-bottom + 16px)`. Sa position
+    // absolue peut donc suivre l'en-tête qui se replie ; ce qui est garanti,
+    // c'est cette distance sous l'en-tête, constante pendant la lecture.
+    const railOffset = () =>
+      page.evaluate(() => {
+        const bar = document.querySelector(".dbody__bar")!.getBoundingClientRect();
+        const hdr = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--hdr-bottom")) || 0;
+        return bar.y - hdr;
+      });
+    await page.evaluate(() => window.scrollTo(0, 1600));
+    await expect.poll(() => railBox(page).then((b) => b.y), { timeout: 3_000 }).toBeLessThan(200);
+    const before = await railOffset();
     await page.evaluate(() => window.scrollTo(0, 2400));
-    await expect.poll(() => railBox(page).then((b) => Math.abs(b.y - before))).toBeLessThan(2);
+    await expect
+      .poll(async () => Math.abs((await railOffset()) - before), { timeout: 3_000 })
+      .toBeLessThan(2);
 
     const last = links.nth(count - 1);
     await last.click();
@@ -87,9 +106,11 @@ test.describe("rail de chapitres", () => {
   test("il s'efface à la fin de la fiche, avant le pied de page", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/services/cipomar/");
-    // Bas de page réel : la touche Fin (Lenis reprend un window.scrollTo, et la
-    // molette n'existe pas sur WebKit mobile).
-    await page.keyboard.press("End");
+    // Bas de page réel. On attend que Lenis soit monté (il remet le défilement
+    // à zéro au démarrage), puis on descend : la touche Fin dépend du moteur et
+    // n'agit pas sur WebKit mobile.
+    await page.waitForFunction(() => document.documentElement.classList.contains("lenis"));
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
     // Le rail ne doit plus flotter par-dessus le carrousel, l'appel et le footer.
     await expect(page.locator(RAIL)).toBeHidden();

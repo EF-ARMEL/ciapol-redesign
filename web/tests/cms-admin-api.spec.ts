@@ -78,7 +78,10 @@ test.describe("suppression de l'onglet et de la vue API dans l'administration", 
         await expect(page.locator(".doc-tab", { hasText: "Éditer" })).toBeVisible();
         await expect(page.locator('.doc-tab[href*="/versions/"]')).toBeVisible();
       } else {
-        await expect(page.locator(".doc-tabs")).toBeHidden();
+        // Sans versions, Payload garde la barre avec un seul onglet « Éditer » :
+        // elle ne doit proposer ni Versions ni API.
+        await expect(page.locator(".doc-tabs .doc-tab")).toHaveCount(1);
+        await expect(page.locator('.doc-tab[href*="/versions/"]')).toHaveCount(0);
       }
 
       // La sous-route /api/ elle-même ne doit plus exposer le JSON brut.
