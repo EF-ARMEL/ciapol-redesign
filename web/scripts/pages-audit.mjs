@@ -1,6 +1,6 @@
 /* Audit de toutes les pages du site : statut HTTP, texte d'erreur visible,
    erreurs JavaScript et images cassées. Lancer : node scripts/pages-audit.mjs */
-import { chromium } from "playwright";
+import { chromium } from "@playwright/test";
 
 const BASE = process.env.BASE ?? "http://localhost:3100";
 const xml = await (await fetch(`${BASE}/sitemap.xml`)).text();

@@ -1,7 +1,7 @@
 /* Audit responsive : débordement horizontal, images cassées ou sans source,
    éléments qui sortent de la fenêtre. Lancer : node scripts/responsive-audit.mjs
    BASE=http://localhost:3100 VIEWPORT=mobile|desktop */
-import { chromium } from "playwright";
+import { chromium } from "@playwright/test";
 
 const BASE = process.env.BASE ?? "http://localhost:3100";
 const MODE = process.env.VIEWPORT ?? "mobile";
