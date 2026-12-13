@@ -9,4 +9,6 @@ node_modules
 
 # Captures de travail de Playwright MCP
 .playwright-mcp/
+# Pièces jointes (captures) déposées par le client
+.cloud-attachments/
 .freebuff
