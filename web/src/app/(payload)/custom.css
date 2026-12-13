@@ -875,6 +875,55 @@ input[type='radio'] {
 .app-header__bg {
   background: var(--lagune-surface);
 }
+
+/* Le sélecteur du fil d'Ariane ouvre la liste des rubriques sous la barre.
+   Le bandeau du fil était en « overflow: hidden » (pour son dégradé de fin) :
+   la liste s'ouvrait dessous, donc invisible. On la laisse dépasser tant
+   qu'elle est ouverte. */
+.app-header__step-nav-wrapper:has(.rs__menu) {
+  overflow: visible;
+}
+
+/* Entrées de cette liste : elles gardent toujours un texte foncé sur fond
+   clair, quel que soit l'état (survol, entrée active, entrée choisie). */
+.rs__option {
+  color: var(--lagune-text);
+  background: transparent;
+  cursor: pointer;
+}
+
+.rs__option:hover,
+.rs__option--is-focused {
+  background: var(--lagune-hover);
+  color: var(--lagune-text);
+}
+
+.rs__option--is-selected {
+  color: var(--lagune-primary);
+  font-weight: 600;
+}
+
+/* Liens du menu latéral : le libellé et son icône restent lisibles au survol
+   et au clavier, sur toutes les largeurs. */
+.nav a.nav__link:hover,
+.nav a.nav__link:focus-visible,
+.nav a.nav__link:hover .nav__link-label,
+.nav a.nav__link:focus-visible .nav__link-label {
+  color: var(--lagune-text);
+}
+
+.nav a.nav__link:focus-visible {
+  outline: 2px solid var(--lagune-primary);
+  outline-offset: -2px;
+}
+
+/* La liste passe au-dessus du contenu de la page et garde son fond opaque. */
+.rs__menu {
+  background: var(--lagune-surface);
+  border: 1px solid var(--lagune-border);
+  border-radius: var(--lagune-radius-control);
+  box-shadow: 0 18px 36px -22px rgba(4, 23, 58, 0.45);
+}
 .template-default__wrap {
   background: var(--lagune-bg);
 }

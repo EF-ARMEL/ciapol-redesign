@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import UnitDetail, { altFor, type SectionRender } from "@/components/detail/UnitDetail";
 import Blocks from "@/components/detail/Blocks";
 import { DetailSection } from "@/components/detail/Detail";
+import { Reveal } from "@/motion/primitives";
 import SpillScene from "@/components/detail/scenes/SpillScene";
 import SampleColumns from "@/components/detail/scenes/SampleColumns";
 import MilieuxTabs from "@/components/detail/scenes/MilieuxTabs";
@@ -16,6 +17,7 @@ import {
   nestedGroups,
   sectionOf,
   splitTitle,
+  withoutImages,
   type Block,
 } from "@/components/detail/parse";
 import "@/components/detail/detail.css";
@@ -62,6 +64,62 @@ const cipomarLutte: SectionRender = (s) => (
     </div>
   </section>
 );
+
+/* CIPOMAR : la notice du plan POLLUMAR. Le texte officiel reste mot pour mot ;
+   la mise en page le découpe en une référence légale, un récit aéré et les
+   chiffres du littoral, repris tels quels dans ce même texte. */
+const cipomarKnow: SectionRender = (s) => {
+  const { rest } = splitTitle(s);
+  const img = imagesIn(rest)[0];
+  const texte = withoutImages(rest);
+  const plat = s.markdown.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+  const chiffre = (re: RegExp) => plat.match(re)?.[1];
+  const figures = [
+    { n: chiffre(/\b(500)\s*km de côtes/i), l: "km de côtes" },
+    { n: chiffre(/\b(300)\s*km de lagune/i), l: "km de lagune intérieure" },
+    { n: chiffre(/(1[.,]?200)\s*km2/i), l: "km² de lagune" },
+    { n: chiffre(/(210[.,]?000)\s*km2/i), l: "km² de superficie" },
+  ].filter((f): f is { n: string; l: string } => Boolean(f.n));
+  const decret = plat.match(/décret\s*n°\s*([\d-]+)/i)?.[1];
+  const date = plat.match(/(\d{1,2}\s+[a-zéûô]+\s+\d{4})/i)?.[1];
+  return (
+    <section id={s.id} aria-labelledby={`${s.id}-titre`} className="know know--cipo">
+      <header className="know__head">
+        <h2 id={`${s.id}-titre`} className="eyebrow know__kicker">
+          Bon à savoir
+        </h2>
+        {decret ? (
+          <p className="know__ref">
+            Décret n°{decret}
+            {date ? ` · ${date}` : ""}
+          </p>
+        ) : null}
+      </header>
+      <div className="know__grid">
+        <Reveal className="know__text">
+          <div className="know__body">
+            <Blocks blocks={texte} />
+          </div>
+        </Reveal>
+        {img ? (
+          <figure className="know__figure">
+            <img src={img.src} alt={img.alt || altFor("CIPOMAR", "Bon à savoir")} loading="lazy" decoding="async" />
+          </figure>
+        ) : null}
+      </div>
+      {figures.length ? (
+        <ul className="know__figures">
+          {figures.map((f) => (
+            <li key={f.l} className="know__fig">
+              <span className="know__fig-n display">{f.n}</span>
+              <span className="know__fig-l">{f.l}</span>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </section>
+  );
+};
 
 /* LCE : le tableau officiel des analyses, en trois éprouvettes. */
 const lceTable: SectionRender = (s) => {
@@ -133,7 +191,10 @@ const sdgspServices: SectionRender = (s) => (
 );
 
 const CONFIG: Record<Slug, { renders?: Record<string, SectionRender>; labels?: Record<string, string> }> = {
-  cipomar: { renders: { "lutte-et-perspectives": cipomarLutte }, labels: { "lutte-et-perspectives": "Lutte et perspectives" } },
+  cipomar: {
+    renders: { "bon-a-savoir": cipomarKnow, "lutte-et-perspectives": cipomarLutte },
+    labels: { "lutte-et-perspectives": "Lutte et perspectives" },
+  },
   lce: { renders: { "tableau-analyses": lceTable }, labels: { "tableau-analyses": "Liste des analyses" } },
   unipol: { renders: { missions: unipolMissions } },
   sdiic: { renders: { procedures: sdiicProcedures }, labels: { procedures: "Procédures" } },
