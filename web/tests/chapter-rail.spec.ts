@@ -22,7 +22,7 @@ const textRight = (page: Page) =>
 test.describe("rail de chapitres", () => {
   test("il est vertical, visible et suit la lecture", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto("/services/cipomar/");
+    await page.goto("/projets/rno/");
     await expect(page.locator(RAIL)).toBeVisible();
 
     await railBox(page);
@@ -76,7 +76,7 @@ test.describe("rail de chapitres", () => {
   for (const width of [1440, 1200]) {
     test(`aucun chevauchement du texte en ${width} px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
-      await page.goto("/services/cipomar/");
+      await page.goto("/projets/rno/");
       const box = await railBox(page);
       const right = await textRight(page);
       expect(right).toBeLessThanOrEqual(box.x);
@@ -85,7 +85,7 @@ test.describe("rail de chapitres", () => {
 
   test("aucun chevauchement et pastilles de 24 px sur téléphone", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto("/services/cipomar/");
+    await page.goto("/projets/rno/");
     const box = await railBox(page);
     const right = await textRight(page);
     expect(right).toBeLessThanOrEqual(box.x);
@@ -105,7 +105,7 @@ test.describe("rail de chapitres", () => {
 
   test("il s'efface à la fin de la fiche, avant le pied de page", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto("/services/cipomar/");
+    await page.goto("/projets/rno/");
     // Bas de page réel. On attend que Lenis soit monté (il remet le défilement
     // à zéro au démarrage), puis on descend : la touche Fin dépend du moteur et
     // n'agit pas sur WebKit mobile.
@@ -119,7 +119,7 @@ test.describe("rail de chapitres", () => {
 
   test('le sommaire ne chevauche ni le contenu ni le footer', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto('/services/cipomar/');
+    await page.goto('/projets/rno/');
 
     await expect(page.locator(RAIL)).toBeVisible();
     const rb = await page.locator(RAIL).boundingBox();

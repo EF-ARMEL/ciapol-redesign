@@ -83,7 +83,7 @@ export default function UnitDetail({
         image={doc.heroBg ? { src: doc.heroBg, alt: "" } : undefined}
         unit={unit}
       />
-      <DetailBody toc={toc}>
+      <DetailBody toc={service ? [] : toc}>
         {sections.map((s, i) => {
           const { flip, n } = layout[i];
           const { title, rest } = splitTitle(s);

@@ -31,7 +31,7 @@ test.describe("menu mobile", () => {
 });
 
 test("la barre de chapitres d'une fiche mène au bon chapitre", async ({ page }) => {
-  await page.goto("/services/cipomar/");
+  await page.goto("/projets/rno/");
   const links = page.locator(".dbody__bar .toc a");
   expect(await links.count()).toBeGreaterThan(1);
   const last = links.last();
