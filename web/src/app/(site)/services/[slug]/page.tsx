@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import UnitDetail, { altFor, type SectionRender } from "@/components/detail/UnitDetail";
 import Blocks from "@/components/detail/Blocks";
 import { DetailSection } from "@/components/detail/Detail";
-import KnowCipomar, { cipomarKnowProps } from "@/components/detail/KnowCipomar";
+import KnowAccroche, { knowAccrocheProps } from "@/components/detail/KnowAccroche";
 import SpillScene from "@/components/detail/scenes/SpillScene";
 import SampleColumns from "@/components/detail/scenes/SampleColumns";
 import MilieuxTabs from "@/components/detail/scenes/MilieuxTabs";
@@ -68,11 +68,11 @@ const cipomarLutte: SectionRender = (s) => (
    la mise en page le découpe en une accroche, un récit en colonne et les
    chiffres du littoral, repris tels quels dans ce même texte. */
 const cipomarKnow: SectionRender = (s) => {
-  const p = cipomarKnowProps(s);
+  const p = knowAccrocheProps(s, { code: "CIPOMAR", legal: true, figures: true });
   return (
-    <KnowCipomar id={s.id} decret={p.decret} date={p.date} figures={p.figures} img={p.img} lead={p.lead} rest={p.rest}>
+    <KnowAccroche id={s.id} decret={p.decret} date={p.date} figures={p.figures} img={p.img} lead={p.lead} restText={p.restText}>
       <Blocks blocks={p.blocks} />
-    </KnowCipomar>
+    </KnowAccroche>
   );
 };
 

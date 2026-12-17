@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 import type { Crumb } from "@/components/ui/Breadcrumb";
 import Blocks from "./Blocks";
-import { DetailBody, DetailCta, DetailHero, DetailSection, KnowPanel } from "./Detail";
+import { DetailBody, DetailCta, DetailHero, DetailSection } from "./Detail";
+import KnowAccroche, { knowAccrocheProps } from "./KnowAccroche";
 import Siblings, { type Sibling } from "./Siblings";
 import type { TocItem } from "./Toc";
 import { imagesIn, splitTitle, withoutImages, type DetailDoc, type Section } from "./parse";
@@ -82,12 +83,11 @@ export default function UnitDetail({
             );
           }
           if (s.name === "bon-a-savoir") {
-            const first = imagesIn(s.blocks)[0];
-            const img = first ? { ...first, alt: first.alt || altFor(doc.code, "Bon à savoir") } : undefined;
+            const p = knowAccrocheProps(s, { code: doc.code });
             return (
-              <KnowPanel key={s.id} id={s.id} image={img}>
-                <Blocks blocks={withoutImages(rest)} />
-              </KnowPanel>
+              <KnowAccroche key={s.id} id={s.id} img={p.img} lead={p.lead} restText={p.restText}>
+                <Blocks blocks={p.blocks} />
+              </KnowAccroche>
             );
           }
           const imgs = imagesIn(rest).map((im) => ({ ...im, alt: im.alt || altFor(doc.code, title ?? labels[s.name]) }));
