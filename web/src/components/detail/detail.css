@@ -313,27 +313,6 @@
   .spill__text { padding-block: 0; }
 }
 
-/* ------------------------------------------------------------ Ã‰PROUVETTES LCE */
-.samples { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(28px, 4vw, 64px); margin-top: clamp(32px, 4vw, 56px); }
-.samples__col { display: flex; flex-direction: column; gap: 18px; }
-.samples__vial { width: 54px; height: auto; overflow: visible; }
-.samples__liquid { fill: var(--color-lagune); opacity: 0.55; }
-.samples__silt { fill: var(--color-limon); transform: translateY(0); transition: transform 2.2s var(--ease-out-expo) calc(var(--i) * 0.18s), fill 2.2s var(--ease-out-expo) calc(var(--i) * 0.18s); }
-.samples.is-settled .samples__silt { transform: translateY(86px); fill: var(--color-vase); }
-.samples__glass { stroke: var(--color-nuit); stroke-width: 2.5; }
-.samples__lip { stroke: var(--color-nuit); stroke-width: 3; stroke-linecap: round; }
-.samples__title { font-size: var(--text-h3); color: var(--color-nuit); max-width: 14ch; }
-.samples__list { display: flex; flex-direction: column; gap: 10px; color: var(--color-ardoise); line-height: 1.45; }
-.samples__list li { padding-left: 18px; position: relative; opacity: 0.001; transform: translateY(10px); filter: blur(6px); transition: opacity 0.9s var(--ease-out-expo), transform 0.9s var(--ease-out-expo), filter 0.9s var(--ease-out-expo); }
-.samples__list li::before { content: ""; position: absolute; left: 0; top: 0.62em; width: 6px; height: 6px; border-radius: 50%; background: var(--color-ciapol); }
-.samples.is-settled .samples__list li { opacity: 1; transform: none; filter: none; transition-delay: calc(0.6s + var(--i) * 0.18s); }
-@media (prefers-reduced-motion: reduce) {
-  .samples__list li { opacity: 1; transform: none; filter: none; }
-  .samples__silt { transform: translateY(86px); }
-}
-@media (scripting: none) { .samples__list li { opacity: 1; transform: none; filter: none; } }
-@media (max-width: 900px) { .samples { grid-template-columns: minmax(0, 1fr); } .samples__col { display: grid; grid-template-columns: 54px minmax(0, 1fr); column-gap: 20px; } .samples__vial { grid-row: span 2; } }
-
 /* ------------------------------------------------------------ STATIONS RNO */
 .stations { position: relative; margin-top: clamp(28px, 4vw, 56px); }
 .stations__coast { width: 100%; height: clamp(70px, 9vw, 120px); }
@@ -875,3 +854,216 @@
   .kc__lead { max-width: none; }
   .kc__figs { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 16px; }
 }
+
+/* ==========================================================================
+   PAGES SERVICE — GABARIT ÉDITORIAL DE LA MAQUETTE
+   Chapitres « § n » + filet, frise des années, tableau sobre, photos sans
+   cadre. On garde les polices du site (Anton, Inter, JetBrains Mono) et ses
+   mouvements (SplitReveal, Reveal, ImageReveal, Parallax).
+   ========================================================================== */
+.detail--service .dbody__main { gap: clamp(56px, 7vw, 104px); }
+.detail--service .dbody__main > div { min-width: 0; }
+
+.svcs { scroll-margin-top: calc(var(--header-h) + 32px); }
+.svch {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding-bottom: clamp(10px, 1.3vw, 16px);
+  border-bottom: 1px solid var(--color-nuit);
+}
+.svch__n {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  color: var(--color-brume);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.svch__title { font-size: clamp(1.7rem, 1.2rem + 2vw, 2.9rem); color: var(--color-nuit); }
+.svcs__body { margin-top: clamp(22px, 3vw, 38px); max-width: 68ch; }
+.svcs--wide .svcs__body { max-width: none; }
+
+.svcs--split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: clamp(28px, 4.5vw, 72px);
+  align-items: start;
+}
+.svcs--flip .svcs__text { order: 2; }
+.svcs--flip .svcs__media { order: 1; }
+.svcs__text { min-width: 0; }
+.svcs__media { display: grid; gap: 18px; min-width: 0; }
+@media (min-width: 901px) {
+  .svcs--split .svcs__media { position: sticky; top: calc(var(--header-h) + 40px); }
+}
+.svcs__frame { overflow: hidden; border-radius: 0; }
+.svcs__frame > div { height: auto; }
+.svcs__frame img { display: block; width: 100%; height: auto; }
+@media (max-width: 900px) {
+  .svcs--split { grid-template-columns: minmax(0, 1fr); }
+  .svcs--flip .svcs__text, .svcs--flip .svcs__media { order: 0; }
+}
+
+/* Texte courant des chapitres */
+.detail--service .svcs__body { color: var(--color-ardoise); font-size: clamp(1.02rem, 0.98rem + 0.2vw, 1.1rem); line-height: 1.75; }
+.detail--service .svcs__body > * + * { margin-top: clamp(18px, 2vw, 28px); }
+.detail--service .svcs__body .blocks { gap: 1em; }
+.detail--service .prose-ciapol { font-size: inherit; line-height: inherit; }
+
+/* Frise des années (« Bon à savoir ») */
+.svc-hist { display: grid; gap: clamp(22px, 3vw, 40px); }
+.svc-hist .blocks { color: var(--color-ardoise); font-size: clamp(1.02rem, 0.98rem + 0.2vw, 1.1rem); line-height: 1.75; }
+.svc-hist__lead {
+  font-size: clamp(1.45rem, 1.15rem + 1.4vw, 2.3rem);
+  line-height: 1.3;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  color: var(--color-nuit);
+  max-width: 30ch;
+}
+.svc-hist__entries {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(24px, 4vw, 64px);
+}
+.svc-hist__entry { display: grid; gap: clamp(8px, 1vw, 14px); align-content: start; }
+.svc-hist__year {
+  font-size: clamp(2.4rem, 1.6rem + 2.6vw, 4.2rem);
+  line-height: 0.9;
+  color: var(--color-nuit);
+  font-variant-numeric: tabular-nums;
+}
+.svc-hist__text { margin: 0; max-width: 52ch; color: var(--color-ardoise); font-size: clamp(1.02rem, 0.98rem + 0.2vw, 1.1rem); line-height: 1.75; }
+.svc-hist__figwrap { margin: 0; }
+.svc-hist__frame { width: 100%; aspect-ratio: 16 / 7; }
+.svc-hist__frame > div { height: 100%; }
+.svc-hist__frame img { width: 100%; height: 100%; object-fit: cover; }
+.svc-hist__figs {
+  list-style: none;
+  margin: 0;
+  padding: clamp(16px, 2vw, 24px) 0 0;
+  border-top: 1px solid var(--color-ligne);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(14px, 2vw, 26px);
+}
+.svc-hist__fig { display: block; }
+.svc-hist__fig-n {
+  display: block;
+  font-size: clamp(1.6rem, 1.2rem + 1.3vw, 2.3rem);
+  line-height: 1;
+  color: var(--color-nuit);
+  font-variant-numeric: tabular-nums;
+}
+.svc-hist__fig-l {
+  display: block;
+  margin-top: 10px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-brume);
+}
+
+/* Listes officielles : une ligne par élément, numéro en marge, filets fins */
+.detail--service .rows:not(.rows--plain) {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  counter-reset: row;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.detail--service .rows:not(.rows--plain) > .rows__item {
+  counter-increment: row;
+  position: relative;
+  margin: 0;
+  padding: 18px 0 18px 52px;
+  border-radius: 0;
+  background: none;
+  border: 0;
+  border-top: 1px solid var(--color-ligne);
+  font-size: clamp(1rem, 0.97rem + 0.18vw, 1.08rem);
+  line-height: 1.55;
+  color: var(--color-encre);
+  transform: none;
+  box-shadow: none;
+  transition: none;
+}
+.detail--service .rows:not(.rows--plain) > .rows__item:last-child { border-bottom: 1px solid var(--color-ligne); }
+.detail--service .rows:not(.rows--plain) > .rows__item::before {
+  content: counter(row, decimal-leading-zero);
+  position: absolute;
+  left: 0;
+  top: calc(18px + 0.32em);
+  width: auto;
+  height: auto;
+  border-radius: 0;
+  background: none;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.08em;
+  color: var(--color-ciapol);
+  font-variant-numeric: tabular-nums;
+}
+.detail--service .rows:not(.rows--plain) > .rows__item:hover {
+  transform: none;
+  box-shadow: none;
+  border-color: var(--color-ligne);
+}
+
+/* Tableau sobre (LCE : liste officielle des analyses) */
+.svc-table-wrap { overflow-x: auto; }
+.svc-table { width: 100%; min-width: 640px; border-collapse: collapse; text-align: left; }
+.svc-table th {
+  padding: 0 20px 12px 0;
+  border-bottom: 1px solid var(--color-nuit);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-nuit);
+  vertical-align: bottom;
+}
+.svc-table td {
+  padding: 14px 20px 14px 0;
+  border-bottom: 1px solid var(--color-ligne);
+  font-size: clamp(0.95rem, 0.92rem + 0.14vw, 1.02rem);
+  line-height: 1.45;
+  color: var(--color-ardoise);
+  vertical-align: top;
+}
+.svc-table td.svc-table__lead { font-weight: 600; color: var(--color-nuit); }
+.svc-table th:last-child, .svc-table td:last-child { padding-right: 0; }
+.svc-table tbody tr:hover td { color: var(--color-encre); }
+
+/* Colonnes « Procédures » (SDIIC) et « Services » (SDGSP-VAE) sans cartes */
+.detail--service .procs { gap: clamp(28px, 4vw, 64px); }
+.detail--service .procs__card,
+.detail--service .procs__card:nth-child(2) { padding: 0; border-radius: 0; background: none; color: inherit; }
+.detail--service .procs__card + .procs__card { padding-left: clamp(20px, 3vw, 40px); border-left: 1px solid var(--color-ligne); }
+.detail--service .procs__card:nth-child(2) .procs__title { color: var(--color-nuit); }
+.detail--service .procs__card:nth-child(2) .prose-ciapol { color: inherit; }
+.detail--service .procs__title, .detail--service .duo__title { font-size: clamp(1.25rem, 1.05rem + 0.9vw, 1.75rem); color: var(--color-nuit); }
+.detail--service .duo__title { margin-bottom: 14px; }
+
+@media (max-width: 900px) {
+  .detail--service .procs__card + .procs__card { padding-left: 0; border-left: 0; padding-top: 28px; border-top: 1px solid var(--color-ligne); }
+  .svc-hist__entries { grid-template-columns: minmax(0, 1fr); }
+  .svc-hist__figs { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 16px; }
+}
+
+/* Lisibilité : les paragraphes courts restent dans une colonne lisible même
+   dans un chapitre large. */
+.detail--service .svcs__body p,
+.detail--service .svcs__body .blocks__p,
+.svc-hist .blocks p,
+.svc-hist .blocks__p { max-width: 68ch; }
+.detail--service .svcs__body .rows,
+.svc-hist .rows { max-width: 82ch; }

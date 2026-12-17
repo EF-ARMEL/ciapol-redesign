@@ -3,12 +3,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import UnitDetail, { altFor, type SectionRender } from "@/components/detail/UnitDetail";
 import Blocks from "@/components/detail/Blocks";
-import { DetailSection } from "@/components/detail/Detail";
-import KnowAccroche, { knowAccrocheProps } from "@/components/detail/KnowAccroche";
+import { ServiceSection } from "@/components/detail/ServiceChapter";
 import SpillScene from "@/components/detail/scenes/SpillScene";
-import SampleColumns from "@/components/detail/scenes/SampleColumns";
 import MilieuxTabs from "@/components/detail/scenes/MilieuxTabs";
-import { SplitReveal } from "@/motion/primitives";
 import {
   cardsOf,
   groupBy,
@@ -46,38 +43,22 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 /* ------------------------------------------------------------------ rendus propres à chaque sujet */
 
 /* CIPOMAR : Lutte / Perspectives accompagnés du confinement d'une nappe. */
-const cipomarLutte: SectionRender = (s) => (
-  <section id={s.id} aria-labelledby={`${s.id}-titre`} className="dsec">
-    <SplitReveal as="h2" id={`${s.id}-titre`} className="display dsec__title">
-      Lutte et perspectives
-    </SplitReveal>
-    <div className="dsec__body dsec__body--wide">
-      <SpillScene>
-        {groupBy(s.blocks).map((g) => (
-          <div key={g.title}>
-            <h3 className="display duo__title">{g.title}</h3>
-            <Blocks blocks={g.blocks} />
-          </div>
-        ))}
-      </SpillScene>
-    </div>
-  </section>
+const cipomarLutte: SectionRender = (s, { n }) => (
+  <ServiceSection id={s.id} n={n} title="Lutte et perspectives" wide>
+    <SpillScene>
+      {groupBy(s.blocks).map((g) => (
+        <div key={g.title}>
+          <h3 className="display duo__title">{g.title}</h3>
+          <Blocks blocks={g.blocks} />
+        </div>
+      ))}
+    </SpillScene>
+  </ServiceSection>
 );
 
-/* CIPOMAR : la notice du plan POLLUMAR. Le texte officiel reste mot pour mot ;
-   la mise en page le découpe en une accroche, un récit en colonne et les
-   chiffres du littoral, repris tels quels dans ce même texte. */
-const cipomarKnow: SectionRender = (s) => {
-  const p = knowAccrocheProps(s, { code: "CIPOMAR", legal: true, figures: true });
-  return (
-    <KnowAccroche id={s.id} decret={p.decret} date={p.date} figures={p.figures} img={p.img} lead={p.lead} restText={p.restText}>
-      <Blocks blocks={p.blocks} />
-    </KnowAccroche>
-  );
-};
-
-/* LCE : le tableau officiel des analyses, en trois éprouvettes. */
-const lceTable: SectionRender = (s) => {
+/* LCE : le tableau officiel des analyses, en tableau sobre (une ligne par
+   analyse, une colonne par famille). */
+const lceTable: SectionRender = (s, { n, title }) => {
   const t = s.blocks.find((b): b is Extract<Block, { kind: "table" }> => b.kind === "table");
   if (!t) return null;
   const strip = (h: string) => h.replace(/<[^>]+>/g, "").trim();
@@ -88,36 +69,54 @@ const lceTable: SectionRender = (s) => {
       .map((x) => strip(x).replace(/^•\s*/, ""))
       .filter(Boolean),
   }));
+  const rows = Math.max(0, ...columns.map((c) => c.items.length));
   return (
-    <section id={s.id} aria-labelledby={`${s.id}-titre`} className="dsec">
-      <h2 id={`${s.id}-titre`} className="sr-only">
-        Liste des analyses offertes
-      </h2>
-      <SampleColumns columns={columns} caption="Liste des analyses offertes par le LCE" />
-    </section>
+    <ServiceSection id={s.id} n={n} title={title ?? "Liste des analyses offertes"} wide>
+      <div className="svc-table-wrap">
+        <table className="svc-table">
+          <thead>
+            <tr>
+              {columns.map((c) => (
+                <th key={c.title} scope="col">
+                  {c.title}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {Array.from({ length: rows }, (_, r) => (
+              <tr key={r}>
+                {columns.map((c, k) => (
+                  <td key={k} className={k === 0 ? "svc-table__lead" : undefined}>
+                    {c.items[r] ?? ""}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </ServiceSection>
   );
 };
 
 /* UNIPOL : les milieux récepteurs en onglets. */
-const unipolMissions: SectionRender = (s, { title }) => {
+const unipolMissions: SectionRender = (s, { n, flip }) => {
   const { rest } = splitTitle(s);
   const intro = rest.filter((b) => b.kind === "html");
   const img = imagesIn(rest)[0];
   return (
-    <DetailSection id={s.id} title={title} media={img ? { ...img, alt: altFor("UNIPOL", title) } : undefined}>
+    <ServiceSection id={s.id} n={n} title="Missions" media={img ? { ...img, alt: altFor("UNIPOL", "Missions") } : undefined} flip={flip}>
       <Blocks blocks={intro} />
       <MilieuxTabs milieux={nestedGroups(s.markdown)} />
-    </DetailSection>
+    </ServiceSection>
   );
 };
 
-/* SDIIC : les deux procédures côte à côte, comme deux dossiers. */
-const sdiicProcedures: SectionRender = (s) => (
-  <section id={s.id} aria-labelledby={`${s.id}-titre`} className="dsec">
-    <SplitReveal as="h2" id={`${s.id}-titre`} className="display dsec__title">
-      Déclaration ou autorisation
-    </SplitReveal>
-    <div className="procs dsec__body dsec__body--wide">
+/* SDIIC : les deux procédures côte à côte, sur deux colonnes séparées. */
+const sdiicProcedures: SectionRender = (s, { n }) => (
+  <ServiceSection id={s.id} n={n} title="Déclaration ou autorisation" wide>
+    <div className="procs">
       {groupBy(s.blocks).map((g) => (
         <article key={g.title} className="procs__card">
           <h3 className="display procs__title">{g.title}</h3>
@@ -125,16 +124,13 @@ const sdiicProcedures: SectionRender = (s) => (
         </article>
       ))}
     </div>
-  </section>
+  </ServiceSection>
 );
 
 /* SDGSP-VAE : les deux services en regard. */
-const sdgspServices: SectionRender = (s) => (
-  <section id={s.id} aria-labelledby={`${s.id}-titre`} className="dsec">
-    <SplitReveal as="h2" id={`${s.id}-titre`} className="display dsec__title">
-      Les services
-    </SplitReveal>
-    <div className="duo dsec__body dsec__body--wide">
+const sdgspServices: SectionRender = (s, { n }) => (
+  <ServiceSection id={s.id} n={n} title="Les services" wide>
+    <div className="duo">
       {groupBy(s.blocks).map((g) => (
         <div key={g.title}>
           <h3 className="display duo__title">{g.title}</h3>
@@ -142,12 +138,12 @@ const sdgspServices: SectionRender = (s) => (
         </div>
       ))}
     </div>
-  </section>
+  </ServiceSection>
 );
 
 const CONFIG: Record<Slug, { renders?: Record<string, SectionRender>; labels?: Record<string, string> }> = {
   cipomar: {
-    renders: { "bon-a-savoir": cipomarKnow, "lutte-et-perspectives": cipomarLutte },
+    renders: { "lutte-et-perspectives": cipomarLutte },
     labels: { "lutte-et-perspectives": "Lutte et perspectives" },
   },
   lce: { renders: { "tableau-analyses": lceTable }, labels: { "tableau-analyses": "Liste des analyses" } },
@@ -195,6 +191,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
         siblingsTitle="Autres services du CIAPOL"
         renders={cfg.renders}
         labels={cfg.labels}
+        variant="service"
       />
     </div>
   );

@@ -3,6 +3,7 @@ import type { Crumb } from "@/components/ui/Breadcrumb";
 import Blocks from "./Blocks";
 import { DetailBody, DetailCta, DetailHero, DetailSection } from "./Detail";
 import KnowAccroche, { knowAccrocheProps } from "./KnowAccroche";
+import ServiceHistory, { ServiceSection } from "./ServiceChapter";
 import Siblings, { type Sibling } from "./Siblings";
 import type { TocItem } from "./Toc";
 import { imagesIn, splitTitle, withoutImages, type DetailDoc, type Section } from "./parse";
@@ -11,7 +12,7 @@ import { imagesIn, splitTitle, withoutImages, type DetailDoc, type Section } fro
 export const altFor = (code: string, title?: string) =>
   title ? `${code} : illustration de la rubrique « ${title} »` : `${code} : illustration`;
 
-export type SectionRender = (s: Section, ctx: { flip: boolean; title?: string }) => ReactNode;
+export type SectionRender = (s: Section, ctx: { flip: boolean; title?: string; n: number }) => ReactNode;
 
 /* Assemble une page de détail à partir des sections officielles. Chaque
    section a un rendu par défaut (texte + image alternés) que la page peut
@@ -29,6 +30,7 @@ export default function UnitDetail({
   cta,
   after,
   unit,
+  variant,
 }: {
   unit?: string;
   doc: DetailDoc;
@@ -42,7 +44,10 @@ export default function UnitDetail({
   skip?: string[];
   cta?: ReactNode;
   after?: ReactNode;
+  /** « service » : gabarit éditorial des pages service (§ n + filet, frise d'années). */
+  variant?: "service";
 }) {
+  const service = variant === "service";
   const sections = doc.sections.filter((s) => !skip.includes(s.name) && s.name !== "autres-services");
   const toc: TocItem[] = sections.map((s) => ({
     id: s.id,
@@ -52,7 +57,17 @@ export default function UnitDetail({
   // Alternance gauche/droite et numéro de chaque chapitre, calculés avant le rendu.
   // « Bon à savoir » n'est pas numéroté ; sans rendu dédié, il n'alterne pas non plus.
   const layout: { flip: boolean; n: number }[] = [];
+  let flipSvc = false;
   for (const s of sections) {
+    if (service) {
+      const n = (layout[layout.length - 1]?.n ?? 0) + 1;
+      if (s.name === "bon-a-savoir") layout.push({ flip: false, n });
+      else {
+        layout.push({ flip: flipSvc, n });
+        flipSvc = !flipSvc;
+      }
+      continue;
+    }
     const prev = layout[layout.length - 1] ?? { flip: false, n: 0 };
     const know = s.name === "bon-a-savoir";
     layout.push(know && !renders[s.name] ? prev : { flip: !prev.flip, n: prev.n + (know ? 0 : 1) });
@@ -72,13 +87,28 @@ export default function UnitDetail({
         {sections.map((s, i) => {
           const { flip, n } = layout[i];
           const { title, rest } = splitTitle(s);
+          const heading = title ?? labels[s.name];
           const custom = renders[s.name];
+          if (service) {
+            if (custom) return <div key={s.id}>{custom(s, { flip, title: heading, n })}</div>;
+            if (s.name === "bon-a-savoir") {
+              return (
+                <ServiceHistory key={s.id} id={s.id} n={n} section={s} code={doc.code} title={heading ?? "Bon à savoir"} figures />
+              );
+            }
+            const imgs = imagesIn(rest).map((im) => ({ ...im, alt: im.alt || altFor(doc.code, heading) }));
+            return (
+              <ServiceSection key={s.id} id={s.id} n={n} title={heading ?? s.name} media={imgs.length ? imgs : undefined} flip={flip}>
+                <Blocks blocks={withoutImages(rest)} />
+              </ServiceSection>
+            );
+          }
           if (custom) {
-            if (s.name === "bon-a-savoir") return <div key={s.id}>{custom(s, { flip, title })}</div>;
+            if (s.name === "bon-a-savoir") return <div key={s.id}>{custom(s, { flip, title, n })}</div>;
             return (
               <div key={s.id} className="uchap">
                 <p className="dsec__num display" aria-hidden="true">{String(n).padStart(2, "0")}</p>
-                {custom(s, { flip, title })}
+                {custom(s, { flip, title, n })}
               </div>
             );
           }
