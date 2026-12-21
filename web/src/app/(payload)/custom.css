@@ -310,6 +310,18 @@ select:focus-visible,
   text-decoration: none;
 }
 
+/* Lien invisible qui couvre toute une carte Payload (tableau de bord) :
+   il reste transparent au survol, sinon son fond masque le titre.
+   Le retour visuel est porté par la carte (titre déplacé, couleur). */
+.btn.card__click:hover,
+.btn.card__click:focus,
+.btn.card__click:focus-visible,
+.btn.card__click:active {
+  background: transparent;
+  border-color: transparent;
+  color: transparent;
+}
+
 /* Danger */
 .btn--style-danger {
   background: var(--lagune-danger);
