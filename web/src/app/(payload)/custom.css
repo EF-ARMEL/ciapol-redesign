@@ -1248,7 +1248,8 @@ input[type='radio'] {
   color: var(--lagune-danger);
 }
 .login .field-type input[type='email'],
-.login .field-type input[type='password'] {
+.login .field-type input[type='password'],
+.login .field-type.password input {
   height: 44px;
   padding: 0 14px;
   font-size: 1rem;
@@ -1256,11 +1257,47 @@ input[type='radio'] {
   border-radius: var(--lagune-radius-control);
   background: var(--lagune-surface);
 }
+.login .field-type.password input {
+  padding-right: 46px;
+}
 .login .field-type input[type='email']:focus,
-.login .field-type input[type='password']:focus {
+.login .field-type input[type='password']:focus,
+.login .field-type.password input:focus {
   border-color: var(--lagune-primary);
   box-shadow: var(--lagune-ring);
   outline: none;
+}
+
+/* Œil « afficher / masquer le mot de passe » (PasswordToggle). */
+.login .field-type.password {
+  position: relative;
+}
+.ciapol-eye {
+  position: absolute;
+  right: 2px;
+  bottom: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--lagune-radius-control);
+  background: transparent;
+  color: var(--lagune-muted);
+  cursor: pointer;
+}
+.ciapol-eye:hover {
+  color: var(--lagune-primary);
+}
+.ciapol-eye:focus-visible {
+  outline: 2px solid var(--lagune-primary);
+  outline-offset: -2px;
+}
+.ciapol-eye svg {
+  width: 20px;
+  height: 20px;
 }
 .login__form > a {
   align-self: flex-end;
@@ -1281,6 +1318,17 @@ input[type='radio'] {
   min-height: 44px;
   justify-content: center;
 }
+/* Pendant l'envoi, Payload désactive le bouton : garder le vert du bouton
+   principal (le style « désactivé » beige le faisait paraître blanc). */
+.login .form-submit .btn:disabled,
+.login .form-submit .btn[disabled] {
+  background: var(--lagune-primary);
+  border-color: var(--lagune-primary);
+  color: #ffffff;
+  cursor: progress;
+  opacity: 1;
+  box-shadow: none;
+}
 
 /* Sur téléphone, les champs restent à 16 px : pas de zoom automatique. */
 @media (max-width: 768px) {
@@ -1289,7 +1337,8 @@ input[type='radio'] {
   .field-type select,
   .search-filter__input,
   .login .field-type input[type='email'],
-  .login .field-type input[type='password'] {
+  .login .field-type input[type='password'],
+  .login .field-type.password input {
     font-size: 16px;
   }
 }

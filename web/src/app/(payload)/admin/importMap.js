@@ -34,6 +34,7 @@ import { Logo as Logo_9abc6a0eda54972459e8ec55822fafb2 } from '../../../payload/
 import { NavBottom as NavBottom_abcde26cb2de7e8ca8491b52b908e65f } from '../../../payload/components/NavExtras'
 import { Welcome as Welcome_8c9ad69834c2729c41398e271ea18897 } from '../../../payload/components/Welcome'
 import { LoginIntro as LoginIntro_9abc6a0eda54972459e8ec55822fafb2 } from '../../../payload/components/Brand'
+import { PasswordToggle as PasswordToggle_f1697755eaaab22f945c81129b53b96f } from '../../../payload/components/PasswordToggle'
 import { NavTop as NavTop_abcde26cb2de7e8ca8491b52b908e65f } from '../../../payload/components/NavExtras'
 import { BusyButtons as BusyButtons_f861b4282af0c7e9284adcae50f4c25c } from '../../../payload/components/BusyButtons'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
@@ -76,6 +77,7 @@ export const importMap = {
   "/payload/components/NavExtras#NavBottom": NavBottom_abcde26cb2de7e8ca8491b52b908e65f,
   "/payload/components/Welcome#Welcome": Welcome_8c9ad69834c2729c41398e271ea18897,
   "/payload/components/Brand#LoginIntro": LoginIntro_9abc6a0eda54972459e8ec55822fafb2,
+  "/payload/components/PasswordToggle#PasswordToggle": PasswordToggle_f1697755eaaab22f945c81129b53b96f,
   "/payload/components/NavExtras#NavTop": NavTop_abcde26cb2de7e8ca8491b52b908e65f,
   "/payload/components/BusyButtons#BusyButtons": BusyButtons_f861b4282af0c7e9284adcae50f4c25c,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1
