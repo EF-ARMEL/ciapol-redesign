@@ -310,6 +310,20 @@ select:focus-visible,
   text-decoration: none;
 }
 
+/* Envoi groupé de fichiers (bouton « Créer » de la Galerie d'une actualité) :
+   Payload réserve ce bouton replié aux écrans de 1024 px et moins et le masque
+   au-dessus. Notre règle .btn (display: inline-flex) le réaffichait : son texte
+   « 1 Fichier à télécharger » débordait de la colonne et passait sur le titre
+   « Média ». On rétablit le masquage de Payload. */
+.file-selections__toggler {
+  display: none;
+}
+@media (max-width: 1024px) {
+  .file-selections__toggler {
+    display: flex;
+  }
+}
+
 /* Lien invisible qui couvre toute une carte Payload (tableau de bord) :
    il reste transparent au survol, sinon son fond masque le titre.
    Le retour visuel est porté par la carte (titre déplacé, couleur). */
