@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Reveal, SplitReveal } from "@/motion/primitives";
 
-/* Titre de section : pastille mono, titre en capitales révélé par lignes,
+/* Titre de section : repère mono (drapeau), titre en capitales révélé par lignes,
    chapeau optionnel aligné à droite sur grand écran (asymétrie contrôlée). */
 export default function SectionHeading({
   tag,

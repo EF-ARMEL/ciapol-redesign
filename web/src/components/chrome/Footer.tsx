@@ -16,7 +16,7 @@ export default function Footer() {
           <h2 id="ftr-title" className="ftr__motto display">La lutte contre la pollution, notre priorité.</h2>
           <p className="ftr__about">{SITE.about}</p>
           <TransitionLink href={CTA.href} className="ftr__alert">
-            <span className="ftr__alert-dot" aria-hidden="true" /> {CTA.label}
+            {CTA.label}
           </TransitionLink>
         </div>
 

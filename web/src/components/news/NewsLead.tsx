@@ -27,7 +27,6 @@ export default function NewsLead({ article, labels }: { article: ArticleMeta; la
 
       <Reveal className="lead-news__body" delay={0.2}>
         <p className="eyebrow lead-news__kicker" data-reveal-item>
-          <span className="lead-news__dot" aria-hidden="true" />
           Dernière publication
         </p>
         <p className="eyebrow lead-news__meta" data-reveal-item>

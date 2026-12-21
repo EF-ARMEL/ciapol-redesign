@@ -142,27 +142,25 @@
     color: var(--color-ardoise);
   }
 
-  /* Pastille de section : petit repère mono + point vert « salubre » */
+  /* Repère de section : mini drapeau ivoirien à plat + libellé mono.
+     Pas de pilule ni de point lumineux : le repère est le drapeau. */
   .tag {
     display: inline-flex;
     align-items: center;
-    gap: 0.6em;
-    padding: 0.55em 1em;
-    border-radius: var(--radius-pill);
-    border: 1px solid currentColor;
+    gap: 0.85em;
     font-family: var(--font-mono);
     font-size: 0.7rem;
-    letter-spacing: 0.14em;
+    letter-spacing: 0.16em;
     text-transform: uppercase;
     line-height: 1;
   }
   .tag::before {
     content: "";
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--color-salubre-400);
-    box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-salubre-400) 22%, transparent);
+    flex: none;
+    width: 15px;
+    height: 10px;
+    background: linear-gradient(90deg, var(--color-ci-orange) 0 33.334%, #fff 33.334% 66.667%, var(--color-ci-vert) 66.667% 100%);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-nuit) 22%, transparent);
   }
 
   .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
