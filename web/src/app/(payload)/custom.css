@@ -536,7 +536,8 @@ select:focus-visible,
   }
 }
 
-.field-type input[type='password'] {
+.field-type input[type='password'],
+.field-type input.ciapol-password-input {
   padding-right: 46px;
 }
 

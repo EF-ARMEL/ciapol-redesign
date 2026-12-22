@@ -23,6 +23,8 @@ export function PasswordToggle({ children }: { children?: ReactNode }) {
         const parent = input.parentElement
         if (!parent || parent.querySelector('.ciapol-eye')) return
 
+        input.classList.add('ciapol-password-input')
+
         if (getComputedStyle(parent).position === 'static') {
           parent.style.position = 'relative'
         }
