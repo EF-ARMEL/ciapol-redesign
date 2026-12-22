@@ -196,8 +196,7 @@ a {
   color: var(--lagune-primary);
 }
 a:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  text-decoration: none;
 }
 
 /* Focus visible au clavier, partout. */
@@ -473,6 +472,13 @@ select:focus-visible,
   background-color: var(--lagune-primary);
 }
 
+/* La barre de progression de Payload (en haut de l'écran) s'anime à chaque
+   frappe dans la recherche d'une liste. On la masque : elle donnait un effet
+   bizarre pendant la saisie. */
+.progress-bar {
+  display: none;
+}
+
 /* ==========================================================================
    CHAMPS DE FORMULAIRE
    ========================================================================== */
@@ -656,8 +662,7 @@ input[type='radio'] {
 .table-wrap tbody td a:hover,
 .collection-list .table td a:hover {
   color: var(--lagune-primary);
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  text-decoration: none;
 }
 
 /* Statut de publication en pastille. */
