@@ -57,7 +57,7 @@ export default buildConfig({
         Icon: '/payload/components/Brand#Icon',
       },
       // Indicateur de chargement dans le bouton cliqué.
-      providers: ['/payload/components/BusyButtons#BusyButtons'],
+      providers: ['/payload/components/BusyButtons#BusyButtons', '/payload/components/PasswordToggle#PasswordToggle'],
       // Accueil : action principale, chiffres réels, dernières modifications.
       beforeDashboard: ['/payload/components/Welcome#Welcome'],
       beforeLogin: ['/payload/components/Brand#LoginIntro', '/payload/components/PasswordToggle#PasswordToggle'],

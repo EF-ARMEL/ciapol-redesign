@@ -1,6 +1,7 @@
 # Rien de local, de généré ni de secret dans l'image.
 node_modules
 .next
+.git
 .env
 .env*.local
 *.db
