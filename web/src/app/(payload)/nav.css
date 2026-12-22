@@ -205,6 +205,42 @@ body {
   white-space: nowrap;
 }
 
+/* Pastille de notification : nouveaux messages, brouillons (AdminAlerts.tsx). */
+.cn-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: var(--lagune-radius-pill);
+  background: var(--lagune-danger);
+  color: #ffffff;
+  font-family: var(--ciapol-body);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  animation: cn-badge-pop 260ms var(--ciapol-ease) both;
+}
+
+.nav .nav__link .cn-badge {
+  margin-left: auto;
+  flex: none;
+}
+
+@keyframes cn-badge-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
 .nav a.nav__link:hover {
   background: var(--lagune-hover);
   color: var(--lagune-text);
@@ -287,6 +323,10 @@ body {
   .nav .nav__link::before,
   .cn-write {
     transition: none;
+  }
+
+  .cn-badge {
+    animation: none;
   }
 
   .nav a.nav__link:hover::before {

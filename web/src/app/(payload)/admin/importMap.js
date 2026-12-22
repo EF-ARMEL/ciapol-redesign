@@ -37,6 +37,7 @@ import { LoginIntro as LoginIntro_9abc6a0eda54972459e8ec55822fafb2 } from '../..
 import { PasswordToggle as PasswordToggle_f1697755eaaab22f945c81129b53b96f } from '../../../payload/components/PasswordToggle'
 import { NavTop as NavTop_abcde26cb2de7e8ca8491b52b908e65f } from '../../../payload/components/NavExtras'
 import { BusyButtons as BusyButtons_f861b4282af0c7e9284adcae50f4c25c } from '../../../payload/components/BusyButtons'
+import { AdminAlerts as AdminAlerts_2b6d0c8e4f1a9b7c3d5e6f8a0b2c4d6e } from '../../../payload/components/AdminAlerts'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 
 /** @type import('payload').ImportMap */
@@ -80,5 +81,6 @@ export const importMap = {
   "/payload/components/PasswordToggle#PasswordToggle": PasswordToggle_f1697755eaaab22f945c81129b53b96f,
   "/payload/components/NavExtras#NavTop": NavTop_abcde26cb2de7e8ca8491b52b908e65f,
   "/payload/components/BusyButtons#BusyButtons": BusyButtons_f861b4282af0c7e9284adcae50f4c25c,
+  "/payload/components/AdminAlerts#AdminAlerts": AdminAlerts_2b6d0c8e4f1a9b7c3d5e6f8a0b2c4d6e,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1
 }

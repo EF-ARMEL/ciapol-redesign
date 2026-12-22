@@ -314,6 +314,13 @@
   color: var(--cw-muted);
 }
 
+/* Pastille de notification sur la tuile « Brouillons à relire » (AdminAlerts.tsx). */
+.cw-figure .cn-badge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+}
+
 /* ---------- Rythme de publication ---------- */
 
 .cw-rhythm {
