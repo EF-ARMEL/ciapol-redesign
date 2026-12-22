@@ -499,15 +499,15 @@ select:focus-visible,
   color: var(--lagune-muted);
 }
 
-.field-type input[type='text'],
-.field-type input[type='email'],
-.field-type input[type='password'],
-.field-type input[type='number'],
-.field-type input[type='search'],
-.field-type input[type='date'],
-.field-type input[type='datetime-local'],
-.field-type input[type='url'],
-.field-type input[type='tel'],
+.field-type input[type='text']:not(.rs__input),
+.field-type input[type='email']:not(.rs__input),
+.field-type input[type='password']:not(.rs__input),
+.field-type input[type='number']:not(.rs__input),
+.field-type input[type='search']:not(.rs__input),
+.field-type input[type='date']:not(.rs__input),
+.field-type input[type='datetime-local']:not(.rs__input),
+.field-type input[type='url']:not(.rs__input),
+.field-type input[type='tel']:not(.rs__input),
 .field-type textarea,
 .field-type select,
 .search-filter__input,
@@ -528,7 +528,7 @@ select:focus-visible,
 }
 
 @media (min-width: 769px) {
-  .field-type input,
+  .field-type input:not(.rs__input),
   .field-type textarea,
   .field-type select,
   .search-filter__input {
@@ -539,6 +539,20 @@ select:focus-visible,
 .field-type input[type='password'],
 .field-type input.ciapol-password-input {
   padding-right: 46px;
+}
+
+/* Le champ de recherche interne des listes déroulantes (react-select) n'est
+   pas un champ de formulaire : ni cadre, ni anneau au focus (sinon un trait
+   vert apparaît dans la liste après avoir choisi une valeur). */
+.rs__input,
+.rs__input:hover,
+.rs__input:focus,
+.rs__input:focus-visible {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  outline: none;
+  background: transparent;
 }
 
 .field-type input::placeholder,
@@ -556,14 +570,14 @@ select:focus-visible,
   resize: vertical;
 }
 
-.field-type input:hover,
+.field-type input:not(.rs__input):hover,
 .field-type textarea:hover,
 .field-type select:hover,
 .rs__control:hover {
   border-color: var(--lagune-muted);
 }
 
-.field-type input:focus,
+.field-type input:not(.rs__input):focus,
 .field-type textarea:focus,
 .field-type select:focus,
 .rs__control--is-focused,
@@ -573,10 +587,10 @@ select:focus-visible,
   outline: none;
 }
 
-.field-type input:disabled,
+.field-type input:not(.rs__input):disabled,
 .field-type textarea:disabled,
 .field-type select:disabled,
-.field-type input[readonly],
+.field-type input:not(.rs__input)[readonly],
 .field-type textarea[readonly] {
   background: #efebe0;
   color: var(--lagune-muted);
@@ -584,7 +598,7 @@ select:focus-visible,
 }
 
 /* Erreur */
-.field-type.error input,
+.field-type.error input:not(.rs__input),
 .field-type.error textarea,
 .field-type.error .rs__control {
   border-color: var(--lagune-danger);
@@ -1370,7 +1384,7 @@ input[type='radio'] {
 
 /* Sur téléphone, les champs restent à 16 px : pas de zoom automatique. */
 @media (max-width: 768px) {
-  .field-type input,
+  .field-type input:not(.rs__input),
   .field-type textarea,
   .field-type select,
   .search-filter__input,
@@ -1383,7 +1397,7 @@ input[type='radio'] {
 
 @media (prefers-reduced-motion: reduce) {
   .btn,
-  .field-type input,
+  .field-type input:not(.rs__input),
   .field-type textarea,
   .field-type select,
   .table-wrap tbody tr,
