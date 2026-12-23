@@ -10,6 +10,10 @@ import { useAuth } from '@payloadcms/ui'
  *  - rubriques de contenu (Actualités, Pages, Services, Projets) : nombre de brouillons ;
  *  - tuile « Brouillons à relire » du tableau de bord : brouillons d'actualités.
  *
+ * Pop-up : quand un compteur augmente pendant que la personne est dans
+ * l'administration (nouveau message ou nouveau brouillon), un encart s'affiche
+ * en bas à droite, avec un lien vers la liste concernée. Il disparaît seul.
+ *
  * Les compteurs viennent de l'API du site, avec la session de la personne connectée :
  * les droits sont donc respectés (une rubrique non autorisée ne renvoie rien).
  * Ils se rafraîchissent toutes les 30 secondes, au retour sur la page et à chaque
@@ -17,8 +21,16 @@ import { useAuth } from '@payloadcms/ui'
  */
 
 const REFRESH_MS = 30000
+const TOAST_MS = 9000
 const DRAFT_COLLECTIONS = ['articles', 'pages', 'services', 'projects'] as const
 type DraftSlug = (typeof DRAFT_COLLECTIONS)[number]
+
+const DRAFT_LABELS: Record<DraftSlug, string> = {
+  articles: 'Actualités',
+  pages: 'Pages',
+  services: 'Services',
+  projects: 'Projets',
+}
 
 type Counts = {
   messages: number | null
@@ -59,6 +71,67 @@ function setBadge(link: Element | null, count: number, title: string) {
   } else {
     badge?.remove()
   }
+}
+
+function ensureToastStack(): HTMLElement {
+  let stack = document.querySelector<HTMLElement>('.cn-toasts')
+  if (!stack) {
+    stack = document.createElement('div')
+    stack.className = 'cn-toasts'
+    stack.setAttribute('aria-live', 'polite')
+    document.body.appendChild(stack)
+  }
+  return stack
+}
+
+function showToast(opts: { kicker: string; title: string; text: string; href: string }) {
+  const stack = ensureToastStack()
+  const toast = document.createElement('div')
+  toast.className = 'cn-toast'
+  toast.setAttribute('role', 'status')
+
+  const body = document.createElement('a')
+  body.className = 'cn-toast__body'
+  body.href = opts.href
+
+  const kicker = document.createElement('span')
+  kicker.className = 'cn-toast__kicker'
+  kicker.textContent = opts.kicker
+
+  const title = document.createElement('strong')
+  title.className = 'cn-toast__title'
+  title.textContent = opts.title
+
+  const text = document.createElement('span')
+  text.className = 'cn-toast__text'
+  text.textContent = opts.text
+
+  body.append(kicker, title, text)
+
+  const close = document.createElement('button')
+  close.type = 'button'
+  close.className = 'cn-toast__close'
+  close.setAttribute('aria-label', 'Fermer la notification')
+  close.textContent = '×'
+
+  let removed = false
+  const remove = () => {
+    if (removed) return
+    removed = true
+    toast.classList.add('is-leaving')
+    window.setTimeout(() => {
+      toast.remove()
+      if (stack.children.length === 0) stack.remove()
+    }, 220)
+  }
+  close.addEventListener('click', remove)
+  body.addEventListener('click', () => {
+    remove()
+  })
+
+  toast.append(body, close)
+  stack.appendChild(toast)
+  window.setTimeout(remove, TOAST_MS)
 }
 
 export function AdminAlerts({ children }: { children?: ReactNode }) {
@@ -113,10 +186,46 @@ export function AdminAlerts({ children }: { children?: ReactNode }) {
         ),
       ])
       if (stopped) return
+
+      const prev = counts.current
       const nextDrafts: Counts['drafts'] = {}
       DRAFT_COLLECTIONS.forEach((slug, i) => {
         nextDrafts[slug] = draftCounts[i]
       })
+
+      // Pop-up quand un nouveau message arrive.
+      if (messages !== null && prev.messages !== null && messages > prev.messages) {
+        const added = messages - prev.messages
+        showToast({
+          kicker: 'Messages reçus',
+          title: added > 1 ? 'Nouveaux messages' : 'Nouveau message',
+          text:
+            added > 1
+              ? `${added} nouveaux messages reçus.`
+              : 'Un nouveau message vient d’arriver.',
+          href: '/admin/collections/submissions?where[status][equals]=nouveau',
+        })
+      }
+
+      // Pop-up quand un nouveau brouillon apparaît dans une rubrique.
+      for (const slug of DRAFT_COLLECTIONS) {
+        const before = prev.drafts[slug]
+        const after = nextDrafts[slug]
+        if (typeof before !== 'number' || typeof after !== 'number') continue
+        if (after <= before) continue
+        const added = after - before
+        const rubrique = DRAFT_LABELS[slug]
+        showToast({
+          kicker: rubrique,
+          title: added > 1 ? 'Nouveaux brouillons' : 'Nouveau brouillon',
+          text:
+            added > 1
+              ? `${added} nouveaux brouillons dans « ${rubrique} ».`
+              : `Un nouveau brouillon dans « ${rubrique} ».`,
+          href: `/admin/collections/${slug}?where[_status][equals]=draft`,
+        })
+      }
+
       counts.current = { messages, drafts: nextDrafts }
       apply()
     }

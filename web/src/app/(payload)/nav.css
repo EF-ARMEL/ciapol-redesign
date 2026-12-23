@@ -250,6 +250,118 @@ body {
   transform: translateX(2px);
 }
 
+/* Pop-up de notification (AdminAlerts.tsx) : encart en bas à droite. */
+.cn-toasts {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 9999;
+  display: grid;
+  gap: 10px;
+  width: min(360px, calc(100vw - 40px));
+}
+
+.cn-toast {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  background: var(--lagune-surface);
+  color: var(--lagune-text);
+  border: 1px solid var(--lagune-border);
+  border-left: 4px solid var(--lagune-danger);
+  border-radius: var(--lagune-radius-control);
+  box-shadow: 0 12px 30px rgba(16, 24, 40, 0.18);
+  animation: cn-toast-in 260ms var(--ciapol-ease) both;
+}
+
+.cn-toast.is-leaving {
+  animation: cn-toast-out 200ms var(--ciapol-ease) both;
+}
+
+.cn-toast__body {
+  display: grid;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+  padding: 12px 4px 12px 14px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.cn-toast__body:hover {
+  color: inherit;
+}
+
+.cn-toast__kicker {
+  font-family: var(--ciapol-mono, ui-monospace, monospace);
+  font-size: 0.6875rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--lagune-muted);
+}
+
+.cn-toast__title {
+  font-family: var(--ciapol-display, Georgia, serif);
+  font-size: 1.05rem;
+  line-height: 1.15;
+  color: var(--lagune-text);
+}
+
+.cn-toast__text {
+  font-size: 0.875rem;
+  color: var(--lagune-muted);
+}
+
+.cn-toast__close {
+  flex: none;
+  align-self: flex-start;
+  width: 32px;
+  height: 32px;
+  margin: 4px 4px 0 0;
+  border: 0;
+  border-radius: var(--lagune-radius-control);
+  background: transparent;
+  color: var(--lagune-muted);
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.cn-toast__close:hover {
+  background: var(--lagune-hover);
+  color: var(--lagune-text);
+}
+
+@keyframes cn-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes cn-toast-out {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cn-toast,
+  .cn-toast.is-leaving {
+    animation: none;
+  }
+}
+
 /* Page en cours (Payload ajoute l'indicateur) : surface bleutée et trait CIAPOL. */
 .nav .nav__link:has(.nav__link-indicator),
 .nav .nav__link.is-current {
