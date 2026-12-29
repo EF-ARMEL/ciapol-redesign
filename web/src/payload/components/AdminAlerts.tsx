@@ -16,11 +16,13 @@ import { useAuth } from '@payloadcms/ui'
  *
  * Les compteurs viennent de l'API du site, avec la session de la personne connectée :
  * les droits sont donc respectés (une rubrique non autorisée ne renvoie rien).
- * Ils se rafraîchissent toutes les 30 secondes, au retour sur la page et à chaque
- * changement d'écran. Rien ne s'affiche quand le compteur est à zéro.
+ * Ils se rafraîchissent toutes les 10 secondes (rien n'est demandé quand l'onglet
+ * est caché), au retour sur la page et à chaque changement d'écran. Chaque appel
+ * ne demande qu'un compteur (limit=1, depth=0). Rien ne s'affiche quand le
+ * compteur est à zéro.
  */
 
-const REFRESH_MS = 30000
+const REFRESH_MS = 10000
 const TOAST_MS = 9000
 const DRAFT_COLLECTIONS = ['articles', 'pages', 'services', 'projects'] as const
 type DraftSlug = (typeof DRAFT_COLLECTIONS)[number]
@@ -179,6 +181,8 @@ export function AdminAlerts({ children }: { children?: ReactNode }) {
     }
 
     const refresh = async () => {
+      // Onglet caché : inutile d'interroger le serveur.
+      if (document.visibilityState === 'hidden') return
       const [messages, ...draftCounts] = await Promise.all([
         countOf('/api/submissions/?where[status][equals]=nouveau&limit=1&depth=0'),
         ...DRAFT_COLLECTIONS.map((slug) =>
@@ -236,7 +240,7 @@ export function AdminAlerts({ children }: { children?: ReactNode }) {
       if (document.visibilityState === 'visible') void refresh()
     }
     document.addEventListener('visibilitychange', onVisible)
-    window.addEventListener('focus', refresh)
+    window.addEventListener('focus', onVisible)
 
     // Le menu et le tableau de bord se redessinent souvent : remettre les pastilles.
     const observer = new MutationObserver(scheduleApply)
