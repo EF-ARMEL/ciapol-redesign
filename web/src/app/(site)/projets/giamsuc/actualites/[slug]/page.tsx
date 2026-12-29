@@ -8,7 +8,7 @@ import { Reveal } from "@/motion/primitives";
 import GiamsucShell from "../../GiamsucShell";
 import { formatFr, getGiamsucPosts } from "../../giamsuc";
 
-export const dynamicParams = false;
+export const dynamicParams = true;
 export async function generateStaticParams() {
   await loadPages();
   return getGiamsucPosts().map((p) => ({ slug: p.slug }));

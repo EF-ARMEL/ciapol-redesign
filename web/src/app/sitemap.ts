@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { SITE } from "@/lib/site";
 import { CTA, NAV, type NavItem } from "@/lib/nav";
 import { getArticleMetas, getPage, listPages, loadPages } from "@/lib/content";
+import { getFiches } from "@/lib/fiches";
 
 /* Plan du site pour les moteurs de recherche.
    Mêmes sources que le site : arborescence de navigation (src/lib/nav.ts),
@@ -44,6 +45,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const page = getPage(slug);
     if (page?.route) add(page.route);
   }
+
+  // Services et projets du CMS : y compris ceux créés dans l'administration.
+  for (const fiche of await getFiches("services")) add(`/services/${fiche.slug}/`);
+  for (const fiche of await getFiches("projects")) add(`/projets/${fiche.slug}/`);
 
   const articles = await getArticleMetas();
   for (const article of articles) {

@@ -1,5 +1,6 @@
 import "server-only";
 import { cache } from "react";
+import { notFound } from "next/navigation";
 import { getPayload } from "payload";
 import payloadConfig from "@payload-config";
 import { joinPage } from "./page-sections";
@@ -82,10 +83,10 @@ export const getFiches = cache(async (collection: FicheKind): Promise<Fiche[]> =
     .sort((a, b) => rank(a.slug) - rank(b.slug));
 });
 
-/** Fiche obligatoire : une page du site dont la fiche manque ne s'affiche pas. */
+/** Fiche obligatoire : si elle n'existe pas (ou plus) ou n'est pas publiée, la page répond 404. */
 export async function mustFiche(collection: FicheKind, slug: string): Promise<DetailDoc> {
   const fiche = (await getFiches(collection)).find((f) => f.slug === slug);
-  if (!fiche) throw new Error(`Fiche introuvable : ${collection}/${slug}`);
+  if (!fiche) notFound();
   const page: DetailSource = {
     title: fiche.title,
     description: fiche.mission,

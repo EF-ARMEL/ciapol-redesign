@@ -1,6 +1,5 @@
 import { getFiches, mustFiche } from "@/lib/fiches";
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 import UnitDetail, { altFor, type SectionRender } from "@/components/detail/UnitDetail";
 import Blocks from "@/components/detail/Blocks";
 import { ServiceSection } from "@/components/detail/ServiceChapter";
@@ -19,10 +18,13 @@ import {
 import "@/components/detail/detail.css";
 import "../services.css";
 
+/* Services dont la page a un rendu ou une bannière propre. Un service créé dans
+   l'administration (nouvel identifiant d'URL) est servi par le gabarit commun,
+   à la première visite, puis mis à jour à chaque publication. */
 const SLUGS = ["cipomar", "lce", "unipol", "sdiic", "sdgsp-vae"] as const;
 type Slug = (typeof SLUGS)[number];
 
-export const dynamicParams = false;
+export const dynamicParams = true;
 export async function generateStaticParams() {
 
   return (await getFiches("services")).map((f) => ({ slug: f.slug }));
@@ -31,11 +33,13 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
 
   const { slug } = await params;
-  if (!SLUGS.includes(slug as Slug)) return {};
   const doc = await mustFiche("services", slug);
+  const description = doc.page.description
+    ? `${doc.code}, ${doc.page.description}. Sous-direction du Centre Ivoirien Antipollution (CIAPOL).`
+    : `${doc.code}, sous-direction du Centre Ivoirien Antipollution (CIAPOL).`;
   return {
     title: `${doc.code} · ${doc.page.description ?? ""}`,
-    description: `${doc.code}, ${doc.page.description}. Sous-direction du Centre Ivoirien Antipollution (CIAPOL).`,
+    description,
     alternates: { canonical: `/services/${slug}/` },
   };
 }
@@ -155,9 +159,8 @@ const CONFIG: Record<Slug, { renders?: Record<string, SectionRender>; labels?: R
 export default async function ServicePage({ params }: { params: Promise<{ slug: string }> }) {
 
   const { slug } = await params;
-  if (!SLUGS.includes(slug as Slug)) notFound();
   const doc = await mustFiche("services", slug);
-  const cfg = CONFIG[slug as Slug];
+  const cfg = CONFIG[slug as Slug] ?? {};
 
   /* Image de chaque carte « Autres services » : la bannière officielle portant
      le nom du service visé. Le site d'origine réutilisait par erreur celle du
