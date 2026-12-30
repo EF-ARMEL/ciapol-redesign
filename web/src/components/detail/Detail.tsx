@@ -22,6 +22,8 @@ export function DetailHero({
   lead,
   image,
   unit,
+  facts,
+  badge,
   children,
 }: {
   code?: string;
@@ -32,13 +34,27 @@ export function DetailHero({
   image?: Img;
   /** Clé de la fiche d'identité (identity.ts) : active l'ouverture photo. */
   unit?: string;
+  /** Repères de l'ouverture d'une fiche sans fiche d'identité (données du CMS). */
+  facts?: { k: string; v: string }[];
+  /** Pastille sur la photo d'une fiche sans fiche d'identité (données du CMS). */
+  badge?: { eyebrow: string; text: string };
   children?: ReactNode;
 }) {
-  const id = unit ? IDENTITY[unit] : undefined;
-  if (id) {
+  if (unit) {
+    // Même ouverture pour toute fiche : les fiches connues gardent leur fiche
+    // d'identité ; une fiche créée dans l'administration utilise sa bannière
+    // et les repères tirés de ses propres champs.
+    const id = IDENTITY[unit];
+    const photo: { src: string; alt: string; focus?: string } | undefined = id
+      ? { src: id.photo, alt: id.photoAlt, focus: id.focus }
+      : image
+        ? { src: image.src, alt: image.alt }
+        : undefined;
+    const list = id?.facts ?? facts ?? [];
+    const mark = id ? { eyebrow: "Mission", text: id.verb } : badge;
     return (
       <section className="uhero" aria-labelledby="uhero-title">
-        <div className="shell uhero__grid">
+        <div className={`shell uhero__grid ${photo ? "" : "uhero__grid--solo"}`}>
           <div className="uhero__text">
             <Breadcrumb items={crumbs} />
             {kicker ? <span className="tag uhero__tag">{kicker}</span> : null}
@@ -51,23 +67,35 @@ export function DetailHero({
               <span className="uhero__code-line">{title}</span>
             </h1>
             {lead ? <p className="uhero__lead">{lead}</p> : null}
-            <dl className="uhero__facts">
-              {id.facts.map((f) => (
-                <div key={f.k} className="uhero__fact">
-                  <dt className="eyebrow">{f.k}</dt>
-                  <dd>{f.v}</dd>
-                </div>
-              ))}
-            </dl>
+            {list.length ? (
+              <dl className="uhero__facts">
+                {list.map((f) => (
+                  <div key={f.k} className="uhero__fact">
+                    <dt className="eyebrow">{f.k}</dt>
+                    <dd>{f.v}</dd>
+                  </div>
+                ))}
+              </dl>
+            ) : null}
             {children}
           </div>
-          <figure className="uhero__media">
-            <img src={id.photo} alt={id.photoAlt} style={{ objectPosition: id.focus }} decoding="async" fetchPriority="high" />
-            <figcaption className="uhero__verb">
-              <span className="eyebrow">Mission</span>
-              <span className="display">{id.verb}</span>
-            </figcaption>
-          </figure>
+          {photo ? (
+            <figure className="uhero__media">
+              <img
+                src={photo.src}
+                alt={photo.alt}
+                style={photo.focus ? { objectPosition: photo.focus } : undefined}
+                decoding="async"
+                fetchPriority="high"
+              />
+              {mark ? (
+                <figcaption className="uhero__verb">
+                  <span className="eyebrow">{mark.eyebrow}</span>
+                  <span className="display">{mark.text}</span>
+                </figcaption>
+              ) : null}
+            </figure>
+          ) : null}
         </div>
         <span className="uhero__shore" aria-hidden="true" />
       </section>

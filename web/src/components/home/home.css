@@ -129,7 +129,7 @@
 /* ------------------------------------------------------------ SIGNALER */
 .signal { padding-block: clamp(80px, 18vw, 260px); }
 .signal__inner { display: flex; flex-direction: column; gap: 28px; }
-.signal__tag { align-self: flex-start; color: var(--color-salubre-400); border-color: color-mix(in srgb, #fff 30%, transparent); background: color-mix(in srgb, #fff 6%, transparent); }
+.signal__tag { align-self: flex-start; color: var(--color-salubre-400); }
 .signal__title { font-size: var(--text-hero); max-width: 14ch; text-shadow: 0 6px 60px rgba(0, 0, 0, 0.3); }
 .signal__row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 28px 64px; align-items: end; }
 .signal__lead { font-size: var(--text-lead); max-width: 52ch; color: color-mix(in srgb, #fff 88%, transparent); line-height: 1.55; }

@@ -6,6 +6,7 @@ import KnowAccroche, { knowAccrocheProps } from "./KnowAccroche";
 import ServiceHistory, { ServiceSection } from "./ServiceChapter";
 import Siblings, { type Sibling } from "./Siblings";
 import type { TocItem } from "./Toc";
+import { IDENTITY } from "./identity";
 import { imagesIn, splitTitle, withoutImages, type DetailDoc, type Section } from "./parse";
 
 /* Les photos officielles n'ont pas de texte alternatif : on décrit leur rôle. */
@@ -48,6 +49,16 @@ export default function UnitDetail({
   variant?: "service";
 }) {
   const service = variant === "service";
+  // Fiche sans fiche d'identité (créée dans l'administration) : l'ouverture
+  // garde le même gabarit, avec les repères tirés de ses propres champs.
+  const known = unit ? Boolean(IDENTITY[unit]) : false;
+  const facts = known
+    ? undefined
+    : [
+        ...(doc.page.acronym ? [{ k: "Sigle", v: doc.page.acronym }] : []),
+        { k: "Rattachement", v: "Centre Ivoirien Antipollution" },
+      ];
+  const badge = known ? undefined : { eyebrow: "CIAPOL", text: service ? "Sous-direction" : "Projet" };
   const sections = doc.sections.filter((s) => !skip.includes(s.name) && s.name !== "autres-services");
   const toc: TocItem[] = sections.map((s) => ({
     id: s.id,
@@ -82,6 +93,8 @@ export default function UnitDetail({
         crumbs={crumbs}
         image={doc.heroBg ? { src: doc.heroBg, alt: "" } : undefined}
         unit={unit}
+        facts={facts}
+        badge={badge}
       />
       <DetailBody toc={service ? [] : toc}>
         {sections.map((s, i) => {

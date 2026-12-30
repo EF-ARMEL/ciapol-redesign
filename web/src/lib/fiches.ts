@@ -93,6 +93,7 @@ export async function mustFiche(collection: FicheKind, slug: string): Promise<De
     markdown: fiche.markdown,
     sections: fiche.sections.map((s) => ({ name: s.name, markdown: s.markdown.trim() })),
     cover: fiche.cover,
+    acronym: fiche.acronym,
   };
   const doc = buildDetail(page);
   // Sans titre d'ouverture (fiche neuve sans sections), la mission sert de chapô.

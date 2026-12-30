@@ -484,9 +484,10 @@
   align-items: center;
 }
 .uhero__text { container-type: inline-size; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; }
+.uhero__grid--solo { grid-template-columns: minmax(0, 1fr); }
 .uhero .crumbs { color: color-mix(in srgb, #fff 70%, transparent); }
 .uhero .crumbs a:hover { color: #fff; }
-.uhero__tag { margin-top: clamp(22px, 3vw, 40px); color: var(--color-salubre-400); border-color: color-mix(in srgb, #fff 30%, transparent); background: color-mix(in srgb, #fff 6%, transparent); }
+.uhero__tag { margin-top: clamp(22px, 3vw, 40px); color: var(--color-salubre-400); }
 .uhero__code {
   position: relative;
   margin-top: 18px;

@@ -124,6 +124,8 @@ export type DetailSource = {
   sections: { name: string; markdown: string }[];
   /** Image de la fiche (bannière du CMS), utilisée si la section d'ouverture n'en porte pas. */
   cover?: string;
+  /** Sigle de la fiche (services) : repris dans les repères de l'ouverture. */
+  acronym?: string;
 };
 
 export type DetailDoc = {

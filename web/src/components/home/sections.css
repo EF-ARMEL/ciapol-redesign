@@ -93,7 +93,7 @@
 /* ------------------------------------------------------------ VOIX */
 .voices { overflow: hidden; }
 .voices__grid { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.2fr); gap: clamp(40px, 7vw, 120px); align-items: start; }
-.voices__tag { color: var(--color-salubre-400); border-color: color-mix(in srgb, #fff 26%, transparent); background: color-mix(in srgb, #fff 6%, transparent); }
+.voices__tag { color: var(--color-salubre-400); }
 .voices__dir { display: flex; flex-direction: column; gap: 22px; align-items: flex-start; position: sticky; top: 120px; }
 .voices__q { color: var(--color-ciapol-500); margin-top: 10px; }
 .voices__title { font-size: var(--text-h2); }
@@ -236,7 +236,7 @@
    Accordéon sur fond nuit, illustrations animées dessinées en code. */
 .eco3 { overflow: hidden; }
 .eco3__head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.75fr); gap: 20px clamp(32px, 6vw, 96px); align-items: end; margin-bottom: clamp(32px, 4vw, 56px); }
-.eco3__tag { color: var(--color-salubre-400); border-color: color-mix(in srgb, #fff 30%, transparent); background: color-mix(in srgb, #fff 6%, transparent); }
+.eco3__tag { color: var(--color-salubre-400); }
 .eco3__title { margin-top: 18px; font-size: var(--text-h2); color: #fff; max-width: 14ch; }
 .eco3__lead { color: var(--color-ciapol-100); font-size: var(--text-lead); line-height: 1.55; max-width: 44ch; }
 

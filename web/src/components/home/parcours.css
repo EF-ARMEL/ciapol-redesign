@@ -19,7 +19,7 @@
   padding-bottom: 40px;
 }
 .parcours__head { display: flex; flex-direction: column; gap: 22px; align-self: center; }
-.parcours__head .tag { align-self: flex-start; color: var(--color-salubre-400); border-color: color-mix(in srgb, #fff 30%, transparent); background: color-mix(in srgb, #fff 6%, transparent); }
+.parcours__head .tag { align-self: flex-start; color: var(--color-salubre-400); }
 .parcours__title { font-size: var(--text-h2); text-shadow: 0 4px 40px rgba(0, 0, 0, 0.35); }
 .parcours__intro { max-width: 40ch; color: color-mix(in srgb, #fff 82%, transparent); font-size: var(--text-lead); line-height: 1.55; }
 
