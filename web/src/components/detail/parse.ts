@@ -122,6 +122,8 @@ export type DetailSource = {
   description?: string;
   markdown: string;
   sections: { name: string; markdown: string }[];
+  /** Image de la fiche (bannière du CMS), utilisée si la section d'ouverture n'en porte pas. */
+  cover?: string;
 };
 
 export type DetailDoc = {
@@ -147,7 +149,7 @@ export function buildDetail(page: DetailSource): DetailDoc {
     page,
     code: hHead[0]?.text ?? page.title,
     subtitle: hHead[1]?.text,
-    heroBg: hero?.bg[0],
+    heroBg: hero?.bg[0] ?? page.cover,
     sections: sections.filter((s) => !["hero", "titre", "bandeau-titre"].includes(s.name)),
   };
 }

@@ -61,7 +61,7 @@ export default async function ServicesPage() {
           <SectionHeading
             id="svc-titre"
             tag="Organisation"
-            title="Cinq sous-directions, une même mission"
+            title="Les sous-directions du CIAPOL"
             lead="Chaque sous-direction porte une part de la lutte contre la pollution : intervenir, analyser, contrôler, réprimer, assainir."
           />
           <UnitIndex units={units} label="Sous-directions du CIAPOL" />

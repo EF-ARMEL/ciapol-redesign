@@ -1,12 +1,14 @@
 import TransitionLink from "@/components/ui/TransitionLink";
 import Logo from "./Logo";
-import { NAV, CTA } from "@/lib/nav";
+import { CTA } from "@/lib/nav";
+import { getNav } from "@/lib/nav-data";
 import { SITE, telHref } from "@/lib/site";
 
 /* Pied de page : grand mot-symbole qui « émerge » de l'eau, coordonnées
    officielles, plan du site complet, réseaux, tutelles. */
-export default function Footer() {
+export default async function Footer() {
   const year = new Date().getFullYear();
+  const NAV = await getNav();
   return (
     <footer className="ftr surface--nuit" aria-labelledby="ftr-title">
       <div className="flag-rule" aria-hidden="true"><i /><i /><i /></div>

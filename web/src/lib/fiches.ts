@@ -92,6 +92,12 @@ export async function mustFiche(collection: FicheKind, slug: string): Promise<De
     description: fiche.mission,
     markdown: fiche.markdown,
     sections: fiche.sections.map((s) => ({ name: s.name, markdown: s.markdown.trim() })),
+    cover: fiche.cover,
   };
-  return buildDetail(page);
+  const doc = buildDetail(page);
+  // Sans titre d'ouverture (fiche neuve sans sections), la mission sert de chapô.
+  if (!doc.subtitle && fiche.mission) {
+    doc.subtitle = fiche.mission.replace(/\s+/g, " ").trim().split(/(?<=\.)\s/)[0];
+  }
+  return doc;
 }

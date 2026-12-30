@@ -13,6 +13,7 @@ import SmoothScroll from "@/motion/SmoothScroll";
 import PageCurtain from "@/motion/PageCurtain";
 import Preloader from "@/motion/Preloader";
 import { SITE } from "@/lib/site";
+import { getNav } from "@/lib/nav-data";
 
 const anton = Anton({ subsets: ["latin"], weight: "400", variable: "--font-anton", display: "swap" });
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
@@ -40,7 +41,8 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const nav = await getNav();
   return (
     <html lang="fr" className={`${anton.variable} ${inter.variable} ${mono.variable}`} suppressHydrationWarning>
       <head>
@@ -63,7 +65,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <SmoothScroll />
         <PageCurtain />
         <div className="site">
-          <Header />
+          <Header items={nav} />
           <main id="contenu">{children}</main>
           <Footer />
         </div>

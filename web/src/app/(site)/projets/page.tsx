@@ -28,7 +28,7 @@ export default async function ProjetsPage() {
       />
       <section className="surface section" aria-labelledby="prj-titre">
         <div className="shell">
-          <SectionHeading id="prj-titre" tag="Sur le terrain" title="Cinq projets" />
+          <SectionHeading id="prj-titre" tag="Sur le terrain" title="Les projets du CIAPOL" />
           <UnitIndex units={projects} label="Projets du CIAPOL" />
         </div>
       </section>

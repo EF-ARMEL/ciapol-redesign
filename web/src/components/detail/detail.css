@@ -457,8 +457,8 @@
 .stations__name { font-size: clamp(1.25rem, 1rem + 1vw, 1.8rem); overflow-wrap: anywhere; }
 
 /* Bandeau officiel des pages dÃ©tail : frise panoramique entiÃ¨re. */
-.dhero__band { margin: 0; width: 100%; max-width: 880px; border-radius: 16px; overflow: hidden; box-shadow: 0 20px 50px -30px rgba(0, 0, 0, 0.6); border: 1px solid color-mix(in srgb, #fff 18%, transparent); }
-.dhero__band img { display: block; width: 100%; height: auto; }
+.dhero__band { margin: 0; max-width: min(100%, 880px); display: flex; border-radius: 16px; overflow: hidden; box-shadow: 0 20px 50px -30px rgba(0, 0, 0, 0.6); border: 1px solid color-mix(in srgb, #fff 18%, transparent); }
+.dhero__band img { display: block; width: auto; max-width: 100%; height: auto; max-height: 420px; }
 
 /* ==========================================================================
    OUVERTURE Â« FICHE D'UNITÃ‰ Â» (services et projets)

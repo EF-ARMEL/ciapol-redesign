@@ -6,7 +6,7 @@ import { Menu, X } from "lucide-react";
 import { gsap } from "gsap";
 import TransitionLink from "@/components/ui/TransitionLink";
 import Logo from "./Logo";
-import { CTA, NAV, type NavItem } from "@/lib/nav";
+import { CTA, type NavItem } from "@/lib/nav";
 import { getLenis } from "@/motion/SmoothScroll";
 
 const norm = (s: string) => s.replace(/\/+$/, "") || "/";
@@ -15,7 +15,7 @@ const norm = (s: string) => s.replace(/\/+$/, "") || "/";
    puis barre flottante en verre dépoli. Elle se rétracte en descendant et
    réapparaît dès qu'on remonte. Méga-menus au survol / focus / clic,
    tiroir plein écran sur mobile. */
-export default function Header() {
+export default function Header({ items }: { items: NavItem[] }) {
   const pathname = usePathname();
   const [open, setOpen] = useState<string | null>(null);
   const [drawer, setDrawer] = useState(false);
@@ -167,7 +167,7 @@ export default function Header() {
 
             <nav className="hdr__nav" aria-label="Navigation principale">
               <ul>
-                {NAV.map((item) => (
+                {items.map((item) => (
                   <li
                     key={item.label}
                     onMouseEnter={() => item.children && enter(item.label)}
@@ -233,7 +233,7 @@ export default function Header() {
         <div ref={drawerRef} className="drawer" role="dialog" aria-modal="true" aria-label="Menu">
           <div className="drawer__scroll" data-lenis-prevent>
             <ul className="drawer__list">
-              {NAV.map((item) => (
+              {items.map((item) => (
                 <li key={item.label} className="drawer__group">
                   <span className="drawer__mask">
                     <TransitionLink href={item.href} className="drawer__top display" data-drawer-item>
