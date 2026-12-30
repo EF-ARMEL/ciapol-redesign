@@ -21,7 +21,7 @@
   align-items: end;
   margin-top: clamp(28px, 6vh, 64px);
 }
-.page-hero__tag { color: var(--color-salubre-400); border-color: color-mix(in srgb, #fff 35%, transparent); }
+.page-hero__tag { color: var(--color-salubre-400); border-color: color-mix(in srgb, #fff 35%, transparent); background: color-mix(in srgb, #fff 6%, transparent); }
 .page-hero__code {
   font-size: clamp(1rem, 0.8rem + 0.8vw, 1.4rem);
   letter-spacing: 0.14em;
@@ -93,7 +93,7 @@
 .sh__title { font-size: var(--text-h2); max-width: 15ch; text-wrap: balance; }
 .sh--dark .tag { color: var(--color-ciapol); }
 .sh--dark .sh__title { color: var(--color-nuit); }
-.sh--light .tag { color: var(--color-salubre-400); border-color: color-mix(in srgb, #fff 30%, transparent); }
+.sh--light .tag { color: var(--color-salubre-400); border-color: color-mix(in srgb, #fff 30%, transparent); background: color-mix(in srgb, #fff 6%, transparent); }
 .sh--light .sh__title { color: #fff; }
 .sh__lead { font-size: var(--text-lead); line-height: 1.55; color: var(--color-ardoise); max-width: 46ch; }
 .sh--light .sh__lead { color: var(--color-ciapol-100); }

@@ -16,7 +16,7 @@
 }
 .surface--nuit .inst-h2, .surface--nuit .inst-h3,
 .water-window .inst-h2, .water-window .inst-h3 { color: #fff; }
-.water-window .tag { color: var(--color-salubre-400); border-color: color-mix(in srgb, #fff 35%, transparent); }
+.water-window .tag { color: var(--color-salubre-400); border-color: color-mix(in srgb, #fff 35%, transparent); background: color-mix(in srgb, #fff 6%, transparent); }
 
 .inst-body { font-size: 1.06rem; line-height: 1.7; color: var(--color-ardoise); max-width: 68ch; }
 .inst-body > * + * { margin-top: 1.05em; }
